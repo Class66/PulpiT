@@ -1,51 +1,183 @@
 <!doctype html>
 <html lang="pl">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel zwrotnic z21</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#111827;color:#f3f4f6;font:16px system-ui}
-header{padding:18px 22px;background:#1f2937;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-size:22px;margin:0}.muted{color:#9ca3af;font-size:13px}
-main{padding:18px;max-width:1000px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.card{background:#263244;border:1px solid #475569;border-radius:14px;padding:16px}
-.card h2{margin:0 0 12px;font-size:19px}.buttons{display:flex;gap:8px}
-button{flex:1;border:0;border-radius:9px;padding:14px 8px;font-size:16px;font-weight:700;background:#475569;color:white}
-button:active{transform:scale(.98)}button.a{background:#0f766e}button.b{background:#9a3412}
-.status{margin-top:12px;font-size:13px;line-height:1.7}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b;margin-right:6px}
-#connection{font-size:13px;color:#fbbf24}svg{width:100%;height:130px;margin-top:14px;background:#1f2937;border-radius:12px}
-.note{margin-top:16px;color:#cbd5e1;font-size:13px;line-height:1.5}
-</style></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RozjazD - Panel zwrotnic</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #111827;
+      color: #f3f4f6;
+      font: 16px system-ui
+    }
+
+    header {
+      padding: 18px 22px;
+      background: #1f2937;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 13px
+    }
+
+    main {
+      padding: 18px;
+      max-width: 1000px;
+      margin: auto
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px
+    }
+
+    .card {
+      background: #263244;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 16px
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 19px
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px
+    }
+
+    button {
+      flex: 1;
+      border: 0;
+      border-radius: 9px;
+      padding: 14px 8px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #475569;
+      color: white
+    }
+
+    button:active {
+      transform: scale(.98)
+    }
+
+    button.a {
+      background: #0f766e
+    }
+
+    button.b {
+      background: #9a3412
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.7
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 6px
+    }
+
+    #connection {
+      font-size: 13px;
+      color: #fbbf24
+    }
+
+    svg {
+      width: 100%;
+      height: 130px;
+      margin-top: 14px;
+      background: #1f2937;
+      border-radius: 12px
+    }
+
+    .note {
+      margin-top: 16px;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.5
+    }
+  </style>
+</head>
+
 <body>
-<header><div><h1>Panel zwrotnic</h1><div class="muted">Roco z21 start · Lenz LS100</div></div><div id="connection">Łączenie…</div></header>
-<main><div class="grid" id="cards"></div>
-<svg viewBox="0 0 800 130" role="img" aria-label="Schemat poglądowy torów">
-<g stroke="#cbd5e1" stroke-width="7" fill="none" stroke-linecap="round">
-<path d="M30 65 H770"/><path d="M180 65 Q220 65 260 25 H370"/><path d="M430 65 Q470 65 510 105 H620"/>
-</g><g fill="#94a3b8" font-size="15"><text x="30" y="25">Schemat poglądowy</text></g></svg>
-<p class="note">„Stan z21” oznacza informację zwrotną zapamiętaną/zgłoszoną przez centralę, nie pomiar fizycznego położenia iglic. Kierunek A/B może wymagać zamiany zależnie od podłączenia napędu. Najpierw testuj jedną zwrotnicę.</p>
-</main>
-<script>
-const nums=[1,2,3,4], cards=document.getElementById('cards');
-const esc=s=>s==='A'?'A / prosto':s==='B'?'B / łuk':'nieznany';
-for(const n of nums){
- const el=document.createElement('section');el.className='card';el.innerHTML=
- `<h2>Zwrotnica ${n}</h2><div class="buttons"><button class="a" data-p="A">A · prosto</button><button class="b" data-p="B">B · łuk</button></div><div class="status"><div>Stan lokalny: <b id="l${n}">—</b></div><div>Stan z21: <b id="z${n}">—</b></div></div>`;
- el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>send({type:'set',number:n,position:b.dataset.p})));
- cards.appendChild(el);
-}
-let ws;
-function connect(){
- const proto=location.protocol==='https:'?'wss':'ws';
- ws=new WebSocket(`${proto}://${location.host}`);
- ws.onopen=()=>document.getElementById('connection').textContent='Połączono z serwerem';
- ws.onclose=()=>{document.getElementById('connection').textContent='Brak połączenia — ponawiam…';setTimeout(connect,1500)};
- ws.onerror=()=>ws.close();
- ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='state')for(const n of nums){
- document.getElementById('l'+n).textContent=esc(m.localState[n]);
- document.getElementById('z'+n).textContent=esc(m.z21State[n]);
- }};
-}
-function send(m){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(m));else alert('Brak połączenia z serwerem');}
-connect();
-</script></body></html>
+  <header>
+    <div>
+      <h1>RozjazD - Panel zwrotnic</h1>
+      <div class="muted">Roco z21 start · Lenz LS100</div>
+    </div>
+    <div id="connection">Łączenie…</div>
+  </header>
+  <main>
+    <div class="grid" id="cards"></div>
+    <p class="note">„Stan z21” oznacza informację zwrotną zapamiętaną/zgłoszoną przez centralę, nie pomiar fizycznego
+      położenia iglic. Kierunek A/B może wymagać zamiany zależnie od podłączenia napędu. Najpierw testuj jedną
+      zwrotnicę.</p>
+  </main>
+  <script>
+    const TURNOUTS = [1, 2, 3, 4];
+    const cards = document.getElementById('cards');
+
+    const esc = s => s === 'A' ? 'A / straight' : s === 'B' ? 'B / curve' : 'unknown';
+
+    for (const turnoutNumber of TURNOUTS) {
+      const el = document.createElement('section'); el.className = 'card'; el.innerHTML =
+        `<h2>Zwrotnica ${turnoutNumber}</h2><div class="buttons"><button class="a" data-p="A">A · prosto</button><button class="b" data-p="B">B · łuk</button></div><div class="status"><div>Stan lokalny: <b id="l${turnoutNumber}">—</b></div><div>Stan z21: <b id="z${turnoutNumber}">—</b></div></div>`;
+      el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => send({ type: 'set', number: turnoutNumber, position: b.dataset.p })));
+      cards.appendChild(el);
+    }
+
+    let ws;
+
+    function connect() {
+      ws = new WebSocket(`ws://${location.host}`);
+      ws.onopen = () => document.getElementById('connection').textContent = 'Connected with the server';
+      ws.onclose = () => { document.getElementById('connection').textContent = 'No connection — retrying…'; setTimeout(connect, 1500) };
+      ws.onerror = () => ws.close();
+      ws.onmessage = e => {
+        const m = JSON.parse(e.data);
+        if (m.type === 'state') { for (const turnoutNumber of TURNOUTS) {
+          document.getElementById('l' + turnoutNumber).textContent = esc(m.localState[turnoutNumber]);
+          document.getElementById('z' + turnoutNumber).textContent = esc(m.z21State[turnoutNumber]);
+        }}
+      };
+    }
+
+    function send(m) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(m));
+      } else {
+        alert('No connection with the server');
+      }
+    }
+
+    connect();
+  </script>
+</body>
+
+</html>
