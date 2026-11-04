@@ -1,0 +1,8 @@
+{
+  "name": "z21-ls100-turnout-panel",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Tablet panel for Roco z21 and Lenz LS100 turnouts",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2", "ws": "^8.18.0" }
+}
