@@ -258,11 +258,11 @@ wss.on('connection', ws => {
   ws.on('message', raw => {
     try {
       const m = JSON.parse(raw.toString())
-      if (
+      const isValidSetCommand =
         m.type === 'set' &&
         TURNOUTS.includes(Number(m.number)) &&
         (m.position === 'A' || m.position === 'B')
-      ) {
+      if (isValidSetCommand) {
         setTurnout(Number(m.number), m.position === 'B')
       }
     } catch (e) {
