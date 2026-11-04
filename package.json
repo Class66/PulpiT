@@ -2,13 +2,13 @@
   "name": "rozjazd",
   "version": "1.0.2",
   "private": true,
+  "description": "Turnouts steering",
   "license": "MIT",
   "author": "Marcin Gierczak",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Class66/RozjazD.git"
   },
-  "description": "Turnouts steering application",
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
