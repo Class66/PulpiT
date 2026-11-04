@@ -1,8 +1,68 @@
 {
-  "name": "z21-ls100-turnout-panel",
-  "version": "1.0.1",
+  "name": "rozjazd",
+  "version": "1.0.2",
   "private": true,
-  "description": "Tablet panel for Roco z21 and Lenz LS100 turnouts",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "express": "^4.21.2", "ws": "^8.18.0" }
+  "license": "MIT",
+  "author": "Marcin Gierczak",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Class66/RozjazD.git"
+  },
+  "description": "Turnouts steering application",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "lint:fix": "oxlint src --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0",
+    "classnames": "^2.3.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/node": "^26.6.4",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "oxfmt": "^0.72.0",
+    "oxlint": "^1.81.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.5"
+  },
+  "lint-staged": {
+    "**/*.{js,jsx,ts,tsx}": [
+      "oxfmt --write --no-error-on-unmatched-pattern",
+      "oxlint"
+    ],
+    "**/*.css": [
+      "oxfmt --write --no-error-on-unmatched-pattern",
+      "stylelint"
+    ],
+    "**/*.{json,jsonc,scss,html}": "oxfmt --write --no-error-on-unmatched-pattern"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
 }

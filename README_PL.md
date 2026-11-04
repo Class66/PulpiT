@@ -2,7 +2,7 @@
 
 ## Wymagania i sprzęt
 
-- Node.js
+- Node.js 24 lub nowszy
 - Komputer i Roco z21 w tej samej sieci LAN
   (z21 start: LAN sterowanie musi być odblokowane w razie blokady)
 - Dekoder zwrotnic: Lenz Digital plus Systembausteine LS100
