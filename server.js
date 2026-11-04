@@ -2,14 +2,26 @@ const dgram = require("dgram");
 const express = require("express");
 const WebSocket = require("ws");
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+// Read KEY=VALUE lines from .env into process.env.
+try {
+  for (const line of fs.readFileSync(path.join(__dirname, ".env"), "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_]\w*)\s*=\s*(.*?)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^(["'])(.*)\1$/, "$2");
+  }
+} catch (e) {
+  if (e.code !== "ENOENT") throw e;
+}
 
 const Z21_IP = process.env.Z21_IP || "192.168.100.111";
-const Z21_PORT = 21105;
+const Z21_PORT = Number(process.env.Z21_PORT || 21105);
 const HTTP_PORT = Number(process.env.PORT || 3000);
 const PULSE_MS = Number(process.env.PULSE_MS || 1000);
 // Pause after each pulse: the LS100 keeps an output on for its own pulse duration (0.1 s or more)
 // after the deactivate arrives, so let it drop out before the next output is driven.
-const GAP_MS = 250;
+const GAP_MS = Number(process.env.GAP_MS || 250);
 const TURNOUTS = [1, 2, 3, 4];
 
 const app = express();
