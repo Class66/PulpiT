@@ -7,5 +7,5 @@ export const PULSE_MS = Number(process.env.PULSE_MS || 1000)
 // after the deactivate arrives, so let it drop out before the next output is driven.
 export const GAP_MS = Number(process.env.GAP_MS || 250)
 
-// Number of connected turnouts (4 turnouts + 4 adapters + 1 digital LS100)
+// Turnout addresses: 4 turnouts (Tillig drives via 4 LA010 adapters) on one LS100, which covers addresses 1-4
 export const TURNOUTS = [1, 2, 3, 4]
