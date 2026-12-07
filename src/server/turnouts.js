@@ -114,5 +114,12 @@ export function createTurnouts({ z21, ids, pulseMs, gapMs }) {
     release(done)
   }
 
-  return { ids, getState, set, refresh, stop, on: events.on.bind(events) }
+  return {
+    ids,
+    getState,
+    set,
+    refresh,
+    stop,
+    on: events.on.bind(events)
+  }
 }
