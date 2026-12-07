@@ -1,26 +1,58 @@
-# RozjazD - Sterowanie rozjazdami
+# PulpiT
+
+![Pulpit Image](/images/pulpit.jpg)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT) [![GitHub release](https://img.shields.io/github/v/release/Class66/PulpiT)](https://GitHub.com/Class66/PulpiT/releases/)
+
+<a href="https://github.com/Class66/PulpiT/blob/main/README.md"><code>English version **HERE**</code></a><br>
+
+Jest to aplikacja do sterowania zwrotnicami oraz podawaniem sygnałów na semafory w zależności od ustalonego przebiegu. Syganły na semaforach obsługiwane są przez zewnętrzną aplikację SemafoR.<br>
+
+Po zadaniu wybranego przebiegu i jego zatwierdzeniu, program wysyła odpowiednie sygnały do sterownika Lenz, który ustawia wybrane zwrotnice w zadane przełożenie a następnie po ich przełożeniu wysyła odpowiedni sygnał do aplikacji SemafoR żądaniem wyświetlenia odpowiednich wskazań na semaforach.
+
+**Uwaga**: Aby wskazania na semaforach zostały poprawnie ustawione, aplikacja SemafoR musi być wcześniej uruchomiona. Wystarczy uruchomić jej serwer - bez konieczności uruchamiania aplikacji web służącej do samego ustawiania sygnałów semaforów (UI).
 
 ## Wymagania i sprzęt
 
 - Node.js 24 lub nowszy
 - Komputer i Roco z21 w tej samej sieci LAN
   (z21 start: LAN sterowanie musi być odblokowane w razie blokady)
-- Dekoder zwrotnic: Lenz Digital plus Systembausteine LS100
+  - komputer nie musi być połączony z z21 kablem - wystarczy, że jest w tej samej podsieci,
+    np. połączony przez Wi-Fi z tym samym routerem, do którego kablem podłączona jest z21
+  - adres IP i maska podsieci komputera muszą obejmować adres z21
+    (np. z21: 192.168.0.111, komputer: 192.168.0.x, maska 255.255.255.0)
+  - sieć Wi-Fi nie może izolować urządzeń od siebie (tak często działają sieci dla gości)
+- Dekoder zwrotnic: jeden Lenz Digital plus Systembausteine LS100 (steruje czterema zwrotnicami, adresy 1–4)
 - Cyfrowy adapter LA010 dla każdego pojedynczego napędu Tillig 86112
 - Napęd zwrotnic podmakietowy Tillig 86112
 
 ## Instalacja i uruchomienie
 
 1. Wykonaj: `npm install`
-2. Uruchom: `npm start`
+2. Uruchom:
+  a. `npm start` - uruchamia panel sterowania samymi zwrotnicami
+  -lub-
+  b. `npm run dev` - uruchamia pulpit sterowania zwrotnicami i semaforami (nowy interfejs w React, w przygotowaniu - jeszcze niepołączony z serwerem)
 3. Na komputerze otwórz: http://localhost:3000
 
 ## Konfiguracja
 
-- Domyślny adres z21: 192.168.100.111
-- Port UDP z21 LAN: 21105
-- Numery zwrotnic w panelu: 1–4
-- Port HTTP: 3000
+Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik `.env.example` jako `.env`
+i wpisać w nim własne wartości. Zmienne ustawione w terminalu mają pierwszeństwo przed `.env`.
+
+| Zmienna    | Znaczenie                                    | Wartość domyślna |
+| ---------- | -------------------------------------------- | ---------------- |
+| `Z21_IP`   | adres IP centrali z21                        | 192.168.0.111    |
+| `Z21_PORT` | port UDP z21 LAN                             | 21105            |
+| `PORT`     | port HTTP panelu                             | 3000             |
+| `PULSE_MS` | czas zasilania napędu po kliknięciu [ms]     | 1000             |
+| `GAP_MS`   | przerwa między kolejnymi zwrotnicami [ms]    | 250              |
+
+Wartości domyślne są w pliku `src/server/config.js`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
+wpisana w kodzie. Serwer uruchamiaj z głównego katalogu projektu (`npm start`).
+Kod serwera jest w katalogu `src/server/` (punkt startowy: `src/server/index.js`),
+a nowy interfejs w React w `src/client/`.
+Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_tech.md).
 
 ## Uwagi techniczne
 
