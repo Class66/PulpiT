@@ -13,7 +13,8 @@ export default {
     '/coverage',
     '/images',
     '/node_modules',
-    '/public',
+    '**/public',
+    '**/dist',
     '*.md',
     '*.lock',
     '*.sh'

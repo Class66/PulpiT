@@ -28,30 +28,36 @@ Once a route is selected and confirmed, the program sends the appropriate comman
 
 ## Installation and running
 
-1. Run: `npm install`
-2. Start:
-   a. `npm start` - starts the panel that controls the turnouts only
-   -or-
-   b. `npm run dev` - starts the turnout and signal control desk (new React interface, work in progress - not yet connected to the server)
-3. On the computer open: http://localhost:3000
+The project is an npm monorepo (workspaces) with three apps and one shared package:
+
+| Folder             | What it is                                                                    |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `apps/server`      | server: drives the turnouts through the z21, serves the API, WebSocket, old panel |
+| `apps/panel`       | control desk (React) - skeleton for now, no logic                             |
+| `apps/designer`    | desk designer (React) - skeleton for now, no logic                            |
+| `packages/layout`  | shared by the desk and the designer - for now only tile graphics (.png)       |
+
+1. In the root folder run: `npm install`
+2. Start the server: `npm start`. The old panel (turnouts only) is at http://localhost:3000
+3. Control desk (to be implemented): `npm run dev`, then http://localhost:5173
+4. Designer (to be implemented): `npm run dev:designer`, then http://localhost:5174
 
 ## Configuration
 
-Settings are given as environment variables. The easiest way is to copy `.env.example` to `.env`
-and enter your own values there. Variables set in the terminal take precedence over `.env`.
+Settings are given as environment variables. The easiest way is to copy `apps/server/.env.example` to
+`apps/server/.env` and enter your own values there. Variables set in the terminal take precedence over `.env`.
 
-| Variable   | Meaning                                          | Default       |
-| ---------- | ------------------------------------------------ | ------------- |
-| `Z21_IP`   | IP address of the z21 command station           | 192.168.0.111 |
-| `Z21_PORT` | z21 LAN UDP port                                 | 21105         |
-| `PORT`     | HTTP port of the panel                           | 3000          |
-| `PULSE_MS` | how long the motor is powered after a click [ms] | 1000          |
-| `GAP_MS`   | pause between consecutive turnouts [ms]          | 250           |
+| Variable      | Meaning                                          | Default          |
+| ------------- | ------------------------------------------------ | ---------------- |
+| `Z21_IP`      | IP address of the z21 command station           | 192.168.0.111    |
+| `Z21_PORT`    | z21 LAN UDP port                                 | 21105            |
+| `PORT`        | HTTP port of the panel                           | 3000             |
+| `PULSE_MS`    | how long the motor is powered after a click [ms] | 1000             |
+| `GAP_MS`      | pause between consecutive turnouts [ms]          | 250              |
+| `LAYOUT_FILE` | desk layout file (relative to `apps/server`)     | data/layout.json |
 
-Default values are in `src/server/config.js`. The list of turnouts `TURNOUTS` (currently 1–4) is also
-hardcoded there. Run the server from the project root directory (`npm start`).
-The server code is in `src/server/` (entry point: `src/server/index.js`),
-and the new React interface is in `src/client/`.
+Default values are in `apps/server/src/config.js`. The list of turnouts `TURNOUTS` (currently 1–4) is also
+hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.js`).
 Turnout numbering and DCC addresses are described in detail in [README_tech.md](README_tech.md) (in Polish).
 
 ## Technical notes

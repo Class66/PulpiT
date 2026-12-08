@@ -4,46 +4,57 @@ Guidance for AI assistants working in this repository.
 
 ## Project
 
-PulpiT is a small web panel that switches model-railway turnouts through a Roco z21 command station
-(LAN protocol over UDP) using a Lenz LS100 decoder (one LS100 drives all four turnouts). Node.js 24+, ESM (`"type": "module"`), no build step for the server.
+PulpiT is a small web app that switches model-railway turnouts through a Roco z21 command station
+(LAN protocol over UDP) using a Lenz LS100 decoder (one LS100 drives all four turnouts). Node.js 24+, ESM (`"type": "module"`).
+
+It is an npm workspaces monorepo:
+
+- `apps/server` (`@pulpit/server`) - Node server: z21 client, turnout queue, Express + WebSocket, layout API. No build step.
+- `apps/panel` (`@pulpit/panel`) - the control desk (Vite + React + TS). Skeleton only, no logic yet.
+- `apps/designer` (`@pulpit/designer`) - the layout designer (Vite + React + TS). Skeleton only, no logic yet.
+- `packages/layout` (`@pulpit/layout`) - shared code of the two apps. Empty for now; tile PNG placeholders are in `assets/tiles/`. Consumed as TS source (`exports: ./src/index.ts`), no build.
+
+Planned flow: designer → `layout.json` (placed in `apps/server/data/`) → server `GET /api/layout` → panel → WebSocket `set` → z21.
+The layout format is not defined yet (`layout.json` is `{}`); the future panel and designer implementation will define it.
 
 User-facing docs are in Polish: [README_PL.md](README_PL.md) (setup, config) and [README_tech.md](README_tech.md)
 (turnout numbering and DCC address mapping). Code comments are in English.
 
 ## Commands
 
-- `npm start` - run the server (`node --env-file-if-exists=.env src/server/index.js`); run it from the repo root (`public/` and `.env` are resolved from the working directory); panel at http://localhost:3000
-- `npm run dev` - Vite dev server for the new React frontend (work in progress, see below)
+Run from the repo root:
+
+- `npm install` - installs all workspaces.
+- `npm start` - run the server (`npm start -w @pulpit/server`; loads `apps/server/.env`); old panel at http://localhost:3000
+- `npm run dev` - panel on Vite, http://localhost:5173 (proxies `/api` and `/ws` to the server on :3000, so start the server too)
+- `npm run dev:designer` - designer on Vite, http://localhost:5174
+- `npm run build` / `npm run typecheck` - all workspaces that define the script
 - `npm run lint` / `npm run lint:fix` - oxlint
 - `npm run format` / `npm run format:check` - oxfmt
 - Stylelint covers CSS (see `lint-staged` in [package.json](package.json)); husky + lint-staged run on commit.
+- Lint/format tooling and TypeScript live in the root; runtime deps live in each workspace.
 - There are no tests yet (vitest is installed but unused).
 
-Configuration comes from env vars (copy [.env.example](.env.example) to `.env`): `Z21_IP`, `Z21_PORT`, `PORT`,
-`PULSE_MS`, `GAP_MS`. Defaults live in [src/server/config.js](src/server/config.js). The list of turnouts (`TURNOUTS`) is hardcoded there.
+Configuration comes from env vars (copy [apps/server/.env.example](apps/server/.env.example) to `apps/server/.env`): `Z21_IP`, `Z21_PORT`, `PORT`,
+`PULSE_MS`, `GAP_MS`, `LAYOUT_FILE`. Defaults live in [apps/server/src/config.js](apps/server/src/config.js). The list of turnouts (`TURNOUTS`) is hardcoded there.
 
 ## Architecture
 
-All server code lives in `src/server/`; the React frontend lives in `src/client/`.
+### Server (`apps/server/src`)
 
-- [src/server/index.js](src/server/index.js) - entry point; wires everything together and handles graceful shutdown (SIGINT/SIGTERM/SIGHUP).
-- [src/server/config.js](src/server/config.js) - env-based settings and the `TURNOUTS` list.
-- [src/server/z21/protocol.js](src/server/z21/protocol.js) - pure packet builders/parsers (`turnoutPacket`, `toFadr`, `parseTurnoutInfo`, ...).
-- [src/server/z21/client.js](src/server/z21/client.js) - UDP client; emits `ready` and `turnoutInfo`; exposes `setOutput`, `requestInfo`.
-- [src/server/turnouts.js](src/server/turnouts.js) - turnout state (`localState` vs `z21State`) and the switching queue; talks to the z21 only through the injected client.
-- [src/server/web.js](src/server/web.js) - Express static server + `/api/config` + WebSocket; broadcasts state, accepts `{ type: 'set', number, position: 'A' | 'B' }`.
-- [public/index.html](public/index.html) - the current panel UI, served statically by Express (inline script).
+- [index.js](apps/server/src/index.js) - entry point; wires everything together and handles graceful shutdown (SIGINT/SIGTERM/SIGHUP).
+- [config.js](apps/server/src/config.js) - env-based settings, `TURNOUTS` and `LAYOUT_FILE` (resolved against `apps/server`).
+- [z21/protocol.js](apps/server/src/z21/protocol.js) - pure packet builders/parsers (`turnoutPacket`, `toFadr`, `parseTurnoutInfo`, ...).
+- [z21/client.js](apps/server/src/z21/client.js) - UDP client; emits `ready` and `turnoutInfo`; exposes `setOutput`, `requestInfo`.
+- [turnouts.js](apps/server/src/turnouts.js) - turnout state (`localState` vs `z21State`) and the switching queue; talks to the z21 only through the injected client.
+- [web.js](apps/server/src/web.js) - Express static server (`apps/server/public`) + `/api/config` + `/api/layout` (reads `LAYOUT_FILE` on every request, checks JSON syntax only) + WebSocket (any path; the panel uses `/ws`); broadcasts `{ type: 'state', localState, z21State }`, accepts `{ type: 'set', number, position: 'A' | 'B' }`.
+- [public/index.html](apps/server/public/index.html) - the old panel UI (inline script), still served until the React panel replaces it.
+- [data/layout.json](apps/server/data/layout.json) - the desk layout served by `/api/layout`; an empty object for now.
 
-### React frontend (work in progress)
+### Panel and designer (`apps/panel`, `apps/designer`)
 
-A Vite + React + TypeScript frontend is being added to replace `public/index.html`. It is only a stub so far
-and is not yet wired to the server (no WebSocket/API calls, not served by `npm start`).
-
-- [index.html](index.html) - Vite entry page (`#root`, loads `src/client/main.tsx`).
-- [src/client/main.tsx](src/client/main.tsx) - mounts `<App />` in `StrictMode`.
-- [src/client/app.tsx](src/client/app.tsx) - root component (placeholder).
-- `*.module.css` - CSS modules; [vite.config.js](vite.config.js) sets `localsConvention: 'camelCaseOnly'`.
-- [tsconfig.json](tsconfig.json) - `noEmit`, bundler resolution; type-checks `src` only (`checkJs: false`).
+Each has only `main.tsx`, a placeholder `app.tsx` and global styles in `main.module.css`. The panel's Vite config proxies `/api` and `/ws` to the server.
+Both use CSS modules (`*.module.css`, `localsConvention: 'camelCaseOnly'`) and extend [tsconfig.base.json](tsconfig.base.json).
 
 ## Invariants - do not break
 
@@ -52,7 +63,8 @@ and is not yet wired to the server (no WebSocket/API calls, not served by `npm s
 - Debounce: only the latest click per turnout counts; a repeat of the move currently being driven is ignored.
 - Shutdown must release the active output first (`turnouts.stop`) and never exit mid-pulse.
 - `localState` is the last command sent by the panel; `z21State` is what the z21 reported. Neither is a measurement of the physical switch position.
-- Validate all WebSocket input in [src/server/web.js](src/server/web.js); it comes from the network.
+- Validate all WebSocket input in [apps/server/src/web.js](apps/server/src/web.js); it comes from the network. The server must not rely on clients sending only valid values.
+- Layout files are untrusted input: validate them before use.
 
 ## Conventions
 
