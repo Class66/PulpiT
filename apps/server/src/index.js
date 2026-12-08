@@ -1,6 +1,7 @@
 import {
   GAP_MS,
   HTTP_PORT,
+  LAYOUT_FILE,
   PULSE_MS,
   TURNOUTS,
   Z21_IP,
@@ -21,7 +22,8 @@ const turnouts = createTurnouts({
 
 const server = createWebServer({
   turnouts,
-  config: { z21Ip: Z21_IP, turnouts: TURNOUTS }
+  config: { z21Ip: Z21_IP, turnouts: TURNOUTS },
+  layoutFile: LAYOUT_FILE
 })
 
 // Fill in z21State at startup instead of leaving it 'unknown'.

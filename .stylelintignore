@@ -3,5 +3,6 @@
 /images
 /Johnny-Five
 /node_modules
-/public
+**/public
+**/dist
 *.json

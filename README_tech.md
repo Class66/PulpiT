@@ -2,9 +2,9 @@
 
 ### Adres zwrotnicy to numer, pod którym dekoder odbiera polecenia po torze DCC. Panel działa tak:
 
-**1. Numer z panelu → adres w protokole z21.** Funkcja `toFadr` ([src/server/z21/protocol.js:49-52](src/server/z21/protocol.js#L49-L52)) zamienia numer 1-based, jaki widzi użytkownik, na adres 0-based, którego oczekuje z21: `FAdr = n - 1`. Zwrotnica 1 idzie jako FAdr 0, zwrotnica 2 jako FAdr 1 itd. To konwencja protokołu LAN z21, a nie coś, co wynika z sieci.
+**1. Numer z panelu → adres w protokole z21.** Funkcja `toFadr` ([apps/server/src/z21/protocol.js:49-52](apps/server/src/z21/protocol.js#L49-L52)) zamienia numer 1-based, jaki widzi użytkownik, na adres 0-based, którego oczekuje z21: `FAdr = n - 1`. Zwrotnica 1 idzie jako FAdr 0, zwrotnica 2 jako FAdr 1 itd. To konwencja protokołu LAN z21, a nie coś, co wynika z sieci.
 
-**2. Adres → pakiet DCC.** `turnoutPacket` ([src/server/z21/protocol.js:61-77](src/server/z21/protocol.js#L61-L77)) buduje komendę `0x53` (przełączenie zwrotnicy) z trzema bajtami:
+**2. Adres → pakiet DCC.** `turnoutPacket` ([apps/server/src/z21/protocol.js:61-77](apps/server/src/z21/protocol.js#L61-L77)) buduje komendę `0x53` (przełączenie zwrotnicy) z trzema bajtami:
 - `FAdr` w dwóch bajtach (MSB, LSB),
 - `DB2 = 1 0 Q 0 A 0 0 P`:
   - **A** = 1 to załącz, 0 to wyłącz,
@@ -17,6 +17,6 @@
 - Numer zwrotnicy w panelu musi więc odpowiadać adresowi wyjścia LS100, do którego podłączony jest dany napęd. Zamiana kabli między wyjściami zamienia zwrotnice w panelu.
 - Adresy w grupie nie mogą się powtarzać w innym dekoderze. Drugi dekoder zwrotnicowy musiałby dostać inną grupę (np. 5–8).
 
-**Co to znaczy dla konfiguracji.** Zmiana listy `TURNOUTS` w [src/server/config.js:11](src/server/config.js#L11) (lista jest wpisana w kodzie, nie ma jej w `.env`) nie przeprogramowuje dekodera. Obecna lista `[1, 2, 3, 4]` wykorzystuje wszystkie wyjścia jednego LS100. Zwrotnica 5 wymaga drugiego dekodera ustawionego na grupę 5–8. Jeśli LS100 jest ustawiony na inną grupę (np. 9–12), trzeba go przeprogramować albo zmienić numery w `TURNOUTS` (np. na `[9, 10, 11, 12]`).
+**Co to znaczy dla konfiguracji.** Zmiana listy `TURNOUTS` w [apps/server/src/config.js:13](apps/server/src/config.js#L13) (lista jest wpisana w kodzie, nie ma jej w `.env`) nie przeprogramowuje dekodera. Obecna lista `[1, 2, 3, 4]` wykorzystuje wszystkie wyjścia jednego LS100. Zwrotnica 5 wymaga drugiego dekodera ustawionego na grupę 5–8. Jeśli LS100 jest ustawiony na inną grupę (np. 9–12), trzeba go przeprogramować albo zmienić numery w `TURNOUTS` (np. na `[9, 10, 11, 12]`).
 
 Sposób ustawiania grupy adresów zweryfikuj w instrukcji Lenz LS100 i specyfikacji z21 LAN, jeśli będziesz programować dekodery.

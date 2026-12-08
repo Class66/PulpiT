@@ -28,30 +28,36 @@ Po zadaniu wybranego przebiegu i jego zatwierdzeniu, program wysyła odpowiednie
 
 ## Instalacja i uruchomienie
 
-1. Wykonaj: `npm install`
-2. Uruchom:
-  a. `npm start` - uruchamia panel sterowania samymi zwrotnicami
-  -lub-
-  b. `npm run dev` - uruchamia pulpit sterowania zwrotnicami i semaforami (nowy interfejs w React, w przygotowaniu - jeszcze niepołączony z serwerem)
-3. Na komputerze otwórz: http://localhost:3000
+Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pakietem:
+
+| Katalog            | Co to jest                                                                     |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `apps/server`      | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel |
+| `apps/panel`       | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                   |
+| `apps/designer`    | projektant pulpitu (React) - na razie sam szkielet, bez logiki                 |
+| `packages/layout`  | wspólne dla pulpitu i projektanta - na razie tylko grafiki kostek (.png)       |
+
+1. Wykonaj w głównym katalogu: `npm install`
+2. Uruchom serwer: `npm start`. Stary panel (same zwrotnice) jest pod http://localhost:3000
+3. Pulpit (do zaimplementowania): `npm run dev`, potem http://localhost:5173
+4. Projektant (do zaimplementowania): `npm run dev:designer`, potem http://localhost:5174
 
 ## Konfiguracja
 
-Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik `.env.example` jako `.env`
-i wpisać w nim własne wartości. Zmienne ustawione w terminalu mają pierwszeństwo przed `.env`.
+Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik `apps/server/.env.example` jako
+`apps/server/.env` i wpisać w nim własne wartości. Zmienne ustawione w terminalu mają pierwszeństwo przed `.env`.
 
-| Zmienna    | Znaczenie                                    | Wartość domyślna |
-| ---------- | -------------------------------------------- | ---------------- |
-| `Z21_IP`   | adres IP centrali z21                        | 192.168.0.111    |
-| `Z21_PORT` | port UDP z21 LAN                             | 21105            |
-| `PORT`     | port HTTP panelu                             | 3000             |
-| `PULSE_MS` | czas zasilania napędu po kliknięciu [ms]     | 1000             |
-| `GAP_MS`   | przerwa między kolejnymi zwrotnicami [ms]    | 250              |
+| Zmienna       | Znaczenie                                    | Wartość domyślna   |
+| ------------- | -------------------------------------------- | ------------------ |
+| `Z21_IP`      | adres IP centrali z21                        | 192.168.0.111      |
+| `Z21_PORT`    | port UDP z21 LAN                             | 21105              |
+| `PORT`        | port HTTP panelu                             | 3000               |
+| `PULSE_MS`    | czas zasilania napędu po kliknięciu [ms]     | 1000               |
+| `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                |
+| `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/layout.json   |
 
-Wartości domyślne są w pliku `src/server/config.js`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
-wpisana w kodzie. Serwer uruchamiaj z głównego katalogu projektu (`npm start`).
-Kod serwera jest w katalogu `src/server/` (punkt startowy: `src/server/index.js`),
-a nowy interfejs w React w `src/client/`.
+Wartości domyślne są w pliku `apps/server/src/config.js`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
+wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.js`).
 Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_tech.md).
 
 ## Uwagi techniczne
