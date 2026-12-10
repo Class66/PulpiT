@@ -14,7 +14,7 @@ Once a route is selected and confirmed, the program sends the appropriate comman
 
 ## Requirements and hardware
 
-- Node.js 24 or newer
+- Node.js 24.12 or newer
 - A computer and a Roco z21 on the same LAN
   (z21 start: LAN control must be unlocked if it is blocked)
   - the computer does not need a cable connection to the z21 - it only has to be in the same subnet,
@@ -56,8 +56,8 @@ Settings are given as environment variables. The easiest way is to copy `apps/se
 | `GAP_MS`      | pause between consecutive turnouts [ms]          | 250              |
 | `LAYOUT_FILE` | desk layout file (relative to `apps/server`)     | data/layout.json |
 
-Default values are in `apps/server/src/config.js`. The list of turnouts `TURNOUTS` (currently 1–4) is also
-hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.js`).
+Default values are in `apps/server/src/config.ts`. The list of turnouts `TURNOUTS` (currently 1–4) is also
+hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.ts`).
 Turnout numbering and DCC addresses are described in detail in [README_tech.md](README_tech.md) (in Polish).
 
 ## Technical notes
