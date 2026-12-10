@@ -14,7 +14,7 @@ Po zadaniu wybranego przebiegu i jego zatwierdzeniu, program wysyła odpowiednie
 
 ## Wymagania i sprzęt
 
-- Node.js 24 lub nowszy
+- Node.js 24.12 lub nowszy
 - Komputer i Roco z21 w tej samej sieci LAN
   (z21 start: LAN sterowanie musi być odblokowane w razie blokady)
   - komputer nie musi być połączony z z21 kablem - wystarczy, że jest w tej samej podsieci,
@@ -56,8 +56,8 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                |
 | `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/layout.json   |
 
-Wartości domyślne są w pliku `apps/server/src/config.js`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
-wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.js`).
+Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
+wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).
 Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_tech.md).
 
 ## Uwagi techniczne

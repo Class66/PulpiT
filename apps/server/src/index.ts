@@ -6,10 +6,10 @@ import {
   TURNOUTS,
   Z21_IP,
   Z21_PORT
-} from './config.js'
-import { createTurnouts } from './turnouts.js'
-import { createWebServer } from './web.js'
-import { createZ21Client } from './z21/client.js'
+} from './config.ts'
+import { createTurnouts } from './turnouts.ts'
+import { createWebServer } from './web.ts'
+import { createZ21Client } from './z21/client.ts'
 
 const z21 = createZ21Client({ ip: Z21_IP, port: Z21_PORT })
 
@@ -40,7 +40,7 @@ function shutdown() {
 }
 
 // Ctrl+C, kill / service stop, closed terminal window.
-const SHUTDOWN_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']
+const SHUTDOWN_SIGNALS: NodeJS.Signals[] = ['SIGINT', 'SIGTERM', 'SIGHUP']
 
 for (const signal of SHUTDOWN_SIGNALS) {
   process.once(signal, shutdown)
