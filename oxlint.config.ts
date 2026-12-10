@@ -12,5 +12,9 @@ export default defineConfig({
     '**/public/**'
   ],
   $schema: './node_modules/oxlint/configuration_schema.json',
-  plugins: ['oxc']
+  plugins: ['react', 'oxc'],
+  rules: {
+    'react/rules-of-hooks': 'error',
+    'react/only-export-components': ['warn', { allowConstantExport: true }]
+  }
 })
