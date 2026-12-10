@@ -55,10 +55,10 @@ export function createWebServer({
     } catch (e) {
       const { code, message } = e as NodeJS.ErrnoException
       if (code === 'ENOENT') {
-        res.status(404).json({ error: `Brak pliku układu: ${layoutFile}` })
+        res.status(404).json({ error: `Layout file not found: ${layoutFile}` })
       } else {
         console.error('Layout:', message)
-        res.status(500).json({ error: `Błędny plik układu: ${message}` })
+        res.status(500).json({ error: `Invalid layout file: ${message}` })
       }
     }
   })
