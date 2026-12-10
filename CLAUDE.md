@@ -5,11 +5,11 @@ Guidance for AI assistants working in this repository.
 ## Project
 
 PulpiT is a small web app that switches model-railway turnouts through a Roco z21 command station
-(LAN protocol over UDP) using a Lenz LS100 decoder (one LS100 drives all four turnouts). Node.js 24+, ESM (`"type": "module"`).
+(LAN protocol over UDP) using a Lenz LS100 decoder (one LS100 drives all four turnouts). Node.js 24.12+, ESM (`"type": "module"`).
 
 It is an npm workspaces monorepo:
 
-- `apps/server` (`@pulpit/server`) - Node server: z21 client, turnout queue, Express + WebSocket, layout API. No build step.
+- `apps/server` (`@pulpit/server`) - Node server: z21 client, turnout queue, Express + WebSocket, layout API. TypeScript run directly by Node (type stripping), no build step: only erasable syntax (no `enum`), relative imports end in `.ts`.
 - `apps/panel` (`@pulpit/panel`) - the control desk (Vite + React + TS). Skeleton only, no logic yet.
 - `apps/designer` (`@pulpit/designer`) - the layout designer (Vite + React + TS). Skeleton only, no logic yet.
 - `packages/layout` (`@pulpit/layout`) - shared code of the two apps. Empty for now; tile PNG placeholders are in `assets/tiles/`. Consumed as TS source (`exports: ./src/index.ts`), no build.
@@ -33,21 +33,21 @@ Run from the repo root:
 - `npm run format` / `npm run format:check` - oxfmt
 - Stylelint covers CSS (see `lint-staged` in [package.json](package.json)); husky + lint-staged run on commit.
 - Lint/format tooling and TypeScript live in the root; runtime deps live in each workspace.
-- There are no tests yet (vitest is installed but unused).
+- `npm test` - vitest; tests sit next to the code (`*.test.ts`, so far only in `apps/server/src`).
 
 Configuration comes from env vars (copy [apps/server/.env.example](apps/server/.env.example) to `apps/server/.env`): `Z21_IP`, `Z21_PORT`, `PORT`,
-`PULSE_MS`, `GAP_MS`, `LAYOUT_FILE`. Defaults live in [apps/server/src/config.js](apps/server/src/config.js). The list of turnouts (`TURNOUTS`) is hardcoded there.
+`PULSE_MS`, `GAP_MS`, `LAYOUT_FILE`. Defaults live in [apps/server/src/config.ts](apps/server/src/config.ts). The list of turnouts (`TURNOUTS`) is hardcoded there.
 
 ## Architecture
 
 ### Server (`apps/server/src`)
 
-- [index.js](apps/server/src/index.js) - entry point; wires everything together and handles graceful shutdown (SIGINT/SIGTERM/SIGHUP).
-- [config.js](apps/server/src/config.js) - env-based settings, `TURNOUTS` and `LAYOUT_FILE` (resolved against `apps/server`).
-- [z21/protocol.js](apps/server/src/z21/protocol.js) - pure packet builders/parsers (`turnoutPacket`, `toFadr`, `parseTurnoutInfo`, ...).
-- [z21/client.js](apps/server/src/z21/client.js) - UDP client; emits `ready` and `turnoutInfo`; exposes `setOutput`, `requestInfo`.
-- [turnouts.js](apps/server/src/turnouts.js) - turnout state (`localState` vs `z21State`) and the switching queue; talks to the z21 only through the injected client.
-- [web.js](apps/server/src/web.js) - Express static server (`apps/server/public`) + `/api/config` + `/api/layout` (reads `LAYOUT_FILE` on every request, checks JSON syntax only) + WebSocket (any path; the panel uses `/ws`); broadcasts `{ type: 'state', localState, z21State }`, accepts `{ type: 'set', number, position: 'A' | 'B' }`.
+- [index.ts](apps/server/src/index.ts) - entry point; wires everything together and handles graceful shutdown (SIGINT/SIGTERM/SIGHUP).
+- [config.ts](apps/server/src/config.ts) - env-based settings, `TURNOUTS` and `LAYOUT_FILE` (resolved against `apps/server`).
+- [z21/protocol.ts](apps/server/src/z21/protocol.ts) - pure packet builders/parsers (`turnoutPacket`, `toFadr`, `parseTurnoutInfo`, ...).
+- [z21/client.ts](apps/server/src/z21/client.ts) - UDP client; emits `ready` and `turnoutInfo`; exposes `setOutput`, `requestInfo`.
+- [turnouts.ts](apps/server/src/turnouts.ts) - turnout state (`localState` vs `z21State`) and the switching queue; talks to the z21 only through the injected client.
+- [web.ts](apps/server/src/web.ts) - Express static server (`apps/server/public`) + `/api/config` + `/api/layout` (reads `LAYOUT_FILE` on every request, checks JSON syntax only) + WebSocket (any path; the panel uses `/ws`); broadcasts `{ type: 'state', localState, z21State }`, accepts `{ type: 'set', number, position: 'A' | 'B' }`.
 - [public/index.html](apps/server/public/index.html) - the old panel UI (inline script), still served until the React panel replaces it.
 - [data/layout.json](apps/server/data/layout.json) - the desk layout served by `/api/layout`; an empty object for now.
 
@@ -63,7 +63,7 @@ Both use CSS modules (`*.module.css`, `localsConvention: 'camelCaseOnly'`) and e
 - Debounce: only the latest click per turnout counts; a repeat of the move currently being driven is ignored.
 - Shutdown must release the active output first (`turnouts.stop`) and never exit mid-pulse.
 - `localState` is the last command sent by the panel; `z21State` is what the z21 reported. Neither is a measurement of the physical switch position.
-- Validate all WebSocket input in [apps/server/src/web.js](apps/server/src/web.js); it comes from the network. The server must not rely on clients sending only valid values.
+- Validate all WebSocket input in [apps/server/src/web.ts](apps/server/src/web.ts); it comes from the network. The server must not rely on clients sending only valid values.
 - Layout files are untrusted input: validate them before use.
 
 ## Conventions
