@@ -23,24 +23,31 @@ jobs:
           node-version: 24
           cache: npm
 
-      - run: npm ci
+      - name: Install
+        id: install
+        run: npm ci
 
-      # !cancelled() runs every check, so one failure does not hide the others
-      - name: Lint
-        run: npm run lint
-
+      # Every check runs even if an earlier one fails, but only after a successful install
       - name: Format
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run format:check
 
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
       - name: Stylelint
-        if: ${{ !cancelled() }}
-        run: npx --no-install stylelint "**/*.css"
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run stylelint
 
       - name: Typecheck
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck
 
+      - name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test
+
       - name: Build
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
