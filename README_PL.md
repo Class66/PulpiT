@@ -60,6 +60,16 @@ Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista
 wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).
 Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_tech.md).
 
+## Wydawanie nowej wersji
+
+1. Dopisz zmiany w [CHANGELOG.md](CHANGELOG.md) pod `## Unreleased` i zmerguj je do `main`.
+2. Uruchom `gh workflow run prepare-release.yml -f version=patch` (albo `minor` / `major`, albo konkretny numer,
+   np. `2.0.0`; można też z zakładki Actions). Workflow podbija wersję i otwiera Release PR.
+   (CI uruchomi się na tym PR tylko wtedy, gdy w repozytorium jest sekret `RELEASE_TOKEN`.)
+3. Zmerguj Release PR. Workflow `release.yml` utworzy wtedy tag `vX.Y.Z` i release na GitHubie.
+
+Jeśli automat po merge'u zawiódł, uruchom go ręcznie: `gh workflow run release.yml`.
+
 ## Uwagi techniczne
 
 - Mapowanie użyte w projekcie: numer zwrotnicy Roco 1 -> FAdr 0, 2 -> FAdr 1 itd.
