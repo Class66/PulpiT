@@ -1,6 +1,6 @@
 {
   "name": "@pulpit/server",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "z21 turnout server: HTTP, WebSocket and layout API",
   "type": "module",
