@@ -7,6 +7,9 @@
       "PowerShell(npm run format)"
     ],
     "deny": [
+      "Read(**/.env)",
+      "Edit(**/.env)",
+      "Write(**/.env)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "PowerShell(git push --force *)",
