@@ -60,6 +60,16 @@ Default values are in `apps/server/src/config.ts`. The list of turnouts `TURNOUT
 hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.ts`).
 Turnout numbering and DCC addresses are described in detail in [README_tech.md](README_tech.md) (in Polish).
 
+## Releasing a new version
+
+1. Add your changes to [CHANGELOG.md](CHANGELOG.md) under `## Unreleased` and merge them into `main`.
+2. Run `gh workflow run prepare-release.yml -f version=patch` (or `minor` / `major`, or an exact number such as `2.0.0`; the Actions tab works too).
+   The workflow bumps the version and opens a Release PR.
+   (CI runs on that PR only if the repository has a `RELEASE_TOKEN` secret.)
+3. Merge the Release PR. The `release.yml` workflow then creates the `vX.Y.Z` tag and the GitHub release.
+
+If the automatic run after the merge failed, start it by hand: `gh workflow run release.yml`.
+
 ## Technical notes
 
 - Mapping used in the project: Roco turnout number 1 -> FAdr 0, 2 -> FAdr 1, and so on.
