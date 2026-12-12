@@ -20,3 +20,9 @@
 **Co to znaczy dla konfiguracji.** Zmiana listy `TURNOUTS` w [apps/server/src/config.ts:13](apps/server/src/config.ts#L13) (lista jest wpisana w kodzie, nie ma jej w `.env`) nie przeprogramowuje dekodera. Obecna lista `[1, 2, 3, 4]` wykorzystuje wszystkie wyjścia jednego LS100. Zwrotnica 5 wymaga drugiego dekodera ustawionego na grupę 5–8. Jeśli LS100 jest ustawiony na inną grupę (np. 9–12), trzeba go przeprogramować albo zmienić numery w `TURNOUTS` (np. na `[9, 10, 11, 12]`).
 
 Sposób ustawiania grupy adresów zweryfikuj w instrukcji Lenz LS100 i specyfikacji z21 LAN, jeśli będziesz programować dekodery.
+
+## Hook Git (Husky)
+
+`npm install` konfiguruje hooki Git przez Husky (skrypt `prepare`). Hook `.husky/pre-commit` przed commitem uruchamia kolejno `check:staged`, `typecheck` i `test`. Błąd któregokolwiek kroku przerywa commit.
+
+Hook `.husky/pre-push` odrzuca push do `main` (także usunięcie tej gałęzi): wypchnij osobną gałąź i otwórz pull request. To zabezpieczenie tylko lokalne: działa po `npm install` i można je pominąć przez `git push --no-verify`.

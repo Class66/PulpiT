@@ -24,8 +24,10 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "check:staged": "lint-staged",
     "stylelint": "stylelint \"**/*.css\"",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
