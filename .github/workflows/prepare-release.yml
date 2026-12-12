@@ -57,8 +57,8 @@ jobs:
           sed -i "s/^## Unreleased.*/## Unreleased\n\n## $new — $(date +%F)/" CHANGELOG.md
 
           branch="release-$new"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'Marcin Gierczak'
+          git config user.email 'marcin_private@wp.pl'
           git switch --create "$branch"
           git commit --all --message "release $new"
           git push origin "$branch"
