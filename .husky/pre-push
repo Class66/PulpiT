@@ -1,0 +1,7 @@
+# Git passes one line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Direct push to main is blocked. Push a branch and open a pull request."
+    exit 1
+  fi
+done
