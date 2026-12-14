@@ -34,13 +34,13 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | ------------------ | ------------------------------------------------------------------------------ |
 | `apps/server`      | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel |
 | `apps/panel`       | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                   |
-| `apps/designer`    | projektant pulpitu (React) - na razie sam szkielet, bez logiki                 |
-| `packages/layout`  | wspólne dla pulpitu i projektanta - na razie tylko grafiki kostek (.png)       |
+| `apps/designer`    | projektant pulpitu (React) - na razie tylko galeria kostek                     |
+| `packages/layout`  | wspólne dla pulpitu i projektanta: grafiki kostek i komponent `Tile`           |
 
 1. Wykonaj w głównym katalogu: `npm install`
 2. Uruchom serwer: `npm start`. Stary panel (same zwrotnice) jest pod http://localhost:3000
 3. Pulpit (do zaimplementowania): `npm run dev`, potem http://localhost:5173
-4. Projektant (do zaimplementowania): `npm run dev:designer`, potem http://localhost:5174
+4. Projektant (w budowie, pokazuje galerię kostek): `npm run dev:designer`, potem http://localhost:5174
 
 ## Konfiguracja
 
@@ -59,6 +59,64 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
 wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).
 Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_tech.md).
+
+## Kostki pulpitu
+
+Pulpit składa się z kwadratowych kostek. Każda kostka to komponent `Tile` z `packages/layout/src/tile/`:
+do ośmiu grafik nałożonych na siebie (tło, kozioł oporowy, przebieg skośny, przebieg prosty, przycisk,
+semafor, powtarzacz, tarcza manewrowa). Stan przebiegu, kolor sygnału i wciśnięcie przycisku to propsy,
+więc jedna kostka pokazuje wszystkie stany. Gotowe kostki (presety) to wpisy w
+`packages/layout/src/tile-presets/tile-presets.ts`. Pełna specyfikacja jest w
+[.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
+
+Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174. Galeria ma
+przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności; kliknięcie w przycisk go wciska.
+
+### Dodawanie kostki przez Claude Code
+
+W repozytorium jest skill Claude Code `/tile`. Podaj mu grafiki nowej kostki połączone znakiem `+`:
+
+```
+/tile dodaj route-horizontal-off.png + signal-main-horizontal-top-right-red.png
+/tile dodaj route-diagonal-top-left-off.png + signal-shunting-diagonal-bottom-left-blue.png na tle tile-teal.png
+/tile dodaj kostki:
+- route-vertical.png
+- route-horizontal.png + button-horizontal-green-bottom-right.png
+```
+
+Tło jest szare, chyba że podasz inne. Podawaj podstawowy wariant każdej grafiki: przebieg jako `-off.png`
+(albo bez stanu), sygnał w dowolnym kolorze, przycisk bez `-pressed`. Skill dodaje presety, testuje je,
+sprawdza i pokazuje w galerii. Zatrzymuje się i pyta, gdy plik nie istnieje, dwie grafiki trafiają na tę
+samą warstwę albo kostka miałaby dwa przyciski.
+
+Bez Claude Code dopisz wpis do `tile-presets.ts` ręcznie. Złą nazwę pliku, grafikę na złej warstwie albo dwa
+przyciski na jednej kostce zgłosi `npm run typecheck`.
+
+### Dodawanie nowych grafik do warstwy
+
+Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz dodać ją w prawym górnym.
+
+1. Przygotuj pliki PNG 125×125 px z przezroczystym tłem, wyrównane jak inne grafiki tej warstwy
+   (źródło: `resources/tiles.psd`). Utwórz wszystkie warianty, których warstwa potrzebuje:
+   - przebieg: `<nazwa>-off.png`, `-busy.png`, `-set.png`, `-set-2.png` albo jeden plik `<nazwa>.png` bez stanów,
+   - sygnał: po jednym pliku na każdy kolor danego rodzaju (semafor: `red`, `green`, `white`, `white-red`;
+     powtarzacz: `orange`, `green`; tarcza manewrowa: `blue`, `white`), kolor na końcu nazwy,
+   - przycisk i tarcza manewrowa: każdy plik także jako `-pressed.png`.
+
+   Dla przykładu: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
+   `…-white-pressed.png`. Nazwa musi zawierać położenie (`top-left`, `top-right`, `bottom-left`,
+   `bottom-right`).
+2. Włóż pliki do katalogu warstwy w `packages/layout/assets/tiles/` (dla przykładu: `signal-shunting/`).
+3. Dopisz ich nazwy do odpowiedniej sekcji `packages/layout/src/tile/resource-tile-files.ts`.
+4. Tylko grafiki z przyciskiem: dopisz środek i promień przycisku (w siatce 125×125) do
+   `packages/layout/src/tile/hit-areas.ts`, dla przykładu jako `'top-right'` w `'signal-shunting-diagonal'`.
+   Przycisk najłatwiej zmierzyć, porównując grafikę z jej wariantem `-pressed`: piksele, które się różnią,
+   to przycisk.
+5. Uruchom `npm run typecheck` i `npm test`. Testy sprawdzają, że lista zgadza się z plikami na dysku, że
+   istnieje każdy wariant stanu, koloru i wciśnięcia oraz że każdy przycisk ma obszar klikalny.
+6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w galerii.
+
+Nowy rodzaj warstwy (inny niż osiem powyższych) wymaga zmiany w samym komponencie `Tile`.
 
 ## Wydawanie nowej wersji
 
