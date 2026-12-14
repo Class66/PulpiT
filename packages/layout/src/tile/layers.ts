@@ -166,42 +166,29 @@ function dirOf(layer: LayerName, file: string): Dir {
 
 function fileFor(layer: LayerName, options: TileOptions): string | undefined {
   const { layers, pressed = false } = options
-  switch (layer) {
-    case 'background':
-      return layers.background ?? DEFAULT_BACKGROUND
-    case 'bumper':
-      return layers.bumper
-    case 'routeDiagonal':
-      return (
-        layers.routeDiagonal &&
-        withState(layers.routeDiagonal, options.routeDiagonalState)
-      )
-    case 'routeStraight':
-      return (
-        layers.routeStraight &&
-        withState(layers.routeStraight, options.routeStraightState)
-      )
-    case 'button':
-      return layers.button && withPressed(layers.button, pressed)
-    case 'signalMain':
-      return (
-        layers.signalMain &&
-        withColor(layers.signalMain, options.signalMainColor)
-      )
-    case 'signalRepeater':
-      return (
-        layers.signalRepeater &&
-        withColor(layers.signalRepeater, options.signalRepeaterColor)
-      )
-    case 'signalShunting':
-      return (
-        layers.signalShunting &&
-        withPressed(
-          withColor(layers.signalShunting, options.signalShuntingColor),
-          pressed
-        )
-      )
+  const file =
+    layers[layer] ?? (layer === 'background' ? DEFAULT_BACKGROUND : undefined)
+  if (!file) {
+    return undefined
   }
+  // Which runtime prop changes which layer.
+  const states: Partial<Record<LayerName, RouteState>> = {
+    routeDiagonal: options.routeDiagonalState,
+    routeStraight: options.routeStraightState
+  }
+  const colors: Partial<Record<LayerName, string>> = {
+    signalMain: options.signalMainColor,
+    signalRepeater: options.signalRepeaterColor,
+    signalShunting: options.signalShuntingColor
+  }
+  // Only these two layers have a button: a clickable area and a pressed variant.
+  const hasButton = layer === 'button' || layer === 'signalShunting'
+
+  const fileInState = withState(file, states[layer])
+  const fileInColor = withColor(fileInState, colors[layer])
+  const fileToDraw = withPressed(fileInColor, pressed && hasButton)
+
+  return fileToDraw
 }
 
 // Files to draw, bottom to top, after applying route states, signal colours and pressed.
