@@ -34,13 +34,13 @@ The project is an npm monorepo (workspaces) with three apps and one shared packa
 | ------------------ | ----------------------------------------------------------------------------- |
 | `apps/server`      | server: drives the turnouts through the z21, serves the API, WebSocket, old panel |
 | `apps/panel`       | control desk (React) - skeleton for now, no logic                             |
-| `apps/designer`    | desk designer (React) - skeleton for now, no logic                            |
-| `packages/layout`  | shared by the desk and the designer - for now only tile graphics (.png)       |
+| `apps/designer`    | desk designer (React) - for now only a gallery of desk tiles                  |
+| `packages/layout`  | shared by the desk and the designer: tile graphics and the `Tile` component   |
 
 1. In the root folder run: `npm install`
 2. Start the server: `npm start`. The old panel (turnouts only) is at http://localhost:3000
 3. Control desk (to be implemented): `npm run dev`, then http://localhost:5173
-4. Designer (to be implemented): `npm run dev:designer`, then http://localhost:5174
+4. Designer (in progress, shows the tile gallery): `npm run dev:designer`, then http://localhost:5174
 
 ## Configuration
 
@@ -59,6 +59,65 @@ Settings are given as environment variables. The easiest way is to copy `apps/se
 Default values are in `apps/server/src/config.ts`. The list of turnouts `TURNOUTS` (currently 1–4) is also
 hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.ts`).
 Turnout numbering and DCC addresses are described in detail in [README_tech.md](README_tech.md) (in Polish).
+
+## Desk tiles
+
+A desk is built from square tiles. Each tile is the `Tile` component from `packages/layout/src/tile/`:
+up to eight graphics stacked on top of each other (background, bumper, diagonal route, straight route,
+button, main signal, repeater signal, shunting signal). Route states, signal colours and pressing a button
+are props, so one tile shows every state. Ready-made tiles (presets) are entries in
+`packages/layout/src/tile-presets/tile-presets.ts`. The full specification is in
+[.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
+
+To see all presets, run `npm run dev:designer` and open http://localhost:5174. The gallery has controls
+for the background, route states, signal colours and clickability; a click on a button presses it.
+
+### Adding a tile with Claude Code
+
+The repository has a Claude Code skill, `/tile`. Give it the graphics of the new tile, joined with `+`:
+
+```
+/tile add route-horizontal-off.png + signal-main-horizontal-top-right-red.png
+/tile add route-diagonal-top-left-off.png + signal-shunting-diagonal-bottom-left-blue.png with background tile-teal.png
+/tile add tiles:
+- route-vertical.png
+- route-horizontal.png + button-horizontal-green-bottom-right.png
+```
+
+The background is grey unless you name another one. Use the base variant of each graphic: a route as
+`-off.png` (or without a state), a signal in any colour, a button without `-pressed`. The skill adds the
+presets, tests and checks them, and shows them in the gallery. It stops and asks when a file does not
+exist, two graphics fall on the same layer, or a tile would get two buttons.
+
+Without Claude Code, add an entry to `tile-presets.ts` by hand. A wrong file name, a graphic on the wrong layer
+or two buttons on one tile are reported by `npm run typecheck`.
+
+### Adding new graphics to a layer
+
+Example: a diagonal shunting signal exists only in the bottom-left corner, and you want one in the
+top-right corner.
+
+1. Prepare 125×125 px PNG files with a transparent background, aligned like the other graphics of the
+   layer (the source is `resources/tiles.psd`). Create every variant the layer needs:
+   - route: `<name>-off.png`, `-busy.png`, `-set.png`, `-set-2.png`, or a single `<name>.png` without states,
+   - signal: one file for each colour of its kind (main: `red`, `green`, `white`, `white-red`;
+     repeater: `orange`, `green`; shunting: `blue`, `white`), the colour at the end of the name,
+   - button and shunting signal: each file also as `-pressed.png`.
+
+   For the example: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
+   `…-white-pressed.png`. The name must contain the position (`top-left`, `top-right`, `bottom-left`,
+   `bottom-right`).
+2. Put the files in the layer's folder in `packages/layout/assets/tiles/` (for the example: `signal-shunting/`).
+3. Add their names to the matching section of `packages/layout/src/tile/resource-tile-files.ts`.
+4. Graphics with a button only: add the button's centre and radius (in the 125×125 grid) to
+   `packages/layout/src/tile/hit-areas.ts`, for the example as `'top-right'` under
+   `'signal-shunting-diagonal'`. To measure the button, compare a graphic with its `-pressed` variant:
+   the pixels that differ are the button.
+5. Run `npm run typecheck` and `npm test`. The tests check that the list matches the files on disk, that
+   every state, colour and pressed variant exists, and that every button has a hit area.
+6. Add a preset with the new graphic (`/tile add …`) and check it in the gallery.
+
+A new kind of layer (other than the eight above) needs a change in the `Tile` component itself.
 
 ## Releasing a new version
 
