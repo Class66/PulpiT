@@ -1,7 +1,16 @@
 # Git passes one line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>
-while read -r _ _ remote_ref _; do
+refs=$(cat)
+
+printf '%s\n' "$refs" | while read -r _ _ remote_ref _; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "Direct push to main is blocked. Push a branch and open a pull request."
     exit 1
   fi
 done
+
+# Husky owns core.hooksPath, so the Git LFS upload has to be called from here.
+if ! command -v git-lfs >/dev/null 2>&1; then
+  echo "git-lfs is required to push this repository: https://git-lfs.com"
+  exit 1
+fi
+printf '%s\n' "$refs" | git lfs pre-push "$@"
