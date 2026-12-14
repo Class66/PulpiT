@@ -145,26 +145,23 @@ function withPressed(file: string, pressed: boolean): string {
   return pressed ? file.replace(/\.png$/, '-pressed.png') : file
 }
 
+const LAYER_DIRS: Record<LayerName, Dir> = {
+  background: 'assets/tiles/background',
+  bumper: 'assets/tiles/bumper',
+  routeDiagonal: 'assets/tiles',
+  routeStraight: 'assets/tiles',
+  button: 'assets/tiles/button/horizontal',
+  signalMain: 'assets/tiles/signal-main',
+  signalRepeater: 'assets/tiles/signal-repeater',
+  signalShunting: 'assets/tiles/signal-shunting'
+}
+
+// The button layer is the only one split into two directories.
 function dirOf(layer: LayerName, file: string): Dir {
-  switch (layer) {
-    case 'background':
-      return 'assets/tiles/background'
-    case 'bumper':
-      return 'assets/tiles/bumper'
-    case 'routeDiagonal':
-    case 'routeStraight':
-      return 'assets/tiles'
-    case 'button':
-      return file.startsWith('button-vertical')
-        ? 'assets/tiles/button/vertical'
-        : 'assets/tiles/button/horizontal'
-    case 'signalMain':
-      return 'assets/tiles/signal-main'
-    case 'signalRepeater':
-      return 'assets/tiles/signal-repeater'
-    case 'signalShunting':
-      return 'assets/tiles/signal-shunting'
+  if (layer === 'button' && file.startsWith('button-vertical')) {
+    return 'assets/tiles/button/vertical'
   }
+  return LAYER_DIRS[layer]
 }
 
 function fileFor(layer: LayerName, options: TileOptions): string | undefined {
