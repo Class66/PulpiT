@@ -72,9 +72,9 @@ are props, so one tile shows every state. Ready-made tiles (presets) are entries
 To see all presets, run `npm run dev:designer` and open http://localhost:5174. The gallery has controls
 for the background, route states, signal colours and clickability; a click on a button presses it.
 
-### Adding a tile with Claude Code
+### Adding a tile with an AI assistant
 
-The repository has a Claude Code skill, `/tile`. Give it the graphics of the new tile, joined with `+`:
+The repository has an agent skill, `/tile` for creating new tiles. Give it the graphics of the new tile, joined with `+`:
 
 ```
 /tile add route-horizontal-off.png + signal-main-horizontal-top-right-red.png
@@ -89,7 +89,7 @@ The background is grey unless you name another one. Use the base variant of each
 presets, tests and checks them, and shows them in the gallery. It stops and asks when a file does not
 exist, two graphics fall on the same layer, or a tile would get two buttons.
 
-Without Claude Code, add an entry to `tile-presets.ts` by hand. A wrong file name, a graphic on the wrong layer
+Without an AI assistant, add an entry to `tile-presets.ts` by hand. A wrong file name, a graphic on the wrong layer
 or two buttons on one tile are reported by `npm run typecheck`.
 
 ### Adding new graphics to a layer
