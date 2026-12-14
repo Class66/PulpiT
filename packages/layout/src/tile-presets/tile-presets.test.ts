@@ -45,7 +45,10 @@ describe('tilePresets', () => {
     ['blankGray', 'tile-gray.png'],
     ['blankLightTeal', 'tile-light-teal.png'],
     ['blankLightGreen', 'tile-light-green.png'],
-    ['blankVeryLightTeal', 'tile-very-light-teal.png']
+    ['blankTealReal', 'tile-teal-real.png'],
+    ['blankGreenReal', 'tile-green-real.png'],
+    ['blankDeepGreenReal', 'tile-deep-green-real.png'],
+    ['blankDeepTealReal', 'tile-deep-teal-real.png']
   ] as const)('%s draws only %s and has no button', (name, file) => {
     const layers = tilePresets[name]
     expect(resolveTileFiles({ layers }).map(({ path }) => path)).toEqual([
@@ -64,7 +67,7 @@ describe('tilePresets', () => {
         pressed: true
       }).map(({ path }) => path)
     ).toEqual([
-      'assets/tiles/background/tile-very-light-teal.png',
+      'assets/tiles/background/tile-teal-real.png',
       'assets/tiles/route-diagonal-horizontal-bottom-left-off.png',
       'assets/tiles/route-horizontal-set.png',
       'assets/tiles/button/horizontal/button-horizontal-black-top-left-pressed.png'
@@ -80,11 +83,11 @@ describe('tilePresets', () => {
     )
     expect(paths).toEqual([
       [
-        'assets/tiles/background/tile-very-light-teal.png',
+        'assets/tiles/background/tile-teal-real.png',
         'assets/tiles/bumper/bumper-top.png'
       ],
       [
-        'assets/tiles/background/tile-very-light-teal.png',
+        'assets/tiles/background/tile-teal-real.png',
         'assets/tiles/route-vertical.png'
       ]
     ])
@@ -107,7 +110,7 @@ describe('tilePresets', () => {
     )
   })
 
-  it('diagonalTopLeftOffSignalShuntingBottomLeftTeal draws the very light teal background, diagonal route and signal', () => {
+  it('diagonalTopLeftOffSignalShuntingBottomLeftTeal draws the real teal background, diagonal route and signal', () => {
     const layers = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeftTeal
     expect(
       resolveTileFiles({
@@ -117,7 +120,7 @@ describe('tilePresets', () => {
         pressed: true
       }).map(({ path }) => path)
     ).toEqual([
-      'assets/tiles/background/tile-very-light-teal.png',
+      'assets/tiles/background/tile-teal-real.png',
       'assets/tiles/route-diagonal-top-left-set.png',
       'assets/tiles/signal-shunting/signal-shunting-diagonal-bottom-left-white-pressed.png'
     ])

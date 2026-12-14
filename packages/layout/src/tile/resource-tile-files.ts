@@ -69,11 +69,16 @@ export const resourceTileFiles = {
     'route-vertical.png'
   ],
   'assets/tiles/background': [
+    'tile-deep-green-real.png',
+    'tile-deep-teal-real.png',
     'tile-gray.png',
+    'tile-gray-real.png',
     'tile-green.png',
+    'tile-green-real.png',
     'tile-light-green.png',
     'tile-light-teal.png',
     'tile-teal.png',
+    'tile-teal-real.png',
     'tile-very-light-teal.png'
   ],
   'assets/tiles/bumper': [
