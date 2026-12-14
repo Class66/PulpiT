@@ -73,7 +73,8 @@ export const resourceTileFiles = {
     'tile-green.png',
     'tile-light-green.png',
     'tile-light-teal.png',
-    'tile-teal.png'
+    'tile-teal.png',
+    'tile-very-light-teal.png'
   ],
   'assets/tiles/bumper': [
     'bumper-bottom.png',
