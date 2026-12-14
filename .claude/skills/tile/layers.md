@@ -91,6 +91,12 @@ type TileProps = {
 - Ready-made tiles are data, not separate components:
   `export const tilePresets = { ... } as const satisfies Record<string, TileLayers>`.
   Preset names: descriptive, English, camelCase, no numbers (e.g. `horizontalOffSignalMainTopRight`).
+  A preset name is what a layout file will store, so keep names stable once used.
+- The props are narrowed by the layers type: `TileProps` is generic over the given `layers`, and a runtime prop exists
+  only when its layer can take it. E.g. `<Tile layers={tilePresets.horizontalOffSignalMainTopRight} signalMainColor="green" />`
+  compiles, while `signalMainColor` on a preset without `signalMain`, a route state on a route without `-off`,
+  or `pressed`/`clickable`/`onPress` on a tile without a button are compile errors.
+  With a wide `TileLayers` (e.g. a validated layout file) all of them are optional.
 
 ## Location and conventions
 
