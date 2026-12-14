@@ -2,15 +2,127 @@ import type { TileLayers } from '../tile/layers.ts'
 
 // Names are stored in layout files: do not rename a preset once it is used.
 export const tilePresets = {
+  blankGray: {
+    background: 'tile-gray.png'
+  },
+  blankLightTeal: {
+    background: 'tile-light-teal.png'
+  },
+  blankLightGreen: {
+    background: 'tile-light-green.png'
+  },
+  blankTealReal: {
+    background: 'tile-teal-real.png'
+  },
+  blankGreenReal: {
+    background: 'tile-green-real.png'
+  },
+  blankDeepGreenReal: {
+    background: 'tile-deep-green-real.png'
+  },
+  blankDeepTealReal: {
+    background: 'tile-deep-teal-real.png'
+  },
   horizontalOffSignalShuntingTopRight: {
-    background: 'tile-gray.png',
+    background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal-off.png',
     signalShunting: 'signal-shunting-horizontal-top-right-blue.png'
   },
   diagonalTopLeftOffSignalShuntingBottomLeftTeal: {
-    background: 'tile-teal.png',
+    background: 'tile-teal-real.png',
     routeDiagonal: 'route-diagonal-top-left-off.png',
     signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
+  },
+  horizontal: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png'
+  },
+  vertical: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png'
+  },
+  horizontalOff: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png'
+  },
+  bumperTop: {
+    background: 'tile-teal-real.png',
+    bumper: 'bumper-top.png'
+  },
+  bumperLeft: {
+    background: 'tile-teal-real.png',
+    bumper: 'bumper-left.png'
+  },
+  diagonalTopRightOff: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-right-off.png'
+  },
+  diagonalBottomRightOff: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-right-off.png'
+  },
+  horizontalButtonGreenBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-green-bottom-right.png'
+  },
+  horizontalButtonWhiteBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-white-bottom-right.png'
+  },
+  horizontalButtonGreenTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-green-top-left.png'
+  },
+  horizontalButtonWhiteTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-white-top-left.png'
+  },
+  horizontalSignalRepeaterTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    signalRepeater: 'signal-repeater-horizontal-top-right-orange.png'
+  },
+  horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-horizontal-bottom-left-off.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-black-top-left.png'
+  },
+  horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-horizontal-bottom-right-off.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-black-top-right.png'
+  },
+  horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-horizontal-top-left-off.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-black-bottom-left.png'
+  },
+  horizontalOffSignalMainTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    signalMain: 'signal-main-horizontal-top-right-red.png'
+  },
+  horizontalOffSignalMainBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    signalMain: 'signal-main-horizontal-bottom-left-red.png'
+  },
+  horizontalOffButtonGreenTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-green-top-left.png'
+  },
+  horizontalOffButtonWhiteTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-white-top-left.png'
   }
 } as const satisfies Record<string, TileLayers>
 

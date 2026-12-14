@@ -26,3 +26,11 @@ Sposób ustawiania grupy adresów zweryfikuj w instrukcji Lenz LS100 i specyfika
 `npm install` konfiguruje hooki Git przez Husky (skrypt `prepare`). Hook `.husky/pre-commit` przed commitem uruchamia kolejno `check:staged`, `typecheck` i `test`. Błąd któregokolwiek kroku przerywa commit.
 
 Hook `.husky/pre-push` odrzuca push do `main` (także usunięcie tej gałęzi): wypchnij osobną gałąź i otwórz pull request. To zabezpieczenie tylko lokalne: działa po `npm install` i można je pominąć przez `git push --no-verify`.
+
+Ten sam hook wysyła pliki Git LFS, więc bez zainstalowanego `git-lfs` push się nie powiedzie.
+
+## Git LFS
+
+Plik `resources/tiles.psd` (źródło grafik kafli) jest przechowywany w [Git LFS](https://git-lfs.com). Przed sklonowaniem repo lub pobraniem zmian zainstaluj Git LFS i jednorazowo uruchom `git lfs install`. Jeśli zamiast grafiki masz mały plik tekstowy zaczynający się od `version https://git-lfs.github.com/spec/v1`, pobierz właściwy plik przez `git lfs pull`.
+
+Do budowania i uruchamiania aplikacji ten plik nie jest potrzebny. Starsze wersje sprzed przejścia na LFS zostały w zwykłej historii Gita.

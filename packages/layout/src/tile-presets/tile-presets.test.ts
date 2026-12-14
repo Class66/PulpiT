@@ -41,7 +41,76 @@ describe('tilePresets', () => {
     expect(withoutArea).toEqual([])
   })
 
-  it('diagonalTopLeftOffSignalShuntingBottomLeftTeal draws the teal background, diagonal route and signal', () => {
+  it.each([
+    ['blankGray', 'tile-gray.png'],
+    ['blankLightTeal', 'tile-light-teal.png'],
+    ['blankLightGreen', 'tile-light-green.png'],
+    ['blankTealReal', 'tile-teal-real.png'],
+    ['blankGreenReal', 'tile-green-real.png'],
+    ['blankDeepGreenReal', 'tile-deep-green-real.png'],
+    ['blankDeepTealReal', 'tile-deep-teal-real.png']
+  ] as const)('%s draws only %s and has no button', (name, file) => {
+    const layers = tilePresets[name]
+    expect(resolveTileFiles({ layers }).map(({ path }) => path)).toEqual([
+      `assets/tiles/background/${file}`
+    ])
+    expect(buttonHitArea(layers)).toBeUndefined()
+  })
+
+  it('horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft stacks both routes under the button', () => {
+    const layers =
+      tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft
+    expect(
+      resolveTileFiles({
+        layers,
+        routeStraightState: 'set',
+        pressed: true
+      }).map(({ path }) => path)
+    ).toEqual([
+      'assets/tiles/background/tile-teal-real.png',
+      'assets/tiles/route-diagonal-horizontal-bottom-left-off.png',
+      'assets/tiles/route-horizontal-set.png',
+      'assets/tiles/button/horizontal/button-horizontal-black-top-left-pressed.png'
+    ])
+    expect(buttonHitArea(layers)).toEqual({ cx: 25, cy: 35, r: 14 })
+  })
+
+  it('draws bumper and vertical route graphics, which have no states', () => {
+    const paths = [tilePresets.bumperTop, tilePresets.vertical].map(layers =>
+      resolveTileFiles({ layers, routeStraightState: 'set' }).map(
+        ({ path }) => path
+      )
+    )
+    expect(paths).toEqual([
+      [
+        'assets/tiles/background/tile-teal-real.png',
+        'assets/tiles/bumper/bumper-top.png'
+      ],
+      [
+        'assets/tiles/background/tile-teal-real.png',
+        'assets/tiles/route-vertical.png'
+      ]
+    ])
+  })
+
+  it('changes the colour of main and repeater signals', () => {
+    const main = resolveTileFiles({
+      layers: tilePresets.horizontalOffSignalMainTopRight,
+      signalMainColor: 'white-red'
+    })
+    const repeater = resolveTileFiles({
+      layers: tilePresets.horizontalSignalRepeaterTopRight,
+      signalRepeaterColor: 'green'
+    })
+    expect(main.at(-1)?.path).toBe(
+      'assets/tiles/signal-main/signal-main-horizontal-top-right-white-red.png'
+    )
+    expect(repeater.at(-1)?.path).toBe(
+      'assets/tiles/signal-repeater/signal-repeater-horizontal-top-right-green.png'
+    )
+  })
+
+  it('diagonalTopLeftOffSignalShuntingBottomLeftTeal draws the real teal background, diagonal route and signal', () => {
     const layers = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeftTeal
     expect(
       resolveTileFiles({
@@ -51,7 +120,7 @@ describe('tilePresets', () => {
         pressed: true
       }).map(({ path }) => path)
     ).toEqual([
-      'assets/tiles/background/tile-teal.png',
+      'assets/tiles/background/tile-teal-real.png',
       'assets/tiles/route-diagonal-top-left-set.png',
       'assets/tiles/signal-shunting/signal-shunting-diagonal-bottom-left-white-pressed.png'
     ])
@@ -62,8 +131,56 @@ describe('tilePresets', () => {
 // Checked by `npm run typecheck`: props of each preset are narrowed to its layers.
 const horizontal = tilePresets.horizontalOffSignalShuntingTopRight
 const diagonal = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeftTeal
+const blank = tilePresets.blankGray
+const turnout =
+  tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft
+const plain = tilePresets.horizontal
+const signalMain = tilePresets.horizontalOffSignalMainTopRight
+const repeater = tilePresets.horizontalSignalRepeaterTopRight
 
 export const presetProps = [
+  {
+    layers: turnout,
+    routeDiagonalState: 'set',
+    routeStraightState: 'busy',
+    pressed: true,
+    clickable: true
+  } satisfies TileProps<typeof turnout>,
+  {
+    layers: plain,
+    // @ts-expect-error route without states
+    routeStraightState: 'set'
+  } satisfies TileProps<typeof plain>,
+  {
+    layers: signalMain,
+    signalMainColor: 'green',
+    routeStraightState: 'set'
+  } satisfies TileProps<typeof signalMain>,
+  {
+    layers: signalMain,
+    // @ts-expect-error no button
+    clickable: true
+  } satisfies TileProps<typeof signalMain>,
+  {
+    layers: repeater,
+    signalRepeaterColor: 'green'
+  } satisfies TileProps<typeof repeater>,
+  {
+    layers: repeater,
+    // @ts-expect-error no main signal
+    signalMainColor: 'red'
+  } satisfies TileProps<typeof repeater>,
+  { layers: blank } satisfies TileProps<typeof blank>,
+  {
+    layers: blank,
+    // @ts-expect-error no button
+    clickable: true
+  } satisfies TileProps<typeof blank>,
+  {
+    layers: blank,
+    // @ts-expect-error no straight route
+    routeStraightState: 'set'
+  } satisfies TileProps<typeof blank>,
   {
     layers: horizontal,
     routeStraightState: 'set',
