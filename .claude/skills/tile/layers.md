@@ -2,7 +2,7 @@
 
 ## Graphics
 
-- The source of truth for names is `packages/layout/src/resource-tile-files.ts` (key = directory, values = files).
+- The source of truth for names is `packages/layout/src/tile/resource-tile-files.ts` (key = directory, values = files).
   The files are in `packages/layout/assets/tiles` (`assets/tiles…` keys are relative to `packages/layout`).
   Do not copy or move them. Skip the `resources` section (`tiles.psd`).
 - All graphics are 125×125 px and transparent; they are stacked on top of each other at full size, without offsets.
@@ -82,13 +82,14 @@ type TileProps = {
   pressed?: boolean // default false
   clickable?: boolean // default false
   onPress?: () => void
+  buttonLabel?: string // aria-label of the clickable area, default 'Button'
 }
 ```
 
 - `Tile` is purely presentational: no state, no effects. It fills its container as a square; the parent sets the size.
-- Choosing the files (state, colour, `pressed`) is a pure function, e.g. `resolveTileFiles(props): string[]`,
-  tested with vitest without a DOM.
-- Ready-made tiles are data, not separate components:
+- Choosing the files (state, colour, `pressed`) is the pure function `resolveTileFiles(options)` in `layers.ts`,
+  returning `{ layer, file, path }` bottom to top; it is tested with vitest without a DOM.
+- Ready-made tiles are data, not separate components, kept in `packages/layout/src/tile-presets/tile-presets.ts`:
   `export const tilePresets = { ... } as const satisfies Record<string, TileLayers>`.
   Preset names: descriptive, English, camelCase, no numbers (e.g. `horizontalOffSignalMainTopRight`).
   A preset name is what a layout file will store, so keep names stable once used.
@@ -100,8 +101,9 @@ type TileProps = {
 
 ## Location and conventions
 
-- Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css`, `layers.ts`, `hit-areas.ts`, `presets.ts`,
-  `tile-gallery.tsx`. Export directly from the specific file; no barrel files.
+- Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css`, `layers.ts`, `hit-areas.ts`,
+  `tile-images.ts` (graphic URLs), `resource-tile-files.ts`. Presets are in `packages/layout/src/tile-presets/`, the gallery in
+  `packages/layout/src/tile-gallery/`: one directory per component. `tile/` must not import presets, even in tests. Export directly from the specific file; no barrel files.
 - `packages/layout/package.json` exports `"./*": "./src/*"`, so apps import a file by its path with the extension,
   e.g. `import { Tile } from '@pulpit/layout/tile/tile.tsx'`. Do not add an `index.ts` or a `"."` export.
 - Import the graphics with `import.meta.glob` (`eager`, `query: '?url'`, `import: 'default'`) from a relative path

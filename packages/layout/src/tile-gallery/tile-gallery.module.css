@@ -1,0 +1,38 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.item {
+  margin: 0;
+}
+
+.tile {
+  width: 125px;
+}
+
+.caption {
+  max-width: 125px;
+  margin-top: 4px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

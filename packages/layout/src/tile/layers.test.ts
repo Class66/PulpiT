@@ -1,0 +1,265 @@
+import { describe, expect, it } from 'vitest'
+import { resourceTileFiles } from './resource-tile-files.ts'
+import { buttonHitArea, hitArea } from './hit-areas.ts'
+import {
+  resolveTileFiles,
+  type RouteState,
+  type SignalMainColor,
+  type TileLayers,
+  type TileOptions
+} from './layers.ts'
+
+function paths(options: TileOptions): string[] {
+  return resolveTileFiles(options).map(({ path }) => path)
+}
+
+const ALL_PATHS = new Set(
+  Object.entries(resourceTileFiles).flatMap(([dir, files]) =>
+    files.map(file => `${dir}/${file}`)
+  )
+)
+type Variant = `${string}-${'busy' | 'set' | 'set-2' | 'pressed'}.png`
+function isBase<F extends string>(file: F): file is Exclude<F, Variant> {
+  return !/-(busy|set|set-2|pressed)\.png$/.test(file)
+}
+const ROUTE_STATES: RouteState[] = ['off', 'busy', 'set', 'set-2']
+
+describe('resolveTileFiles', () => {
+  it('draws the grey background by default', () => {
+    expect(paths({ layers: {} })).toEqual([
+      'assets/tiles/background/tile-gray.png'
+    ])
+  })
+
+  it('keeps the layer order', () => {
+    const layers: TileLayers = {
+      signalMain: 'signal-main-horizontal-top-right-red.png',
+      routeStraight: 'route-horizontal-off.png',
+      bumper: 'bumper-left.png',
+      button: 'button-horizontal-black-top-left.png',
+      routeDiagonal: 'route-diagonal-horizontal-bottom-left-off.png',
+      background: 'tile-teal.png',
+      signalRepeater: 'signal-repeater-horizontal-top-right-orange.png'
+    }
+    expect(resolveTileFiles({ layers }).map(({ layer }) => layer)).toEqual([
+      'background',
+      'bumper',
+      'routeDiagonal',
+      'routeStraight',
+      'button',
+      'signalMain',
+      'signalRepeater'
+    ])
+  })
+
+  it('applies the route state to -off graphics, default off', () => {
+    const layers: TileLayers = {
+      routeStraight: 'route-horizontal-off.png',
+      routeDiagonal: 'route-diagonal-horizontal-top-left-off.png'
+    }
+    expect(paths({ layers })).toContain('assets/tiles/route-horizontal-off.png')
+    expect(
+      paths({ layers, routeStraightState: 'set', routeDiagonalState: 'busy' })
+    ).toEqual([
+      'assets/tiles/background/tile-gray.png',
+      'assets/tiles/route-diagonal-horizontal-top-left-busy.png',
+      'assets/tiles/route-horizontal-set.png'
+    ])
+    expect(paths({ layers, routeStraightState: 'set-2' })).toContain(
+      'assets/tiles/route-horizontal-set-2.png'
+    )
+  })
+
+  it('ignores the state for graphics without -off', () => {
+    const layers: TileLayers = {
+      routeStraight: 'route-vertical.png',
+      routeDiagonal: 'route-diagonal-top-left.png'
+    }
+    expect(
+      paths({ layers, routeStraightState: 'set', routeDiagonalState: 'busy' })
+    ).toEqual([
+      'assets/tiles/background/tile-gray.png',
+      'assets/tiles/route-diagonal-top-left.png',
+      'assets/tiles/route-vertical.png'
+    ])
+  })
+
+  it('replaces the signal colour, including white-red', () => {
+    const layers: TileLayers = {
+      signalMain: 'signal-main-horizontal-bottom-left-white-red.png'
+    }
+    expect(paths({ layers })).toContain(
+      'assets/tiles/signal-main/signal-main-horizontal-bottom-left-white-red.png'
+    )
+    expect(paths({ layers, signalMainColor: 'green' })).toContain(
+      'assets/tiles/signal-main/signal-main-horizontal-bottom-left-green.png'
+    )
+    expect(
+      paths({
+        layers: { signalMain: 'signal-main-horizontal-top-right-red.png' },
+        signalMainColor: 'white-red'
+      })
+    ).toContain(
+      'assets/tiles/signal-main/signal-main-horizontal-top-right-white-red.png'
+    )
+    expect(
+      paths({
+        layers: {
+          signalRepeater: 'signal-repeater-horizontal-top-right-orange.png'
+        },
+        signalRepeaterColor: 'green'
+      })
+    ).toContain(
+      'assets/tiles/signal-repeater/signal-repeater-horizontal-top-right-green.png'
+    )
+  })
+
+  it('selects the pressed variant of a button and a shunting signal', () => {
+    expect(
+      paths({
+        layers: { button: 'button-vertical-green-bottom-right.png' },
+        pressed: true
+      })
+    ).toContain(
+      'assets/tiles/button/vertical/button-vertical-green-bottom-right-pressed.png'
+    )
+    expect(
+      paths({
+        layers: {
+          signalShunting: 'signal-shunting-horizontal-top-right-blue.png'
+        },
+        signalShuntingColor: 'white',
+        pressed: true
+      })
+    ).toContain(
+      'assets/tiles/signal-shunting/signal-shunting-horizontal-top-right-white-pressed.png'
+    )
+    expect(
+      paths({
+        layers: { button: 'button-horizontal-white-top-left.png' },
+        pressed: false
+      })
+    ).toContain(
+      'assets/tiles/button/horizontal/button-horizontal-white-top-left.png'
+    )
+  })
+
+  it('resolves every combination to an existing graphic', () => {
+    const resolved: string[] = []
+    for (const file of resourceTileFiles['assets/tiles'].filter(isBase)) {
+      const key = file.startsWith('route-diagonal')
+        ? 'routeDiagonal'
+        : 'routeStraight'
+      for (const state of ROUTE_STATES) {
+        resolved.push(
+          ...paths({ layers: { [key]: file }, [`${key}State`]: state })
+        )
+      }
+    }
+    for (const file of resourceTileFiles['assets/tiles/signal-main']) {
+      for (const color of [
+        'red',
+        'green',
+        'white',
+        'white-red'
+      ] satisfies SignalMainColor[]) {
+        resolved.push(
+          ...paths({ layers: { signalMain: file }, signalMainColor: color })
+        )
+      }
+    }
+    for (const file of resourceTileFiles['assets/tiles/signal-repeater']) {
+      for (const color of ['orange', 'green'] as const) {
+        resolved.push(
+          ...paths({
+            layers: { signalRepeater: file },
+            signalRepeaterColor: color
+          })
+        )
+      }
+    }
+    for (const file of resourceTileFiles['assets/tiles/signal-shunting'].filter(
+      isBase
+    )) {
+      for (const color of ['blue', 'white'] as const) {
+        for (const pressed of [false, true]) {
+          resolved.push(
+            ...paths({
+              layers: { signalShunting: file },
+              signalShuntingColor: color,
+              pressed
+            })
+          )
+        }
+      }
+    }
+    const buttons = [
+      ...resourceTileFiles['assets/tiles/button/horizontal'],
+      ...resourceTileFiles['assets/tiles/button/vertical']
+    ].filter(isBase)
+    for (const file of buttons) {
+      for (const pressed of [false, true]) {
+        resolved.push(...paths({ layers: { button: file }, pressed }))
+      }
+    }
+    expect(resolved.filter(path => !ALL_PATHS.has(path))).toEqual([])
+  })
+})
+
+describe('hitArea', () => {
+  it('reads the position from the file name', () => {
+    expect(hitArea('button-horizontal-green-top-left.png')).toEqual({
+      cx: 25,
+      cy: 35,
+      r: 14
+    })
+    expect(hitArea('button-horizontal-black-bottom-right.png')).toEqual({
+      cx: 101,
+      cy: 89,
+      r: 14
+    })
+    expect(hitArea('button-vertical-white-top-right.png')).toEqual({
+      cx: 90,
+      cy: 24,
+      r: 14
+    })
+    expect(hitArea('button-vertical-white-bottom-left.png')).toEqual({
+      cx: 35,
+      cy: 100,
+      r: 14
+    })
+    expect(hitArea('signal-shunting-horizontal-top-right-blue.png')).toEqual({
+      cx: 96,
+      cy: 34,
+      r: 14
+    })
+    expect(hitArea('signal-shunting-horizontal-bottom-left-white.png')).toEqual(
+      {
+        cx: 30,
+        cy: 89,
+        r: 14
+      }
+    )
+    expect(hitArea('signal-shunting-diagonal-bottom-left-blue.png')).toEqual({
+      cx: 40,
+      cy: 85,
+      r: 15
+    })
+  })
+
+  it('covers every button and shunting signal graphic', () => {
+    const files = [
+      ...resourceTileFiles['assets/tiles/button/horizontal'],
+      ...resourceTileFiles['assets/tiles/button/vertical'],
+      ...resourceTileFiles['assets/tiles/signal-shunting']
+    ]
+    expect(files.filter(file => !hitArea(file))).toEqual([])
+  })
+
+  it('has no area for a tile without a button', () => {
+    expect(
+      buttonHitArea({ routeStraight: 'route-horizontal.png' })
+    ).toBeUndefined()
+    expect(hitArea('route-horizontal.png')).toBeUndefined()
+  })
+})

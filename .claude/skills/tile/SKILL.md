@@ -7,7 +7,7 @@ argument-hint: '[tiles to add, e.g. route-horizontal-off.png + signal-main-horiz
 # Desk tile presets
 
 Before changing anything, read the whole specification [layers.md](layers.md) and the file
-`packages/layout/src/resource-tile-files.ts`.
+`packages/layout/src/tile/resource-tile-files.ts`.
 
 Task: $ARGUMENTS
 
@@ -21,14 +21,16 @@ Change `Tile` itself only when a new preset cannot be expressed with it, and the
 
 ## Steps
 
-1. **Presets.** Break every tile in the task down into layers and add it as an entry in `presets.ts`.
+1. **Presets.** Break every tile in the task down into layers and add it as an entry in
+   `packages/layout/src/tile-presets/tile-presets.ts`.
    - Background: `tile-gray.png`, unless the task says otherwise.
    - Check every file name in `resourceTileFiles`. Stop and ask when a file does not exist or belongs to no layer,
      when two graphics land on the same layer, or when a tile would have two buttons.
      Do not substitute another file on your own.
    - Do not create a separate component per tile: a preset is data.
-2. **Tests.** Add test cases for anything new the presets rely on (e.g. a layer or colour used for the first time).
-   Check that the props of each new preset are narrowed as `layers.md` requires.
+2. **Tests.** Tests of presets are in `tile-presets/tile-presets.test.ts`; they already check every preset's graphics
+   and hit area. Add a case for anything new a preset relies on (e.g. a layer or colour used for the first time),
+   and check that the props of each new preset are narrowed as `layers.md` requires.
 3. **Verification.** Run `npm run typecheck`, `npm test`, `npm run lint`, `npm run format`.
    Then `npm run dev:designer` and look at the gallery in a browser:
    - every new tile looks like the given graphics stacked together,

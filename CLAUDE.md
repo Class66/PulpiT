@@ -6,8 +6,9 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 ## Layout
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
-- `apps/panel` (control desk), `apps/designer` (layout designer) - React skeletons, no logic yet.
-- `packages/layout` - shared code of the two apps, consumed as TS source; empty for now.
+- `apps/panel` (control desk) - React skeleton, no logic yet. `apps/designer` (layout designer) - shows the tile gallery.
+- `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the `Tile`
+  component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`).
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
 Planned flow: designer → `apps/server/data/layout.json` → `GET /api/layout` → panel → WebSocket `set` → z21.
