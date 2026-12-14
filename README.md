@@ -74,8 +74,7 @@ for the background, route states, signal colours and clickability; a click on a 
 
 ### Adding a tile with an AI assistant
 
-The repository has an agent skill, `/tile`, written for Claude Code. GitHub Copilot also reads skills from
-`.claude/skills/`, but `/tile` has not been tried with it. Give it the graphics of the new tile, joined with `+`:
+The repository has an agent skill, `/tile` for creating new tiles. Give it the graphics of the new tile, joined with `+`:
 
 ```
 /tile add route-horizontal-off.png + signal-main-horizontal-top-right-red.png

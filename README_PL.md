@@ -74,8 +74,7 @@ przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności; klik
 
 ### Dodawanie kostki z asystentem AI
 
-W repozytorium jest skill agenta `/tile`, napisany dla Claude Code. GitHub Copilot też czyta skille
-z `.claude/skills/`, ale `/tile` nie był w nim sprawdzany. Podaj mu grafiki nowej kostki połączone znakiem `+`:
+W repozytorium jest skill agenta `/tile` do tworzenia nowych kostek. Podaj mu grafiki nowej kostki połączone znakiem `+`:
 
 ```
 /tile dodaj route-horizontal-off.png + signal-main-horizontal-top-right-red.png
