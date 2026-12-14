@@ -72,9 +72,10 @@ więc jedna kostka pokazuje wszystkie stany. Gotowe kostki (presety) to wpisy w
 Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174. Galeria ma
 przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności; kliknięcie w przycisk go wciska.
 
-### Dodawanie kostki przez Claude Code
+### Dodawanie kostki z asystentem AI
 
-W repozytorium jest skill Claude Code `/tile`. Podaj mu grafiki nowej kostki połączone znakiem `+`:
+W repozytorium jest skill agenta `/tile`, napisany dla Claude Code. GitHub Copilot też czyta skille
+z `.claude/skills/`, ale `/tile` nie był w nim sprawdzany. Podaj mu grafiki nowej kostki połączone znakiem `+`:
 
 ```
 /tile dodaj route-horizontal-off.png + signal-main-horizontal-top-right-red.png
@@ -89,7 +90,7 @@ Tło jest szare, chyba że podasz inne. Podawaj podstawowy wariant każdej grafi
 sprawdza i pokazuje w galerii. Zatrzymuje się i pyta, gdy plik nie istnieje, dwie grafiki trafiają na tę
 samą warstwę albo kostka miałaby dwa przyciski.
 
-Bez Claude Code dopisz wpis do `tile-presets.ts` ręcznie. Złą nazwę pliku, grafikę na złej warstwie albo dwa
+Bez asystenta AI dopisz wpis do `tile-presets.ts` ręcznie. Złą nazwę pliku, grafikę na złej warstwie albo dwa
 przyciski na jednej kostce zgłosi `npm run typecheck`.
 
 ### Dodawanie nowych grafik do warstwy
