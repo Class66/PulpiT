@@ -15,6 +15,9 @@ These override the rules in `ecc/` when they conflict.
 - Style with CSS modules (`*.module.css`).
 - Do not add new dependencies (e.g. Zod) without asking.
 - Layout files are untrusted input: validate them before use.
+- Do not use barrel files (e.g. `index.ts`).
+- For file naming use kebab-case always. Also for React components.
+- Use `type` instead of `interface`.
 
 # Format rules
 
