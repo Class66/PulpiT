@@ -15,7 +15,8 @@ The UI is in English.
 
 ## New desk modal
 
-- Fields **Columns** and **Rows**: integers from 1 to 100.
+- Fields **Columns** (x axis), an integer from 1 to 75, and **Rows** (y axis), an integer from 1 to 25.
+  These are absolute limits: no desk, created or loaded, may be larger.
 - **Cancel** closes the modal and returns to where it was opened (start screen or the current desk).
 - **Save** is disabled while a field is invalid. It creates an empty grid of that size and shows it at once.
 
@@ -35,7 +36,7 @@ When a desk exists, New desk and Load desk first ask for confirmation in a modal
 
 - Cells are 125 x 125 px. An empty cell shows a neutral background with a thin outline.
 - Header bars are black with white labels and stay visible while the grid scrolls (sticky).
-  Rows: `1`, `2`, `3`, ... Columns: `A` ... `Z`, `AA` ... `AZ`, `BA` ... `ZZ`, `AAA`, ... (as in a spreadsheet).
+  Rows: `1` ... `25`. Columns as in a spreadsheet: `A` ... `Z`, `AA` ... `AZ`, `BA` ... `BW` (column 75).
 - A desk larger than the window scrolls in both directions.
 
 ## Tile drawer
@@ -80,9 +81,11 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 
 - `column` and `row` are 0-based (column 0 is labelled `A`, row 0 is labelled `1`).
 - `preset` is a key of `tilePresets`. Preset names are stored in files, so presets are never renamed.
-- Rejected: `version` other than 1, `columns` or `rows` not an integer from 1 to 100, a tile outside the grid,
-  two tiles in one cell, an unknown preset, a missing or wrongly typed field.
-- Unknown extra fields are dropped, not copied.
+- Rejected: `version` other than 1, `columns` not an integer from 1 to 75, `rows` not an integer from 1 to 25,
+  a tile outside the grid, two tiles in one cell, an unknown preset, a missing or wrongly typed field.
+- Unknown extra fields are dropped, not copied. `-0` is stored as `0`.
+- Errors are messages for the user: an invalid value is quoted up to 40 characters, and at most 20 errors are listed,
+  followed by `... and N more errors`. Validation never throws, whatever the input.
 - Later versions (e.g. turnout addresses for the panel) add a new `version`; out of scope now.
 
 ## Where the code goes
@@ -104,7 +107,8 @@ Each stage is its own branch from an up-to-date `main` and its own PR.
 In `packages/layout/src/desk-layout/`, with tests:
 
 - `desk-layout.ts`: `DeskLayout` and `DeskTile` types; `parseDeskLayout(input: unknown)` returning the layout
-  or a list of errors; `createDesk(columns, rows)`; `placeTile`, `moveTile`, `removeTile`, all returning a new layout.
+  or a list of errors; `isValidDeskColumns`, `isValidDeskRows` (for the New desk modal); `createDesk(columns, rows)`;
+  `placeTile`, `moveTile`, `removeTile`, all returning a new layout.
 - `column-label.ts`: `columnLabel(index)` (0 → `A`, 25 → `Z`, 26 → `AA`, 701 → `ZZ`, 702 → `AAA`).
 - `snap.ts`: `snapToCell(point, grid, tolerance)` returning `{ column, row }` or `null`.
 
@@ -120,9 +124,10 @@ Tile drawer, dragging from the drawer and within the grid, the snap rule, highli
 ## Verification
 
 - Every stage: `npm run typecheck`, `npm test`, `npm run lint`, `npm run stylelint`, `npm run format`.
-- Stage 1: tests for labels at Z/AA/ZZ/AAA, each rejection case of `parseDeskLayout`, and `snapToCell`
-  at exactly 30 px and 31 px in each axis and outside the grid.
-- Stages 2 and 3, in a browser with `npm run dev:designer`: start screen → New desk 30 x 10 → scroll to column `AD`
+- Stage 1: tests for labels at Z/AA/BW/ZZ/AAA, the size limits (75 and 76 columns, 25 and 26 rows), each rejection
+  case of `parseDeskLayout`, and `snapToCell` at exactly 30 px and 31 px in each axis and outside the grid.
+- Stages 2 and 3, in a browser with `npm run dev:designer`: New desk refuses 76 columns and 26 rows;
+  start screen → New desk 30 x 10 → scroll to column `AD`
   with headers still visible; drag with the mouse and with touch emulation; drop 20 px and 40 px from a cell;
   move and remove a tile; reload the page and get the same desk; Save desk downloads the file; Load desk with
   a broken file shows errors and keeps the desk; the tile gallery still opens.
