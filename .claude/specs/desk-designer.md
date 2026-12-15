@@ -65,8 +65,9 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 ## Saving
 
 - Every change is saved to localStorage at once.
-- A file from disk and the localStorage value are untrusted: both go through `parseDeskLayout`.
-  An invalid file shows the errors and leaves the current desk unchanged.
+- A file from disk and the localStorage value go through `JSON.parse` and then `parseDeskLayout`.
+  Text that is not JSON (`JSON.parse` throws) or a desk that breaks the rules shows the errors
+  and leaves the current desk unchanged.
 
 ## File format, version 1
 
@@ -81,11 +82,11 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 
 - `column` and `row` are 0-based (column 0 is labelled `A`, row 0 is labelled `1`).
 - `preset` is a key of `tilePresets`. Preset names are stored in files, so presets are never renamed.
-- Rejected: `version` other than 1, `columns` not an integer from 1 to 75, `rows` not an integer from 1 to 25,
-  a tile outside the grid, two tiles in one cell, an unknown preset, a missing or wrongly typed field.
-- Unknown extra fields are dropped, not copied. `-0` is stored as `0`.
-- Errors are messages for the user: an invalid value is quoted up to 40 characters, and at most 20 errors are listed,
-  followed by `... and N more errors`. Validation never throws, whatever the input.
+- The file is assumed to have the right shape: every field present, numbers as integers, `preset` as a string.
+  Field types are not checked; only the desk rules are.
+- Rejected: `version` other than 1, `columns` not from 1 to 75, `rows` not from 1 to 25,
+  a tile outside the grid, two tiles in one cell, an unknown preset.
+- Unknown extra fields are dropped, not copied.
 - Later versions (e.g. turnout addresses for the panel) add a new `version`; out of scope now.
 
 ## Where the code goes
@@ -106,7 +107,7 @@ Each stage is its own branch from an up-to-date `main` and its own PR.
 
 In `packages/layout/src/desk-layout/`, with tests:
 
-- `desk-layout.ts`: `DeskLayout` and `DeskTile` types; `parseDeskLayout(input: unknown)` returning the layout
+- `desk-layout.ts`: `DeskLayout`, `DeskTile` and `DeskLayoutFile` types; `parseDeskLayout(file: DeskLayoutFile)` returning the layout
   or a list of errors; `isValidDeskColumns`, `isValidDeskRows` (for the New desk modal); `createDesk(columns, rows)`;
   `placeTile`, `moveTile`, `removeTile`, all returning a new layout.
 - `column-label.ts`: `columnLabel(index)` (0 → `A`, 25 → `Z`, 26 → `AA`, 701 → `ZZ`, 702 → `AAA`).
