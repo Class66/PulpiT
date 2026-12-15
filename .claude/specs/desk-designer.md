@@ -1,0 +1,134 @@
+# Desk designer specification
+
+The editor in `apps/designer` where the user arranges ready-made tiles (presets from
+`packages/layout/src/tile-presets/tile-presets.ts`) on a grid and saves the desk as JSON.
+It is built once, in three stages (see the end). Read the whole file before working on any stage.
+
+The UI is in English.
+
+## Start
+
+- A valid desk in localStorage: show it at once, no start screen and no modal.
+- No desk in localStorage: start screen with two buttons, **New desk** and **Load from file**.
+- An invalid desk in localStorage: the start screen plus a message that the saved desk could not be read.
+  Do not delete the stored value until a new desk replaces it.
+
+## New desk modal
+
+- Fields **Columns** (x axis), an integer from 1 to 75, and **Rows** (y axis), an integer from 1 to 25.
+  These are absolute limits: no desk, created or loaded, may be larger.
+- **Cancel** closes the modal and returns to where it was opened (start screen or the current desk).
+- **Save** is disabled while a field is invalid. It creates an empty grid of that size and shows it at once.
+
+## Top bar
+
+A narrow black bar across the top with the name **PulpiT Designer** and a dropdown menu **Options**:
+
+- **New desk** - opens the New desk modal.
+- **Save desk** - downloads the current desk as `desk-layout.json`.
+- **Load desk** - picks a `.json` file from disk and loads it.
+- **Tile gallery** - shows `TileGallery`. The `tile` skill checks new presets there, so it must stay reachable.
+
+When a desk exists, New desk and Load desk first ask for confirmation in a modal
+("The current desk will be replaced. Use Save desk first to keep it."). Esc and a click outside close menus and modals.
+
+## Grid
+
+- Cells are 125 x 125 px. An empty cell shows a neutral background with a thin outline.
+- Header bars are black with white labels and stay visible while the grid scrolls (sticky).
+  Rows: `1` ... `25`. Columns as in a spreadsheet: `A` ... `Z`, `AA` ... `AZ`, `BA` ... `BW` (column 75).
+- A desk larger than the window scrolls in both directions.
+
+## Tile drawer
+
+- A panel on the right, open by default, collapsed and expanded with a button. It takes its own space,
+  so it never covers grid cells.
+- Lists every preset in `tilePresets`, in its default state (`<Tile layers={preset} />` with no state props),
+  with the preset name. Smaller thumbnails are fine.
+- The drawer is a catalogue: dragging a preset out never removes it, and a preset can be placed any number of times.
+
+## Drag and drop
+
+Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
+
+- While dragging, a full-size (125 px) ghost of the tile follows the pointer, keeping the offset at which it was grabbed.
+  The cell it would land in is highlighted.
+- **Snap rule**: a drop lands in the cell whose top-left corner is at most 30 px from the ghost's top-left corner,
+  in both axes. Otherwise there is no target cell.
+- From the drawer: a target cell gets the tile (a tile already there is replaced). No target: the ghost animates back
+  to the drawer and nothing changes.
+- From the grid: a target cell gets the tile (moved, not copied; a tile already there is replaced). No target but
+  over the grid: the tile returns to its cell. Outside the grid or over the drawer: the tile is removed.
+- Touch: dragging a tile must not scroll the page (`touch-action: none` on draggable tiles only); scrolling the grid
+  elsewhere still works.
+
+## Saving
+
+- Every change is saved to localStorage at once.
+- A file from disk and the localStorage value go through `JSON.parse` and then `parseDeskLayout`.
+  Text that is not JSON (`JSON.parse` throws) or a desk that breaks the rules shows the errors
+  and leaves the current desk unchanged.
+
+## File format, version 1
+
+```json
+{
+  "version": 1,
+  "columns": 12,
+  "rows": 8,
+  "tiles": [{ "column": 0, "row": 2, "preset": "horizontalOff" }]
+}
+```
+
+- `column` and `row` are 0-based (column 0 is labelled `A`, row 0 is labelled `1`).
+- `preset` is a key of `tilePresets`. Preset names are stored in files, so presets are never renamed.
+- The file is assumed to have the right shape: every field present, numbers as integers, `preset` as a string.
+  Field types are not checked; only the desk rules are.
+- Rejected: `version` other than 1, `columns` not from 1 to 75, `rows` not from 1 to 25,
+  a tile outside the grid, two tiles in one cell, an unknown preset.
+- Unknown extra fields are dropped, not copied.
+- Later versions (e.g. turnout addresses for the panel) add a new `version`; out of scope now.
+
+## Where the code goes
+
+- `packages/layout/src/desk-layout/` - pure TS shared with the panel: types, validation, grid operations,
+  column labels, the snap rule. Covered by vitest.
+- `packages/layout/src/desk-grid/` - read-only grid that draws tiles at their cells, with optional headers,
+  for the designer and later the panel.
+- `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence.
+- Follow `.claude/rules/pulpit-frontend.md` (CSS modules, kebab-case files, `type`, no barrel files, no new deps).
+- Inject browser dependencies (storage, file download) so the logic can be tested without a browser.
+
+## Stages
+
+Each stage is its own branch from an up-to-date `main` and its own PR.
+
+### Stage 1 - `feat/desk-layout-format`
+
+In `packages/layout/src/desk-layout/`, with tests:
+
+- `desk-layout.ts`: `DeskLayout`, `DeskTile` and `DeskLayoutFile` types; `parseDeskLayout(file: DeskLayoutFile)` returning the layout
+  or a list of errors; `isValidDeskColumns`, `isValidDeskRows` (for the New desk modal); `createDesk(columns, rows)`;
+  `placeTile`, `moveTile`, `removeTile`, all returning a new layout.
+- `column-label.ts`: `columnLabel(index)` (0 → `A`, 25 → `Z`, 26 → `AA`, 701 → `ZZ`, 702 → `AAA`).
+- `snap.ts`: `snapToCell(point, grid, tolerance)` returning `{ column, row }` or `null`.
+
+### Stage 2 - `feat/designer-shell`
+
+Start screen, New desk modal, confirmation modal, top bar with Options, `desk-grid` (headers, tiles at their cells),
+localStorage autosave and auto-load, Save desk / Load desk, Tile gallery. No dragging yet.
+
+### Stage 3 - `feat/designer-drag-drop`
+
+Tile drawer, dragging from the drawer and within the grid, the snap rule, highlighting, return animation, removing.
+
+## Verification
+
+- Every stage: `npm run typecheck`, `npm test`, `npm run lint`, `npm run stylelint`, `npm run format`.
+- Stage 1: tests for labels at Z/AA/BW/ZZ/AAA, the size limits (75 and 76 columns, 25 and 26 rows), each rejection
+  case of `parseDeskLayout`, and `snapToCell` at exactly 30 px and 31 px in each axis and outside the grid.
+- Stages 2 and 3, in a browser with `npm run dev:designer`: New desk refuses 76 columns and 26 rows;
+  start screen → New desk 30 x 10 → scroll to column `AD`
+  with headers still visible; drag with the mouse and with touch emulation; drop 20 px and 40 px from a cell;
+  move and remove a tile; reload the page and get the same desk; Save desk downloads the file; Load desk with
+  a broken file shows errors and keeps the desk; the tile gallery still opens.
