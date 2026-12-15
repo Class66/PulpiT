@@ -1,0 +1,277 @@
+import { describe, expect, it } from 'vitest'
+import {
+  createDesk,
+  isValidDeskColumns,
+  isValidDeskRows,
+  moveTile,
+  parseDeskLayout,
+  placeTile,
+  removeTile,
+  tileAt,
+  type DeskLayout,
+  type DeskLayoutFile
+} from './desk-layout.ts'
+
+const VALID: DeskLayoutFile = {
+  version: 1,
+  columns: 4,
+  rows: 3,
+  tiles: [
+    { column: 2, row: 1, preset: 'horizontalOff' },
+    { column: 0, row: 0, preset: 'bumperLeft' }
+  ]
+}
+
+function errorsOf(file: DeskLayoutFile): string[] {
+  const result = parseDeskLayout(file)
+  return result.ok ? [] : result.errors
+}
+
+describe('parseDeskLayout', () => {
+  it('accepts a valid layout and sorts tiles by row, then column', () => {
+    expect(parseDeskLayout(VALID)).toEqual({
+      ok: true,
+      layout: {
+        version: 1,
+        columns: 4,
+        rows: 3,
+        tiles: [
+          { column: 0, row: 0, preset: 'bumperLeft' },
+          { column: 2, row: 1, preset: 'horizontalOff' }
+        ]
+      }
+    })
+  })
+
+  it.each([
+    [1, 1],
+    [75, 25]
+  ])('accepts an empty %i x %i desk', (columns, rows) => {
+    expect(parseDeskLayout({ version: 1, columns, rows, tiles: [] }).ok).toBe(
+      true
+    )
+  })
+
+  it('accepts a tile in the last cell of the largest desk', () => {
+    const tiles = [{ column: 74, row: 24, preset: 'vertical' }]
+    expect(
+      parseDeskLayout({ version: 1, columns: 75, rows: 25, tiles }).ok
+    ).toBe(true)
+  })
+
+  it('drops unknown fields', () => {
+    const file = JSON.parse(
+      '{"version":1,"columns":4,"rows":3,"name":"x","tiles":[{"column":0,"row":0,"preset":"vertical","address":5}]}'
+    ) as DeskLayoutFile
+    expect(parseDeskLayout(file)).toEqual({
+      ok: true,
+      layout: {
+        version: 1,
+        columns: 4,
+        rows: 3,
+        tiles: [{ column: 0, row: 0, preset: 'vertical' }]
+      }
+    })
+  })
+
+  it('rejects another version', () => {
+    expect(errorsOf({ ...VALID, version: 2 })).toEqual([
+      'version: expected 1, got 2'
+    ])
+  })
+
+  it.each([
+    [76, 25, 'columns: expected 1 to 75, got 76'],
+    [0, 25, 'columns: expected 1 to 75, got 0'],
+    [75, 26, 'rows: expected 1 to 25, got 26'],
+    [75, 0, 'rows: expected 1 to 25, got 0']
+  ])('rejects a %i x %i desk', (columns, rows, error) => {
+    expect(errorsOf({ ...VALID, columns, rows, tiles: [] })).toEqual([error])
+  })
+
+  it.each([
+    [{ column: 4, row: 0 }, 'tiles[0]: (4, 0) is outside the grid'],
+    [{ column: 0, row: 3 }, 'tiles[0]: (0, 3) is outside the grid'],
+    [{ column: -1, row: 0 }, 'tiles[0]: (-1, 0) is outside the grid']
+  ])('rejects a tile at %j', (cell, error) => {
+    expect(
+      errorsOf({ ...VALID, tiles: [{ ...cell, preset: 'vertical' }] })
+    ).toEqual([error])
+  })
+
+  it.each(['noSuchPreset', 'toString', '__proto__'])(
+    'rejects preset %s',
+    preset => {
+      expect(
+        errorsOf({ ...VALID, tiles: [{ column: 0, row: 0, preset }] })
+      ).toEqual([`tiles[0]: unknown preset "${preset}"`])
+    }
+  )
+
+  it('rejects two tiles in one cell', () => {
+    const tiles = [
+      { column: 1, row: 1, preset: 'vertical' },
+      { column: 1, row: 1, preset: 'horizontal' }
+    ]
+    expect(errorsOf({ ...VALID, tiles })).toEqual([
+      'tiles[1]: another tile is already at (1, 1)'
+    ])
+  })
+
+  it('reports every error at once', () => {
+    const errors = errorsOf({
+      version: 2,
+      columns: 4,
+      rows: 3,
+      tiles: [
+        { column: 9, row: 0, preset: 'vertical' },
+        { column: 0, row: 0, preset: 'nope' }
+      ]
+    })
+    expect(errors).toHaveLength(3)
+  })
+
+  it('reads its own output back', () => {
+    const result = parseDeskLayout(VALID)
+    if (!result.ok) {
+      throw new Error('expected a valid layout')
+    }
+    const roundTrip = parseDeskLayout(
+      JSON.parse(JSON.stringify(result.layout)) as DeskLayoutFile
+    )
+    expect(roundTrip).toEqual(result)
+  })
+})
+
+describe('isValidDeskColumns', () => {
+  it.each([
+    [1, true],
+    [75, true],
+    [0, false],
+    [76, false],
+    [2.5, false]
+  ])('%d is %s', (value, valid) => {
+    expect(isValidDeskColumns(value)).toBe(valid)
+  })
+})
+
+describe('isValidDeskRows', () => {
+  it.each([
+    [1, true],
+    [25, true],
+    [0, false],
+    [26, false],
+    [2.5, false]
+  ])('%d is %s', (value, valid) => {
+    expect(isValidDeskRows(value)).toBe(valid)
+  })
+})
+
+describe('createDesk', () => {
+  it('creates an empty desk of the given size', () => {
+    expect(createDesk(12, 8)).toEqual({
+      version: 1,
+      columns: 12,
+      rows: 8,
+      tiles: []
+    })
+  })
+
+  it('creates the largest desk, 75 x 25', () => {
+    expect(createDesk(75, 25)).toMatchObject({ columns: 75, rows: 25 })
+  })
+
+  it.each([
+    [0, 5],
+    [76, 1],
+    [1, 26],
+    [1.5, 5]
+  ])('rejects %d x %d', (columns, rows) => {
+    expect(() => createDesk(columns, rows)).toThrow(RangeError)
+  })
+})
+
+describe('grid operations', () => {
+  const desk: DeskLayout = createDesk(4, 3)
+
+  it('places a tile and finds it', () => {
+    const next = placeTile(desk, { column: 1, row: 2 }, 'vertical')
+    expect(tileAt(next, { column: 1, row: 2 })).toEqual({
+      column: 1,
+      row: 2,
+      preset: 'vertical'
+    })
+    expect(tileAt(next, { column: 2, row: 1 })).toBeUndefined()
+  })
+
+  it('does not change the original layout', () => {
+    placeTile(desk, { column: 0, row: 0 }, 'vertical')
+    expect(desk.tiles).toEqual([])
+  })
+
+  it('replaces a tile placed in a taken cell', () => {
+    const once = placeTile(desk, { column: 0, row: 0 }, 'vertical')
+    const twice = placeTile(once, { column: 0, row: 0 }, 'horizontal')
+    expect(twice.tiles).toEqual([{ column: 0, row: 0, preset: 'horizontal' }])
+  })
+
+  it('changes nothing when placing the same preset in the same cell', () => {
+    const once = placeTile(desk, { column: 0, row: 0 }, 'vertical')
+    expect(placeTile(once, { column: 0, row: 0 }, 'vertical')).toBe(once)
+  })
+
+  it('keeps tiles sorted by row, then column', () => {
+    let next = placeTile(desk, { column: 3, row: 2 }, 'vertical')
+    next = placeTile(next, { column: 1, row: 0 }, 'horizontal')
+    next = placeTile(next, { column: 0, row: 2 }, 'bumperTop')
+    expect(next.tiles.map(({ column, row }) => [column, row])).toEqual([
+      [1, 0],
+      [0, 2],
+      [3, 2]
+    ])
+  })
+
+  it('moves a tile', () => {
+    const start = placeTile(desk, { column: 0, row: 0 }, 'vertical')
+    const moved = moveTile(start, { column: 0, row: 0 }, { column: 3, row: 2 })
+    expect(moved.tiles).toEqual([{ column: 3, row: 2, preset: 'vertical' }])
+  })
+
+  it('moves a tile onto another one, replacing it', () => {
+    let start = placeTile(desk, { column: 0, row: 0 }, 'vertical')
+    start = placeTile(start, { column: 1, row: 0 }, 'horizontal')
+    const moved = moveTile(start, { column: 0, row: 0 }, { column: 1, row: 0 })
+    expect(moved.tiles).toEqual([{ column: 1, row: 0, preset: 'vertical' }])
+  })
+
+  it('changes nothing when moving from an empty cell or onto the same cell', () => {
+    const start = placeTile(desk, { column: 0, row: 0 }, 'vertical')
+    expect(moveTile(start, { column: 2, row: 2 }, { column: 0, row: 0 })).toBe(
+      start
+    )
+    expect(moveTile(start, { column: 0, row: 0 }, { column: 0, row: 0 })).toBe(
+      start
+    )
+  })
+
+  it('removes a tile', () => {
+    const start = placeTile(desk, { column: 2, row: 1 }, 'vertical')
+    expect(removeTile(start, { column: 2, row: 1 }).tiles).toEqual([])
+    expect(removeTile(start, { column: 0, row: 0 })).toBe(start)
+  })
+
+  it.each([
+    { column: 4, row: 0 },
+    { column: 0, row: 3 },
+    { column: -1, row: 0 }
+  ])('rejects cell %j outside the grid', cell => {
+    expect(() => placeTile(desk, cell, 'vertical')).toThrow(RangeError)
+    expect(() => removeTile(desk, cell)).toThrow(RangeError)
+    expect(() => moveTile(desk, { column: 0, row: 0 }, cell)).toThrow(
+      RangeError
+    )
+    expect(() => moveTile(desk, cell, { column: 0, row: 0 })).toThrow(
+      RangeError
+    )
+  })
+})
