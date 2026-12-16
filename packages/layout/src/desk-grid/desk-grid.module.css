@@ -1,0 +1,41 @@
+.grid {
+  display: grid;
+  width: max-content;
+}
+
+.corner,
+.column-header,
+.row-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  user-select: none;
+}
+
+.column-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+.row-header {
+  position: sticky;
+  left: 0;
+  z-index: var(--z-sticky);
+}
+
+.corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: var(--z-sticky-corner);
+}
+
+.cell {
+  background: var(--color-cell);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-cell-border);
+}

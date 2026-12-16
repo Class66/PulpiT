@@ -95,7 +95,20 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   column labels, the snap rule. Covered by vitest.
 - `packages/layout/src/desk-grid/` - read-only grid that draws tiles at their cells, with optional headers,
   for the designer and later the panel.
-- `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence.
+- `packages/layout/src/ui/` - the UI kit shared by the designer and the panel: `Button`, `Dialog` + `DialogActions`,
+  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
+  One folder per component (`button/button.tsx` + `button/button.module.css`).
+- `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence. Built from the UI kit.
+- Reusable components only: screens do not use raw interactive or repeated HTML (`button`, `input`, `select`,
+  `textarea`, `dialog`, lists of messages). Use a component from `packages/layout/src/ui/`; if none fits, add or
+  extend one there first. Layout elements (`div`, `section`, `header`, `main`, `form`, `p`) and their CSS stay in
+  the screen. Do not copy markup or styles between files: shared pieces become a component. The only exception is
+  the invisible hit area inside `Tile`. A few lines of style shared between components inside `ui/` are fine;
+  extract a common base on the third use.
+- Design tokens only: colours, spacing, borders, radii, font sizes and weights, shadows, z-indexes and fixed sizes
+  come from `packages/layout/src/ui/tokens.css` (`var(--color-*)`, `var(--space-*)`, `var(--radius-*)` …), which
+  each app imports once in `main.tsx`. Raw values live only there: the palette, then semantic tokens by role;
+  components use the semantic ones. Need a new value? Add a token. Plain layout values (`0`, `100%`, `auto`) are fine.
 - Follow `.claude/rules/pulpit-frontend.md` (CSS modules, kebab-case files, `type`, no barrel files, no new deps).
 - Inject browser dependencies (storage, file download) so the logic can be tested without a browser.
 

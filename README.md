@@ -34,13 +34,15 @@ The project is an npm monorepo (workspaces) with three apps and one shared packa
 | ------------------ | ----------------------------------------------------------------------------- |
 | `apps/server`      | server: drives the turnouts through the z21, serves the API, WebSocket, old panel |
 | `apps/panel`       | control desk (React) - skeleton for now, no logic                             |
-| `apps/designer`    | desk designer (React) - for now only a gallery of desk tiles                  |
-| `packages/layout`  | shared by the desk and the designer: tile graphics and the `Tile` component   |
+| `apps/designer`    | desk designer (React): desk grid, saving and loading, tile gallery            |
+| `packages/layout`  | shared by the desk and the designer: tile graphics, `Tile`, desk format and grid, UI components |
 
 1. In the root folder run: `npm install`
 2. Start the server: `npm start`. The old panel (turnouts only) is at http://localhost:3000
 3. Control desk (to be implemented): `npm run dev`, then http://localhost:5173
-4. Designer (in progress, shows the tile gallery): `npm run dev:designer`, then http://localhost:5174
+4. Designer (in progress): `npm run dev:designer`, then http://localhost:5174. Create a desk of up to
+   75 x 25 tiles or load one from a JSON file; it is kept in the browser and **Options → Save desk**
+   downloads it as `desk-layout.json`. Placing tiles on the grid comes next.
 
 ## Configuration
 
@@ -69,7 +71,8 @@ are props, so one tile shows every state. Ready-made tiles (presets) are entries
 `packages/layout/src/tile-presets/tile-presets.ts`. The full specification is in
 [.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
 
-To see all presets, run `npm run dev:designer` and open http://localhost:5174. The gallery has controls
+To see all presets, run `npm run dev:designer`, open http://localhost:5174 and choose
+**Options → Tile gallery**. The gallery has controls
 for the background, route states, signal colours and clickability; a click on a button presses it.
 
 ### Adding a tile with an AI assistant

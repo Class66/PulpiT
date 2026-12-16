@@ -1,0 +1,20 @@
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-7);
+  max-width: var(--content-width-narrow);
+  margin: var(--page-offset-top) auto 0;
+  padding: 0 var(--space-6);
+  text-align: center;
+}
+
+.intro {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-5);
+}

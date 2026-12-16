@@ -34,13 +34,15 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | ------------------ | ------------------------------------------------------------------------------ |
 | `apps/server`      | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel |
 | `apps/panel`       | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                   |
-| `apps/designer`    | projektant pulpitu (React) - na razie tylko galeria kostek                     |
-| `packages/layout`  | wspólne dla pulpitu i projektanta: grafiki kostek i komponent `Tile`           |
+| `apps/designer`    | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek |
+| `packages/layout`  | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
 
 1. Wykonaj w głównym katalogu: `npm install`
 2. Uruchom serwer: `npm start`. Stary panel (same zwrotnice) jest pod http://localhost:3000
 3. Pulpit (do zaimplementowania): `npm run dev`, potem http://localhost:5173
-4. Projektant (w budowie, pokazuje galerię kostek): `npm run dev:designer`, potem http://localhost:5174
+4. Projektant (w budowie): `npm run dev:designer`, potem http://localhost:5174. Utwórz pulpit do
+   75 x 25 kostek albo wczytaj go z pliku JSON; jest zapamiętywany w przeglądarce, a **Options → Save desk**
+   pobiera go jako `desk-layout.json`. Układanie kostek na siatce będzie w następnym kroku.
 
 ## Konfiguracja
 
@@ -69,7 +71,8 @@ więc jedna kostka pokazuje wszystkie stany. Gotowe kostki (presety) to wpisy w
 `packages/layout/src/tile-presets/tile-presets.ts`. Pełna specyfikacja jest w
 [.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
 
-Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174. Galeria ma
+Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174,
+w menu **Options → Tile gallery**. Galeria ma
 przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności; kliknięcie w przycisk go wciska.
 
 ### Dodawanie kostki z asystentem AI

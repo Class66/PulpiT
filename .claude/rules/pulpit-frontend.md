@@ -18,6 +18,14 @@ These override the rules in `ecc/` when they conflict.
 - Do not use barrel files (e.g. `index.ts`).
 - For file naming use kebab-case always. Also for React components.
 - Use `type` instead of `interface`.
+- Build UI from the reusable components in `packages/layout/src/ui/` (one folder per component). Do not use raw
+  `button`, `input`, `select`, `textarea`, `dialog` or message lists in apps and features: if no component fits,
+  add or extend one in `ui/` first. Do not duplicate markup or styles; a repeated piece becomes a component.
+  Exception: a few lines of style shared between components inside `ui/` are fine; extract a common base on the
+  third use.
+- No hard-coded design values in CSS: colours, spacing, borders, radii, font sizes and weights, shadows, z-indexes
+  and fixed sizes come from the tokens in `packages/layout/src/ui/tokens.css` (`var(--...)`). Use the semantic
+  tokens, not the palette; if none fits, add one there. Plain layout values (`0`, `100%`, `auto`) are fine.
 
 # Format rules
 
