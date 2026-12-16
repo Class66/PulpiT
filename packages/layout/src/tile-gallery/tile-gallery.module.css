@@ -1,25 +1,19 @@
 .gallery {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-6);
 }
 
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 20px;
-}
-
-.control {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: var(--space-5) var(--space-7);
 }
 
 .grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--space-6);
 }
 
 .item {
@@ -27,12 +21,12 @@
 }
 
 .tile {
-  width: 125px;
+  width: var(--tile-size);
 }
 
 .caption {
-  max-width: 125px;
-  margin-top: 4px;
-  font-size: 12px;
+  max-width: var(--tile-size);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
   overflow-wrap: anywhere;
 }

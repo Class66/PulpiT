@@ -32,7 +32,7 @@ Change `Tile` itself only when a new preset cannot be expressed with it, and the
    and hit area. Add a case for anything new a preset relies on (e.g. a layer or colour used for the first time),
    and check that the props of each new preset are narrowed as `layers.md` requires.
 3. **Verification.** Run `npm run typecheck`, `npm test`, `npm run lint`, `npm run format`.
-   Then `npm run dev:designer` and look at the gallery in a browser:
+   Then `npm run dev:designer` and open **Options → Tile gallery** in a browser:
    - every new tile looks like the given graphics stacked together,
    - changing a state or a colour swaps the graphic,
    - a click works only over the button and only with `clickable`, and `pressed` stays after the click.

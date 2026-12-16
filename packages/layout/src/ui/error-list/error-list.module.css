@@ -1,0 +1,6 @@
+.list {
+  max-height: var(--scroll-max-height);
+  margin: 0;
+  padding-left: var(--space-7);
+  overflow: auto;
+}
