@@ -1,7 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@pulpit/layout/ui/tokens.css'
 import './main.module.css'
-import App from './app'
+import { App } from './app.tsx'
+import { downloadFile } from './download-file.ts'
 
 const rootElement = document.getElementById('root')
 
@@ -11,6 +13,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <App storage={window.localStorage} download={downloadFile} />
   </StrictMode>
 )

@@ -1,12 +1,172 @@
+import { useRef, useState, type ReactElement } from 'react'
+import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
+import {
+  createDesk,
+  type DeskLayout
+} from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { TileGallery } from '@pulpit/layout/tile-gallery/tile-gallery.tsx'
+import { Button } from '@pulpit/layout/ui/button/button.tsx'
+import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
+import { Dialog, DialogActions } from '@pulpit/layout/ui/dialog/dialog.tsx'
+import type { MenuItem } from '@pulpit/layout/ui/dropdown-menu/dropdown-menu.tsx'
+import { ErrorList } from '@pulpit/layout/ui/error-list/error-list.tsx'
+import { FileInput } from '@pulpit/layout/ui/file-input/file-input.tsx'
+import styles from './app.module.css'
+import { DESK_FILE_NAME, deskFromText, deskToText } from './desk-file.ts'
+import { loadDesk, saveDesk, type DeskStorage } from './desk-storage.ts'
+import { NewDeskModal } from './new-desk-modal.tsx'
+import { StartScreen } from './start-screen.tsx'
+import { TopBar } from './top-bar.tsx'
 
-function App() {
-  return (
-    <main>
-      <h1>PulpiT - Designer</h1>
-      <TileGallery />
-    </main>
-  )
+type AppProps = {
+  storage: DeskStorage
+  download: (fileName: string, text: string) => void
 }
 
-export default App
+type Dialog =
+  | { kind: 'new-desk' }
+  | { kind: 'confirm'; then: 'new-desk' | 'load-desk' }
+  | { kind: 'load-errors'; errors: readonly string[] }
+
+export function App({ storage, download }: AppProps): ReactElement {
+  const [stored] = useState(() => loadDesk(storage))
+  const [desk, setDesk] = useState<DeskLayout | undefined>(
+    stored?.ok ? stored.layout : undefined
+  )
+  const [dialog, setDialog] = useState<Dialog>()
+  const [galleryOpen, setGalleryOpen] = useState(false)
+  const [autosaveFailed, setAutosaveFailed] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Every change of the desk goes through here, so each one is saved at once.
+  const showDesk = (next: DeskLayout) => {
+    setDesk(next)
+    setAutosaveFailed(!saveDesk(storage, next))
+    setGalleryOpen(false)
+  }
+
+  const pickFile = () => fileInputRef.current?.click()
+
+  const requestNewDesk = () =>
+    setDialog(
+      desk ? { kind: 'confirm', then: 'new-desk' } : { kind: 'new-desk' }
+    )
+
+  const requestLoadDesk = () => {
+    if (desk) {
+      setDialog({ kind: 'confirm', then: 'load-desk' })
+    } else {
+      pickFile()
+    }
+  }
+
+  const confirmReplace = (then: 'new-desk' | 'load-desk') => {
+    if (then === 'new-desk') {
+      setDialog({ kind: 'new-desk' })
+      return
+    }
+    setDialog(undefined)
+    pickFile()
+  }
+
+  const loadFile = async (file: File) => {
+    let text: string
+    try {
+      text = await file.text()
+    } catch {
+      setDialog({
+        kind: 'load-errors',
+        errors: ['The file could not be read.']
+      })
+      return
+    }
+    const result = deskFromText(text)
+    if (result.ok) {
+      showDesk(result.layout)
+    } else {
+      setDialog({ kind: 'load-errors', errors: result.errors })
+    }
+  }
+
+  const menuItems: MenuItem[] = [
+    { label: 'New desk', onSelect: requestNewDesk },
+    {
+      label: 'Save desk',
+      onSelect: () => desk && download(DESK_FILE_NAME, deskToText(desk)),
+      disabled: !desk
+    },
+    { label: 'Load desk', onSelect: requestLoadDesk },
+    {
+      label: galleryOpen ? 'Close tile gallery' : 'Tile gallery',
+      onSelect: () => setGalleryOpen(open => !open)
+    }
+  ]
+
+  const closeDialog = () => setDialog(undefined)
+
+  let content: ReactElement
+  if (galleryOpen) {
+    content = (
+      <div className={styles.gallery}>
+        <TileGallery />
+      </div>
+    )
+  } else if (desk) {
+    content = <DeskGrid layout={desk} />
+  } else {
+    content = (
+      <StartScreen
+        storedErrors={stored && !stored.ok ? stored.errors : []}
+        onNewDesk={requestNewDesk}
+        onLoadDesk={requestLoadDesk}
+      />
+    )
+  }
+
+  return (
+    <div className={styles.app}>
+      <TopBar
+        items={menuItems}
+        notice={
+          autosaveFailed
+            ? 'Autosave failed: this browser did not store the desk'
+            : undefined
+        }
+      />
+      <main className={styles.main}>{content}</main>
+      <FileInput
+        ref={fileInputRef}
+        accept=".json,application/json"
+        onFile={file => void loadFile(file)}
+      />
+      {dialog?.kind === 'new-desk' && (
+        <NewDeskModal
+          onCancel={closeDialog}
+          onSave={(columns, rows) => {
+            closeDialog()
+            showDesk(createDesk(columns, rows))
+          }}
+        />
+      )}
+      {dialog?.kind === 'confirm' && (
+        <ConfirmDialog
+          title="Replace the desk?"
+          message="The current desk will be replaced. Use Save desk first to keep it."
+          confirmLabel="Replace"
+          onConfirm={() => confirmReplace(dialog.then)}
+          onCancel={closeDialog}
+        />
+      )}
+      {dialog?.kind === 'load-errors' && (
+        <Dialog title="The desk could not be loaded" onClose={closeDialog}>
+          <ErrorList errors={dialog.errors} />
+          <DialogActions>
+            <Button variant="primary" onClick={closeDialog}>
+              OK
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+    </div>
+  )
+}

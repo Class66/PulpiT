@@ -1,0 +1,17 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* The scroll container of the desk: the grid headers stick to its edges. */
+.main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-page);
+}
+
+.gallery {
+  padding: var(--space-6);
+}

@@ -1,0 +1,97 @@
+/*
+ * Design tokens of PulpiT. Import once in each app entry (main.tsx).
+ * Components use only the semantic tokens below the palette, never raw values.
+ */
+:root {
+  /* Palette: raw values, referenced only by the semantic tokens. */
+  --gray-0: #fff;
+  --gray-50: #f3f4f4;
+  --gray-100: #eef0f0;
+  --gray-200: #d9dddd;
+  --gray-300: #b3bbbb;
+  --gray-500: #828a8a;
+  --gray-600: #555;
+  --gray-800: #333;
+  --gray-900: #111;
+  --gray-1000: #000;
+  --red-700: #c62828;
+  --amber-50: #fff8e1;
+  --amber-300: #fc6;
+  --amber-400: #ffbf00;
+  --amber-600: #e0a800;
+  --blue-600: #1f6feb;
+
+  /* Colours by role. */
+  --color-text: var(--gray-900);
+  --color-text-muted: var(--gray-600);
+  --color-text-disabled: var(--gray-500);
+  --color-text-inverse: var(--gray-0);
+  --color-page: var(--gray-50);
+  --color-surface: var(--gray-0);
+  --color-surface-hover: var(--gray-100);
+  --color-surface-inverse: var(--gray-1000);
+  --color-overlay-hover: rgb(128 128 128 / 30%);
+  --color-backdrop: rgb(0 0 0 / 45%);
+  --color-border: var(--gray-500);
+  --color-primary: var(--gray-900);
+  --color-primary-hover: var(--gray-800);
+  --color-on-primary: var(--gray-0);
+  --color-danger: var(--red-700);
+  --color-warning-surface: var(--amber-50);
+  --color-warning-border: var(--amber-600);
+  --color-warning-on-inverse: var(--amber-300);
+  --color-focus: var(--blue-600);
+  /* Tile backgrounds are light and the track art is dark, so the ring needs both. */
+  --color-focus-on-tile: var(--gray-1000);
+  --color-focus-on-tile-halo: var(--amber-400);
+  --color-cell: var(--gray-200);
+  --color-cell-border: var(--gray-300);
+
+  /* Spacing: padding, margin, gap. */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 24px;
+
+  /* Borders and corners. */
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-round: 50%;
+
+  /* Typography. */
+  --font-family: system-ui, sans-serif;
+  /* rem, so the browser's font size setting applies. */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.875rem;
+  --font-size-lg: 1.125rem;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --letter-spacing-wide: 0.02em;
+
+  /* Elevation and stacking. */
+  --shadow-menu: 0 8px 24px rgb(0 0 0 / 30%);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 35%);
+  --opacity-disabled: 0.5;
+  --z-sticky: 1;
+  --z-sticky-corner: 2;
+  --z-menu: 10;
+
+  /* Sizes. */
+  --tile-size: 125px;
+  --desk-header-size: 1.75rem;
+  --top-bar-height: 2.25rem;
+  --dialog-width: 420px;
+  --menu-min-width: 180px;
+  --content-width-narrow: 520px;
+  --scroll-max-height: 50vh;
+  --page-offset-top: 15vh;
+}

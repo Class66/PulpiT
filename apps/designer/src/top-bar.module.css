@@ -1,0 +1,21 @@
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-7);
+  min-height: var(--top-bar-height);
+  padding: 0 var(--space-5);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.title {
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+.notice {
+  margin-left: auto;
+  color: var(--color-warning-on-inverse);
+  font-size: var(--font-size-sm);
+}
