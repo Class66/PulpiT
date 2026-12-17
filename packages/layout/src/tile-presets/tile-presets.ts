@@ -119,6 +119,16 @@ export const tilePresets = {
     routeStraight: 'route-horizontal-off.png',
     button: 'button-horizontal-green-top-left.png'
   },
+  horizontalOffButtonGreenBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-green-bottom-right.png'
+  },
+  horizontalOffButtonWhiteBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-white-bottom-right.png'
+  },
   horizontalOffButtonWhiteTopLeft: {
     background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal-off.png',
