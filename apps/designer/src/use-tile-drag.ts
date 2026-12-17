@@ -1,0 +1,226 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject
+} from 'react'
+import {
+  sameCell,
+  type Cell,
+  type DeskLayout
+} from '@pulpit/layout/desk-layout/desk-layout.ts'
+import { cellAt, type Point } from '@pulpit/layout/desk-layout/cell-at.ts'
+import { TILE_SIZE } from '@pulpit/layout/tile/hit-areas.ts'
+import { contains, dropTile, type DragSource } from './tile-drop.ts'
+
+export const RETURN_MS = 200
+
+function ghostTransform({ x, y }: Point, scale: number): string {
+  return `translate(${x}px, ${y}px) scale(${scale})`
+}
+
+export type TileDrag = {
+  source: DragSource
+  pointerId: number
+  // The grabbed element; a returning ghost flies back to it.
+  element: HTMLElement
+  // Where the pointer holds the full-size ghost, from its top-left corner.
+  grab: Point
+  // Top-left corner of the ghost, in viewport px, where it is put when the drag
+  // starts and when it flies back. Dragging moves it in the DOM only.
+  position: Point
+  scale: number
+  target: Cell | null
+  returning: boolean
+}
+
+type TileDragOptions = {
+  layout: DeskLayout
+  onChange: (layout: DeskLayout) => void
+  // The scrolling area around the grid, and the cell A1 inside it.
+  areaRef: RefObject<HTMLElement | null>
+  originRef: RefObject<HTMLDivElement | null>
+}
+
+type TileDragResult = {
+  drag: TileDrag | undefined
+  ghostRef: RefObject<HTMLDivElement | null>
+  startDrag: (source: DragSource, event: ReactPointerEvent<HTMLElement>) => void
+}
+
+export function useTileDrag({
+  layout,
+  onChange,
+  areaRef,
+  originRef
+}: TileDragOptions): TileDragResult {
+  const [drag, setDrag] = useState<TileDrag>()
+  const ghostRef = useRef<HTMLDivElement>(null)
+  // Where the pointer last was, to find the target again after a scroll.
+  const pointerRef = useRef<Point | null>(null)
+
+  const startDrag = useCallback(
+    (source: DragSource, event: ReactPointerEvent<HTMLElement>) => {
+      if (!event.isPrimary || event.button !== 0) {
+        return
+      }
+      // Keeps the browser from selecting text while dragging.
+      event.preventDefault()
+      const element = event.currentTarget
+      const rect = element.getBoundingClientRect()
+      const zoom = TILE_SIZE / rect.width
+      const grab = {
+        x: (event.clientX - rect.left) * zoom,
+        y: (event.clientY - rect.top) * zoom
+      }
+      pointerRef.current = { x: event.clientX, y: event.clientY }
+      setDrag({
+        source,
+        pointerId: event.pointerId,
+        element,
+        grab,
+        position: { x: event.clientX - grab.x, y: event.clientY - grab.y },
+        scale: 1,
+        target: source.kind === 'grid' ? source.from : null,
+        returning: false
+      })
+    },
+    []
+  )
+
+  // The ghost's transform is never a prop: React skips a prop equal to the one it
+  // rendered last, which would leave a ghost moved by hand where it is instead of
+  // flying back. Only a new position or scale (start, return) is written here.
+  const position = drag?.position
+  const scale = drag?.scale
+  useLayoutEffect(() => {
+    if (ghostRef.current && position && scale !== undefined) {
+      ghostRef.current.style.transform = ghostTransform(position, scale)
+    }
+  }, [position, scale])
+
+  useEffect(() => {
+    if (!drag || drag.returning) {
+      return
+    }
+
+    const locate = (pointer: Point) => {
+      const area = areaRef.current
+      const origin = originRef.current
+      if (!area || !origin?.parentElement) {
+        return { target: null, overGrid: false }
+      }
+      const visible = contains(area.getBoundingClientRect(), pointer)
+      const cell = origin.getBoundingClientRect()
+      return {
+        target: visible
+          ? cellAt(pointer, {
+              left: cell.left,
+              top: cell.top,
+              cellSize: cell.width,
+              columns: layout.columns,
+              rows: layout.rows
+            })
+          : null,
+        overGrid:
+          visible &&
+          contains(origin.parentElement.getBoundingClientRect(), pointer)
+      }
+    }
+
+    const goBack = () => {
+      const rect = drag.element.getBoundingClientRect()
+      setDrag({
+        ...drag,
+        position: { x: rect.left, y: rect.top },
+        scale: rect.width / TILE_SIZE,
+        target: null,
+        returning: true
+      })
+    }
+
+    // Also after a scroll or resize: the cells move under a pointer that does not.
+    const track = () => {
+      if (!pointerRef.current) {
+        return
+      }
+      const { target } = locate(pointerRef.current)
+      const sameTarget =
+        target && drag.target
+          ? sameCell(target, drag.target)
+          : target === drag.target
+      if (!sameTarget) {
+        setDrag({ ...drag, target })
+      }
+    }
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerId !== drag.pointerId) {
+        return
+      }
+      const pointer = { x: event.clientX, y: event.clientY }
+      pointerRef.current = pointer
+      // Moved directly: rendering the whole desk on every move makes the ghost lag.
+      if (ghostRef.current) {
+        ghostRef.current.style.transform = ghostTransform(
+          { x: pointer.x - drag.grab.x, y: pointer.y - drag.grab.y },
+          drag.scale
+        )
+      }
+      track()
+    }
+
+    const drop = (event: PointerEvent) => {
+      if (event.pointerId !== drag.pointerId) {
+        return
+      }
+      const { target, overGrid } = locate({
+        x: event.clientX,
+        y: event.clientY
+      })
+      const next = dropTile(layout, drag.source, target, overGrid)
+      if (!next) {
+        goBack()
+        return
+      }
+      setDrag(undefined)
+      if (next !== layout) {
+        onChange(next)
+      }
+    }
+
+    const cancel = (event: PointerEvent) => {
+      if (event.pointerId === drag.pointerId) {
+        goBack()
+      }
+    }
+
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', drop)
+    window.addEventListener('pointercancel', cancel)
+    // Scroll does not bubble: the capture phase also sees the desk area's.
+    window.addEventListener('scroll', track, true)
+    window.addEventListener('resize', track)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', drop)
+      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('scroll', track, true)
+      window.removeEventListener('resize', track)
+    }
+  }, [drag, layout, onChange, areaRef, originRef])
+
+  const returning = drag?.returning ?? false
+  useEffect(() => {
+    if (!returning) {
+      return
+    }
+    const timer = setTimeout(() => setDrag(undefined), RETURN_MS)
+    return () => clearTimeout(timer)
+  }, [returning])
+
+  return { drag, ghostRef, startDrag }
+}

@@ -61,6 +61,7 @@
   --border-width: 1px;
   --focus-width: 2px;
   --focus-offset: 2px;
+  --drop-target-width: 4px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -84,9 +85,13 @@
   --z-sticky: 1;
   --z-sticky-corner: 2;
   --z-menu: 10;
+  --z-ghost: 20;
+  --opacity-ghost: 0.85;
 
   /* Sizes. */
   --tile-size: 125px;
+  --thumbnail-size: 96px;
+  --drawer-width: 160px;
   --desk-header-size: 1.75rem;
   --top-bar-height: 2.25rem;
   --dialog-width: 420px;

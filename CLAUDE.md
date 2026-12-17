@@ -10,7 +10,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
   per `.claude/specs/desk-designer.md`; the tile gallery is under Options → Tile gallery.
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
-  the desk format and its rules (`src/desk-layout`), the read-only desk grid (`src/desk-grid`), the UI kit (`src/ui`: buttons, dialogs, fields, menu;
+  the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the UI kit (`src/ui`: buttons, dialogs, fields, menu;
   apps build their screens from it, no raw controls).
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
