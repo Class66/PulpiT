@@ -2,11 +2,17 @@ import {
   moveTile,
   placeTile,
   removeTile,
+  sameCell,
+  tileAt,
   type Cell,
-  type DeskLayout
+  type DeskLayout,
+  type DeskTile
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import type { Point } from '@pulpit/layout/desk-layout/cell-at.ts'
-import type { TilePresetName } from '@pulpit/layout/tile-presets/tile-presets.ts'
+import {
+  backgroundPresetNames,
+  type TilePresetName
+} from '@pulpit/layout/tile-presets/tile-presets.ts'
 
 export type DragSource =
   | { kind: 'drawer'; preset: TilePresetName }
@@ -35,4 +41,28 @@ export function dropTile(
     return removeTile(layout, source.from)
   }
   return null
+}
+
+// The tile a drop on the target would replace, when the user has to confirm it
+// first. A background-only tile is not worth asking about.
+export function replacedTile(
+  layout: DeskLayout,
+  source: DragSource,
+  target: Cell | null
+): DeskTile | undefined {
+  if (!target) {
+    return undefined
+  }
+  const tile = tileAt(layout, target)
+  if (!tile || backgroundPresetNames.includes(tile.preset)) {
+    return undefined
+  }
+  if (source.kind === 'grid' && sameCell(source.from, target)) {
+    return undefined
+  }
+  // The same preset from the drawer changes nothing.
+  if (source.kind === 'drawer' && tile.preset === source.preset) {
+    return undefined
+  }
+  return tile
 }

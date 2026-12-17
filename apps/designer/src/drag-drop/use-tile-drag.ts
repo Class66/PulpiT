@@ -10,12 +10,18 @@ import {
 import {
   sameCell,
   type Cell,
-  type DeskLayout
+  type DeskLayout,
+  type DeskTile
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { cellAt, type Point } from '@pulpit/layout/desk-layout/cell-at.ts'
 import { TILE_SIZE } from '@pulpit/layout/tile/hit-areas.ts'
 import { scrollVelocity } from './auto-scroll.ts'
-import { contains, dropTile, type DragSource } from './tile-drop.ts'
+import {
+  contains,
+  dropTile,
+  replacedTile,
+  type DragSource
+} from './tile-drop.ts'
 
 export const RETURN_MS = 200
 
@@ -60,6 +66,8 @@ export type TileDrag = {
   scale: number
   target: Cell | null
   returning: boolean
+  // A drop that replaces a tile, waiting for the user to confirm it.
+  pending?: { next: DeskLayout; replaced: DeskTile }
 }
 
 type TileDragOptions = {
@@ -74,6 +82,9 @@ type TileDragResult = {
   drag: TileDrag | undefined
   ghostRef: RefObject<HTMLDivElement | null>
   startDrag: (source: DragSource, event: ReactPointerEvent<HTMLElement>) => void
+  // Settle a pending drop: apply it, or send the ghost back.
+  confirmDrop: () => void
+  cancelDrop: () => void
 }
 
 export function useTileDrag({
@@ -127,8 +138,33 @@ export function useTileDrag({
     }
   }, [position, scale])
 
+  // The ghost flies back to where it was grabbed and nothing changes.
+  const goBack = useCallback(() => {
+    if (!drag) {
+      return
+    }
+    const rect = drag.element.getBoundingClientRect()
+    setDrag({
+      ...drag,
+      position: { x: rect.left, y: rect.top },
+      scale: rect.width / TILE_SIZE,
+      target: null,
+      returning: true,
+      pending: undefined
+    })
+  }, [drag])
+
+  const confirmDrop = useCallback(() => {
+    if (!drag?.pending) {
+      return
+    }
+    setDrag(undefined)
+    onChange(drag.pending.next)
+  }, [drag, onChange])
+
+  // While a drop waits for confirmation, the dialog has the pointer and the keys.
   useEffect(() => {
-    if (!drag || drag.returning) {
+    if (!drag || drag.returning || drag.pending) {
       return
     }
 
@@ -154,17 +190,6 @@ export function useTileDrag({
           visible &&
           contains(origin.parentElement.getBoundingClientRect(), pointer)
       }
-    }
-
-    const goBack = () => {
-      const rect = drag.element.getBoundingClientRect()
-      setDrag({
-        ...drag,
-        position: { x: rect.left, y: rect.top },
-        scale: rect.width / TILE_SIZE,
-        target: null,
-        returning: true
-      })
     }
 
     // Also after a scroll or resize: the cells move under a pointer that does not.
@@ -211,6 +236,11 @@ export function useTileDrag({
         goBack()
         return
       }
+      const replaced = replacedTile(layout, drag.source, target)
+      if (replaced) {
+        setDrag({ ...drag, target, pending: { next, replaced } })
+        return
+      }
       setDrag(undefined)
       if (next !== layout) {
         onChange(next)
@@ -246,11 +276,11 @@ export function useTileDrag({
       window.removeEventListener('scroll', track, true)
       window.removeEventListener('resize', track)
     }
-  }, [drag, layout, onChange, areaRef, originRef])
+  }, [drag, layout, onChange, areaRef, originRef, goBack])
 
   // Keyed on whether a drag is under way, not on the drag itself: a new drop
   // target must not restart the loop.
-  const dragging = !!drag && !drag.returning
+  const dragging = !!drag && !drag.returning && !drag.pending
   useEffect(() => {
     if (!dragging) {
       return
@@ -270,5 +300,5 @@ export function useTileDrag({
     return () => clearTimeout(timer)
   }, [returning])
 
-  return { drag, ghostRef, startDrag }
+  return { drag, ghostRef, startDrag, confirmDrop, cancelDrop: goBack }
 }

@@ -3,7 +3,12 @@ import {
   createDesk,
   placeTile
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
-import { contains, dropTile, type DragSource } from './tile-drop.ts'
+import {
+  contains,
+  dropTile,
+  replacedTile,
+  type DragSource
+} from './tile-drop.ts'
 
 const from = { column: 0, row: 0 }
 const to = { column: 1, row: 1 }
@@ -39,6 +44,40 @@ describe('dropTile', () => {
 
   it('removes a grid tile dropped outside the grid', () => {
     expect(dropTile(desk, fromGrid, null, false)?.tiles).toEqual([])
+  })
+})
+
+describe('replacedTile', () => {
+  const background = { column: 2, row: 2 }
+  const withBackground = placeTile(desk, background, 'blankGray')
+
+  it('asks about a tile with more than a background', () => {
+    expect(replacedTile(desk, fromDrawer, from)).toEqual({
+      ...from,
+      preset: 'horizontal'
+    })
+    const moving: DragSource = { kind: 'grid', preset: 'vertical', from: to }
+    const two = placeTile(desk, to, 'vertical')
+    expect(replacedTile(two, moving, from)?.preset).toBe('horizontal')
+  })
+
+  it('does not ask without a target or about an empty cell', () => {
+    expect(replacedTile(desk, fromDrawer, null)).toBeUndefined()
+    expect(replacedTile(desk, fromDrawer, to)).toBeUndefined()
+  })
+
+  it('does not ask about a background-only tile', () => {
+    expect(replacedTile(withBackground, fromDrawer, background)).toBeUndefined()
+    expect(replacedTile(withBackground, fromGrid, background)).toBeUndefined()
+  })
+
+  it('does not ask when a grid tile goes back to its own cell', () => {
+    expect(replacedTile(desk, fromGrid, from)).toBeUndefined()
+  })
+
+  it('does not ask when the drawer brings the same preset', () => {
+    const same: DragSource = { kind: 'drawer', preset: 'horizontal' }
+    expect(replacedTile(desk, same, from)).toBeUndefined()
   })
 })
 
