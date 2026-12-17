@@ -59,6 +59,10 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   to the drawer and nothing changes.
 - From the grid: a target cell gets the tile (moved, not copied; a tile already there is replaced). No target but
   over the grid: the tile returns to its cell. Outside the grid or over the drawer: the tile is removed.
+- **Escape** during a drag cancels it: the ghost animates back and nothing changes, also for a tile from the grid.
+- **Auto-scroll**: with the pointer in a strip (48 px) along an edge of the desk area, the area scrolls that way, faster
+  the closer to the edge (up to 900 px/s). Not over the drawer; it stops when the pointer leaves the strip, on drop,
+  and on Escape.
 - Touch: dragging a tile must not scroll the page (`touch-action: none` on draggable tiles only); scrolling the grid
   elsewhere still works.
 
