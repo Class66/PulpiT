@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buttonHitArea } from '../tile/hit-areas.ts'
 import {
+  isTurnout,
   resolveTileFiles,
   type TileLayers,
   type TileProps
@@ -73,6 +74,32 @@ describe('tilePresets', () => {
       'assets/tiles/button/horizontal/button-horizontal-black-top-left-pressed.png'
     ])
     expect(buttonHitArea(layers)).toEqual({ cx: 25, cy: 35, r: 14 })
+  })
+
+  it.each([
+    [
+      'horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft',
+      'bottom-left'
+    ],
+    [
+      'horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRight',
+      'bottom-right'
+    ],
+    [
+      'horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeft',
+      'top-left'
+    ]
+  ] as const)('%s is a turnout set straight by default', (name, corner) => {
+    const layers = tilePresets[name]
+    expect(isTurnout(layers)).toBe(true)
+    expect(
+      resolveTileFiles({ layers })
+        .slice(1, 3)
+        .map(({ path }) => path)
+    ).toEqual([
+      `assets/tiles/route-diagonal-horizontal-${corner}-off.png`,
+      'assets/tiles/route-horizontal-set-2.png'
+    ])
   })
 
   it('draws bumper and vertical route graphics, which have no states', () => {

@@ -29,10 +29,29 @@
 
 ## Route state (layers 3 and 4)
 
-- States: `off | busy | set | set-2`. File: `<base>-off.png` → `<base>-<state>.png`. Default `off`.
+- States: `off | busy | set | set-2`. File: `<base>-off.png` → `<base>-<state>.png`. Default `off`
+  (except a turnout, below).
 - Layers 3 and 4 each have their own state (a turnout: straight route set, diagonal route off).
 - A graphic without `-off` in its name (e.g. `route-horizontal.png`, `route-diagonal-top-left.png`) has no states:
   a state given for it is ignored. `route-horizontal.png` and `route-horizontal-off.png` are two different graphics.
+
+### Turnout
+
+- A turnout tile has both route layers, both as `-off` files (e.g. `route-horizontal-off.png` +
+  `route-diagonal-horizontal-bottom-left-off.png`); `isTurnout(layers)` in `layers.ts` checks this.
+- Like a signal defaults to the colour of its file, a turnout defaults to the straight route: `routeStraightState`
+  `set-2`, `routeDiagonalState` `off`. A state given as a prop still wins.
+- The button (black on the existing presets) throws the points. `turnoutRouteStates(pressed, moving)` gives the states:
+
+| Situation | `pressed` | routeStraight | routeDiagonal |
+|---|---|---|---|
+| released | `false` | `set-2` | `off` |
+| points moving (1 s) | the new value | `off` | `off` |
+| pressed | `true` | `off` | `set-2` |
+
+- A click flips `pressed` at once; the routes stay `off` for `TURNOUT_MOVE_MS` (1000 ms, the simulated time to
+  throw the points), then show the new direction. Clicks while the points move are ignored.
+- The timer lives in the hook `useTurnout()` (`use-turnout.ts`), used by the parent. `Tile` stays stateless.
 
 ## Signal colour (layers 6–8)
 
@@ -75,7 +94,7 @@ type RouteState = 'off' | 'busy' | 'set' | 'set-2'
 type TileProps = {
   layers: TileLayers // base files of layers 1–8, typed from resourceTileFiles
   routeDiagonalState?: RouteState // default 'off'
-  routeStraightState?: RouteState // default 'off'
+  routeStraightState?: RouteState // default 'off', on a turnout 'set-2'
   signalMainColor?: 'red' | 'green' | 'white' | 'white-red'
   signalRepeaterColor?: 'orange' | 'green'
   signalShuntingColor?: 'blue' | 'white'
@@ -102,7 +121,7 @@ type TileProps = {
 ## Location and conventions
 
 - Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css`, `layers.ts`, `hit-areas.ts`,
-  `tile-images.ts` (graphic URLs), `resource-tile-files.ts`. Presets are in `packages/layout/src/tile-presets/`, the gallery in
+  `tile-images.ts` (graphic URLs), `resource-tile-files.ts`, `use-turnout.ts` (turnout timer). Presets are in `packages/layout/src/tile-presets/`, the gallery in
   `packages/layout/src/tile-gallery/`: one directory per component. `tile/` must not import presets, even in tests. Export directly from the specific file; no barrel files.
 - `packages/layout/package.json` exports `"./*": "./src/*"`, so apps import a file by its path with the extension,
   e.g. `import { Tile } from '@pulpit/layout/tile/tile.tsx'`. Do not add an `index.ts` or a `"."` export.
@@ -111,6 +130,7 @@ type TileProps = {
 - `packages/layout` needs `react` in `peerDependencies` (the same library as in the apps).
   Do not add other dependencies without asking.
 - The gallery (`TileGallery`) shows all presets. It keeps its own state so the tile can be tested:
-  a click toggles `pressed`, and switches change states and colours. It is rendered by `apps/designer/src/app.tsx`.
+  a click toggles `pressed` (on a turnout through `useTurnout`, so the points move for 1 s), and switches change
+  states and colours; each route switch other than `default` overrides the turnout's state of its own layer only. It is rendered by `apps/designer/src/app.tsx`.
 - Other rules (CSS modules, oxfmt, braces on one-line `if`s, TypeScript, comments in English):
   `CLAUDE.md` and `.claude/rules/pulpit-frontend.md`.

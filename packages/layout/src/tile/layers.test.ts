@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { resourceTileFiles } from './resource-tile-files.ts'
 import { buttonHitArea, hitArea } from './hit-areas.ts'
 import {
+  isTurnout,
   resolveTileFiles,
+  turnoutRouteStates,
   type RouteState,
   type SignalMainColor,
   type TileLayers,
@@ -52,12 +54,14 @@ describe('resolveTileFiles', () => {
     ])
   })
 
-  it('applies the route state to -off graphics, default off', () => {
+  it('applies the route state to -off graphics, default off outside a turnout', () => {
     const layers: TileLayers = {
       routeStraight: 'route-horizontal-off.png',
       routeDiagonal: 'route-diagonal-horizontal-top-left-off.png'
     }
-    expect(paths({ layers })).toContain('assets/tiles/route-horizontal-off.png')
+    expect(
+      paths({ layers: { routeDiagonal: layers.routeDiagonal } })
+    ).toContain('assets/tiles/route-diagonal-horizontal-top-left-off.png')
     expect(
       paths({ layers, routeStraightState: 'set', routeDiagonalState: 'busy' })
     ).toEqual([
@@ -68,6 +72,28 @@ describe('resolveTileFiles', () => {
     expect(paths({ layers, routeStraightState: 'set-2' })).toContain(
       'assets/tiles/route-horizontal-set-2.png'
     )
+  })
+
+  it('sets the straight route of a turnout by default', () => {
+    const layers: TileLayers = {
+      routeStraight: 'route-vertical-off.png',
+      routeDiagonal: 'route-diagonal-vertical-top-left-off.png'
+    }
+    expect(paths({ layers })).toEqual([
+      'assets/tiles/background/tile-gray.png',
+      'assets/tiles/route-diagonal-vertical-top-left-off.png',
+      'assets/tiles/route-vertical-set-2.png'
+    ])
+    expect(
+      paths({ layers, routeStraightState: 'off', routeDiagonalState: 'set-2' })
+    ).toEqual([
+      'assets/tiles/background/tile-gray.png',
+      'assets/tiles/route-diagonal-vertical-top-left-set-2.png',
+      'assets/tiles/route-vertical-off.png'
+    ])
+    expect(
+      paths({ layers: { routeStraight: 'route-horizontal-off.png' } })
+    ).toContain('assets/tiles/route-horizontal-off.png')
   })
 
   it('ignores the state for graphics without -off', () => {
@@ -203,6 +229,43 @@ describe('resolveTileFiles', () => {
       }
     }
     expect(resolved.filter(path => !ALL_PATHS.has(path))).toEqual([])
+  })
+})
+
+describe('isTurnout', () => {
+  it('needs both route layers with states', () => {
+    expect(
+      isTurnout({
+        routeStraight: 'route-horizontal-off.png',
+        routeDiagonal: 'route-diagonal-horizontal-top-left-off.png'
+      })
+    ).toBe(true)
+    expect(isTurnout({ routeStraight: 'route-horizontal-off.png' })).toBe(false)
+    expect(
+      isTurnout({
+        routeStraight: 'route-horizontal.png',
+        routeDiagonal: 'route-diagonal-horizontal-top-left-off.png'
+      })
+    ).toBe(false)
+  })
+})
+
+describe('turnoutRouteStates', () => {
+  it('sets straight when released, diagonal when pressed, none while moving', () => {
+    expect(turnoutRouteStates(false, false)).toEqual({
+      routeStraightState: 'set-2',
+      routeDiagonalState: 'off'
+    })
+    expect(turnoutRouteStates(true, false)).toEqual({
+      routeStraightState: 'off',
+      routeDiagonalState: 'set-2'
+    })
+    for (const pressed of [false, true]) {
+      expect(turnoutRouteStates(pressed, true)).toEqual({
+        routeStraightState: 'off',
+        routeDiagonalState: 'off'
+      })
+    }
   })
 })
 

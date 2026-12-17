@@ -29,6 +29,7 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Shutdown must release the active output first (`turnouts.stop`) and never exit mid-pulse.
 - `localState` is the last command sent by the panel; `z21State` is what the z21 reported. Neither measures the physical switch position.
 - WebSocket input and layout files are untrusted: validate them before use.
+- A turnout tile defaults to the straight route and its button throws the points in 1 s (timer in `useTurnout`, never in `Tile`): `.claude/skills/tile/layers.md` → Turnout.
 
 ## Conventions
 
