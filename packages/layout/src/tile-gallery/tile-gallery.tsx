@@ -1,6 +1,8 @@
 import { useState, type ReactElement } from 'react'
 import {
   BACKGROUND_FILES,
+  isTurnout,
+  turnoutRouteStates,
   type BackgroundFile,
   type RouteState,
   type SignalMainColor,
@@ -13,6 +15,7 @@ import {
   type TilePresetName
 } from '../tile-presets/tile-presets.ts'
 import { Tile } from '../tile/tile.tsx'
+import { useTurnout } from '../tile/use-turnout.ts'
 import { Checkbox } from '../ui/checkbox/checkbox.tsx'
 import { SelectField } from '../ui/select-field/select-field.tsx'
 import styles from './tile-gallery.module.css'
@@ -35,6 +38,62 @@ const PRESETS = Object.entries(tilePresets) as [TilePresetName, TileLayers][]
 // The empty option keeps what the preset defines.
 const DEFAULT_LABEL = 'default'
 
+// Values chosen in the controls; undefined keeps the tile's own.
+type Overrides = {
+  background?: BackgroundFile
+  routeStraightState?: RouteState
+  routeDiagonalState?: RouteState
+  signalMainColor?: SignalMainColor
+  signalRepeaterColor?: SignalRepeaterColor
+  signalShuntingColor?: SignalShuntingColor
+  clickable: boolean
+}
+
+type GalleryItemProps = {
+  name: TilePresetName
+  layers: TileLayers
+  overrides: Overrides
+}
+
+// One preset. A turnout throws its points for a second on a click; other tiles only toggle pressed.
+function GalleryItem({
+  name,
+  layers,
+  overrides
+}: GalleryItemProps): ReactElement {
+  const [pressed, setPressed] = useState(false)
+  const turnout = useTurnout()
+  const { background, ...props } = overrides
+
+  const routes = isTurnout(layers)
+    ? turnoutRouteStates(turnout.pressed, turnout.moving)
+    : undefined
+  const isPressed = routes ? turnout.pressed : pressed
+  const handlePress = routes
+    ? turnout.press
+    : () => setPressed(current => !current)
+
+  return (
+    <figure className={styles.item} aria-label={name}>
+      <div className={styles.tile}>
+        <Tile
+          {...props}
+          layers={background ? { ...layers, background } : layers}
+          routeStraightState={
+            props.routeStraightState ?? routes?.routeStraightState
+          }
+          routeDiagonalState={
+            props.routeDiagonalState ?? routes?.routeDiagonalState
+          }
+          pressed={isPressed}
+          onPress={handlePress}
+          buttonLabel={name}
+        />
+      </div>
+    </figure>
+  )
+}
+
 // Every preset with controls for states and colours, to check tiles by hand.
 export function TileGallery(): ReactElement {
   const [background, setBackground] = useState<BackgroundFile>()
@@ -46,12 +105,15 @@ export function TileGallery(): ReactElement {
   const [signalShuntingColor, setSignalShuntingColor] =
     useState<SignalShuntingColor>()
   const [clickable, setClickable] = useState(true)
-  const [pressed, setPressed] = useState<
-    Partial<Record<TilePresetName, boolean>>
-  >({})
 
-  const togglePressed = (name: TilePresetName) => {
-    setPressed(current => ({ ...current, [name]: !current[name] }))
+  const overrides: Overrides = {
+    background,
+    routeStraightState,
+    routeDiagonalState,
+    signalMainColor,
+    signalRepeaterColor,
+    signalShuntingColor,
+    clickable
   }
 
   return (
@@ -107,22 +169,12 @@ export function TileGallery(): ReactElement {
       </div>
       <div className={styles.grid}>
         {PRESETS.map(([name, layers]) => (
-          <figure key={name} className={styles.item} aria-label={name}>
-            <div className={styles.tile}>
-              <Tile
-                layers={background ? { ...layers, background } : layers}
-                routeStraightState={routeStraightState}
-                routeDiagonalState={routeDiagonalState}
-                signalMainColor={signalMainColor}
-                signalRepeaterColor={signalRepeaterColor}
-                signalShuntingColor={signalShuntingColor}
-                clickable={clickable}
-                pressed={pressed[name] ?? false}
-                onPress={() => togglePressed(name)}
-                buttonLabel={name}
-              />
-            </div>
-          </figure>
+          <GalleryItem
+            key={name}
+            name={name}
+            layers={layers}
+            overrides={overrides}
+          />
         ))}
       </div>
     </section>

@@ -164,6 +164,32 @@ function dirOf(layer: LayerName, file: string): Dir {
   return LAYER_DIRS[layer]
 }
 
+// A turnout: both route layers present, both with states.
+export function isTurnout(layers: TileLayers): boolean {
+  return Boolean(
+    layers.routeStraight?.endsWith('-off.png') &&
+    layers.routeDiagonal?.endsWith('-off.png')
+  )
+}
+
+export type TurnoutRouteStates = {
+  routeStraightState: RouteState
+  routeDiagonalState: RouteState
+}
+
+// Released button: straight route set; pressed: diagonal set; both off while the points move.
+export function turnoutRouteStates(
+  pressed: boolean,
+  moving: boolean
+): TurnoutRouteStates {
+  if (moving) {
+    return { routeStraightState: 'off', routeDiagonalState: 'off' }
+  }
+  return pressed
+    ? { routeStraightState: 'off', routeDiagonalState: 'set-2' }
+    : { routeStraightState: 'set-2', routeDiagonalState: 'off' }
+}
+
 function fileFor(layer: LayerName, options: TileOptions): string | undefined {
   const { layers, pressed = false } = options
   const file =
@@ -171,10 +197,16 @@ function fileFor(layer: LayerName, options: TileOptions): string | undefined {
   if (!file) {
     return undefined
   }
+  // A turnout defaults to the straight route, like a signal to its file's colour.
+  const turnoutDefault = isTurnout(layers)
+    ? turnoutRouteStates(false, false)
+    : undefined
   // Which runtime prop changes which layer.
   const states: Partial<Record<LayerName, RouteState>> = {
-    routeDiagonal: options.routeDiagonalState,
-    routeStraight: options.routeStraightState
+    routeDiagonal:
+      options.routeDiagonalState ?? turnoutDefault?.routeDiagonalState,
+    routeStraight:
+      options.routeStraightState ?? turnoutDefault?.routeStraightState
   }
   const colors: Partial<Record<LayerName, string>> = {
     signalMain: options.signalMainColor,
