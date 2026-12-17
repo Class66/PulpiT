@@ -43,6 +43,7 @@ export function App({ storage, download }: AppProps): ReactElement {
   )
   const [dialog, setDialog] = useState<Dialog>()
   const [galleryOpen, setGalleryOpen] = useState(false)
+  const [tilesOpen, setTilesOpen] = useState(true)
   const [autosaveFailed, setAutosaveFailed] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -106,6 +107,7 @@ export function App({ storage, download }: AppProps): ReactElement {
     { label: 'Load desk', onSelect: requestLoadDesk },
     {
       label: galleryOpen ? 'Close tile gallery' : 'Tile gallery',
+      separatorBefore: true,
       onSelect: () => setGalleryOpen(open => !open)
     }
   ]
@@ -120,7 +122,9 @@ export function App({ storage, download }: AppProps): ReactElement {
       </div>
     )
   } else if (desk) {
-    content = <DeskEditor layout={desk} onChange={showDesk} />
+    content = (
+      <DeskEditor layout={desk} tilesOpen={tilesOpen} onChange={showDesk} />
+    )
   } else {
     content = (
       <StartScreen
@@ -139,6 +143,18 @@ export function App({ storage, download }: AppProps): ReactElement {
           autosaveFailed
             ? 'Autosave failed: this browser did not store the desk'
             : undefined
+        }
+        actions={
+          desk &&
+          !galleryOpen && (
+            <Button
+              size="small"
+              aria-expanded={tilesOpen}
+              onClick={() => setTilesOpen(current => !current)}
+            >
+              {tilesOpen ? 'Hide tiles' : 'Tiles'}
+            </Button>
+          )
         }
       />
       <main className={styles.main}>{content}</main>

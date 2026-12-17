@@ -91,10 +91,22 @@
   /* Sizes. */
   --tile-size: 125px;
   --thumbnail-size: 96px;
-  --drawer-width: 160px;
-  /* Whole window minus the drawer padding and border. */
-  --drawer-max-width: calc(100vw - 2 * var(--space-4) - var(--border-width));
-  --drawer-resize-handle: 10px;
+  /* Initial width: three thumbnails in a row, two gaps and the scrollbar. */
+  --drawer-width: calc(
+    3 * var(--thumbnail-size) + 2 * var(--space-5) + var(--scrollbar-size)
+  );
+  --drawer-min-width: 160px;
+  --scrollbar-size: 17px;
+  /* Whole window minus the drawer handle, padding and border. */
+  --drawer-max-width: calc(
+    100vw - var(--drawer-resize-handle) - var(--space-2) - var(--space-4) -
+      var(--border-width)
+  );
+  --drawer-resize-handle: 14px;
+  --grip-width: 8px;
+  --grip-height: 32px;
+  /* Compact controls: selects and small buttons. */
+  --control-height-sm: 1.5rem;
   --desk-header-size: 1.75rem;
   --top-bar-height: 2.25rem;
   --dialog-width: 420px;

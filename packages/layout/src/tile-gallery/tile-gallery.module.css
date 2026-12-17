@@ -23,10 +23,3 @@
 .tile {
   width: var(--tile-size);
 }
-
-.caption {
-  max-width: var(--tile-size);
-  margin-top: var(--space-2);
-  font-size: var(--font-size-xs);
-  overflow-wrap: anywhere;
-}

@@ -11,7 +11,6 @@ import {
   type TilePresetName
 } from '@pulpit/layout/tile-presets/tile-presets.ts'
 import { Tile } from '@pulpit/layout/tile/tile.tsx'
-import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import styles from './tile-drawer.module.css'
 
 const KEYBOARD_STEP = 16
@@ -19,6 +18,7 @@ const KEYBOARD_STEP = 16
 const PRESET_NAMES = Object.keys(tilePresets) as TilePresetName[]
 
 type TileDrawerProps = {
+  open: boolean
   onTilePointerDown: (
     preset: TilePresetName,
     event: ReactPointerEvent<HTMLElement>
@@ -28,9 +28,9 @@ type TileDrawerProps = {
 // The catalogue of presets; dragging one out never removes it. Memoized: the
 // editor renders on every change of the drop target, the drawer does not change.
 export const TileDrawer = memo(function TileDrawer({
+  open,
   onTilePointerDown
-}: TileDrawerProps): ReactElement {
-  const [open, setOpen] = useState(true)
+}: TileDrawerProps): ReactElement | null {
   const [width, setWidth] = useState<number | null>(null)
   const [resizing, setResizing] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
@@ -82,44 +82,41 @@ export const TileDrawer = memo(function TileDrawer({
     setWidth(clamp(list.offsetWidth + direction * KEYBOARD_STEP))
   }
 
+  // Hidden, not unmounted by the parent, so the chosen width survives closing.
+  if (!open) {
+    return null
+  }
+
   return (
     <aside className={styles.drawer} aria-label="Tiles">
-      <Button aria-expanded={open} onClick={() => setOpen(current => !current)}>
-        {open ? 'Hide tiles' : 'Tiles'}
-      </Button>
-      {open && (
-        <div
-          className={`${styles.resize} ${resizing ? styles.resizing : ''}`}
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize tiles"
-          tabIndex={0}
-          onPointerDown={startResize}
-          onPointerMove={moveResize}
-          onPointerUp={endResize}
-          onPointerCancel={endResize}
-          onKeyDown={resizeByKey}
-        />
-      )}
-      {open && (
-        <div
-          ref={listRef}
-          className={styles.list}
-          style={width === null ? undefined : { width }}
-        >
-          {PRESET_NAMES.map(name => (
-            <figure key={name} className={styles.item}>
-              <div
-                className={styles.handle}
-                onPointerDown={event => onTilePointerDown(name, event)}
-              >
-                <Tile layers={tilePresets[name]} />
-              </div>
-              <figcaption className={styles.name}>{name}</figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
+      <div
+        className={`${styles.resize} ${resizing ? styles.resizing : ''}`}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize tiles"
+        tabIndex={0}
+        onPointerDown={startResize}
+        onPointerMove={moveResize}
+        onPointerUp={endResize}
+        onPointerCancel={endResize}
+        onKeyDown={resizeByKey}
+      />
+      <div
+        ref={listRef}
+        className={styles.list}
+        style={width === null ? undefined : { width }}
+      >
+        {PRESET_NAMES.map(name => (
+          <figure key={name} className={styles.item} aria-label={name}>
+            <div
+              className={styles.handle}
+              onPointerDown={event => onTilePointerDown(name, event)}
+            >
+              <Tile layers={tilePresets[name]} />
+            </div>
+          </figure>
+        ))}
+      </div>
     </aside>
   )
 })
