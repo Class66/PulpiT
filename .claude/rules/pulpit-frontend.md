@@ -1,6 +1,6 @@
 ---
 paths:
-  - "apps/panel/**"
+  - "apps/desk/**"
   - "apps/designer/**"
   - "packages/layout/**"
 ---

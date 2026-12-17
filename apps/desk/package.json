@@ -1,5 +1,5 @@
 {
-  "name": "@pulpit/panel",
+  "name": "@pulpit/desk",
   "version": "0.1.0",
   "private": true,
   "description": "Turnout control desk (renders the layout, talks to the server)",
