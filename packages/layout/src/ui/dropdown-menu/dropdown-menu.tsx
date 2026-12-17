@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactElement } from 'react'
 import styles from './dropdown-menu.module.css'
 
 export type MenuItem = {
   label: string
   onSelect: () => void
   disabled?: boolean
+  separatorBefore?: boolean
 }
 
 type DropdownMenuProps = {
@@ -63,20 +64,25 @@ export function DropdownMenu({
       {open && (
         <ul className={styles.items} role="menu">
           {items.map(item => (
-            <li key={item.label} role="none">
-              <button
-                type="button"
-                role="menuitem"
-                className={styles.item}
-                disabled={item.disabled}
-                onClick={() => {
-                  setOpen(false)
-                  item.onSelect()
-                }}
-              >
-                {item.label}
-              </button>
-            </li>
+            <Fragment key={item.label}>
+              {item.separatorBefore && (
+                <li className={styles.separator} role="separator" />
+              )}
+              <li role="none">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={styles.item}
+                  disabled={item.disabled}
+                  onClick={() => {
+                    setOpen(false)
+                    item.onSelect()
+                  }}
+                >
+                  {item.label}
+                </button>
+              </li>
+            </Fragment>
           ))}
         </ul>
       )}

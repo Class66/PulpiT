@@ -107,7 +107,7 @@ export function TileGallery(): ReactElement {
       </div>
       <div className={styles.grid}>
         {PRESETS.map(([name, layers]) => (
-          <figure key={name} className={styles.item}>
+          <figure key={name} className={styles.item} aria-label={name}>
             <div className={styles.tile}>
               <Tile
                 layers={background ? { ...layers, background } : layers}
@@ -122,7 +122,6 @@ export function TileGallery(): ReactElement {
                 buttonLabel={name}
               />
             </div>
-            <figcaption className={styles.caption}>{name}</figcaption>
           </figure>
         ))}
       </div>

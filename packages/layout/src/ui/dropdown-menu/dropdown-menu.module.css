@@ -40,6 +40,11 @@
   list-style: none;
 }
 
+.separator {
+  margin: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
 .item {
   display: block;
   width: 100%;

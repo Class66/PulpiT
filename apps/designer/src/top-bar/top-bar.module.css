@@ -14,8 +14,18 @@
   letter-spacing: var(--letter-spacing-wide);
 }
 
-.notice {
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+}
+
+.end {
   margin-left: auto;
+}
+
+.notice {
   color: var(--color-warning-on-inverse);
   font-size: var(--font-size-sm);
 }

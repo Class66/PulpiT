@@ -41,10 +41,11 @@ When a desk exists, New desk and Load desk first ask for confirmation in a modal
 
 ## Tile drawer
 
-- A panel on the right, open by default, collapsed and expanded with a button. It takes its own space,
-  so it never covers grid cells.
+- A panel on the right, open by default, collapsed and expanded with a button on the right of the top bar.
+  It takes its own space, so it never covers grid cells.
+- Its left edge is a resize handle, always visible, with a grip of three vertical bars in the middle.
 - Lists every preset in `tilePresets`, in its default state (`<Tile layers={preset} />` with no state props),
-  with the preset name. Smaller thumbnails are fine.
+  without a visible name. Smaller thumbnails are fine.
 - The drawer is a catalogue: dragging a preset out never removes it, and a preset can be placed any number of times.
 
 ## Drag and drop
