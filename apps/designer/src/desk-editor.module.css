@@ -1,0 +1,28 @@
+.editor {
+  display: flex;
+  height: 100%;
+}
+
+/* The scroll container of the desk: the grid headers stick to its edges. */
+.area {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+
+.ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-ghost);
+  width: var(--tile-size);
+  transform-origin: top left;
+  pointer-events: none;
+  will-change: transform;
+  opacity: var(--opacity-ghost);
+}
+
+.returning {
+  transition-property: transform;
+  transition-timing-function: ease-out;
+}

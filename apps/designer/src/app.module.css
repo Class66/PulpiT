@@ -4,7 +4,7 @@
   height: 100dvh;
 }
 
-/* The scroll container of the desk: the grid headers stick to its edges. */
+/* Scrolls the gallery; the desk scrolls in the editor's own area. */
 .main {
   flex: 1;
   min-height: 0;

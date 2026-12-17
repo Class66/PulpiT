@@ -42,7 +42,8 @@ The project is an npm monorepo (workspaces) with three apps and one shared packa
 3. Control desk (to be implemented): `npm run dev`, then http://localhost:5173
 4. Designer (in progress): `npm run dev:designer`, then http://localhost:5174. Create a desk of up to
    75 x 25 tiles or load one from a JSON file; it is kept in the browser and **Options → Save desk**
-   downloads it as `desk-layout.json`. Placing tiles on the grid comes next.
+   downloads it as `desk-layout.json`. Drag tiles from the panel on the right onto the grid and drag a tile
+   off the grid to remove it.
 
 ## Configuration
 

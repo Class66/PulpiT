@@ -1,5 +1,4 @@
 import { useRef, useState, type ReactElement } from 'react'
-import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
 import {
   createDesk,
   type DeskLayout
@@ -12,6 +11,7 @@ import type { MenuItem } from '@pulpit/layout/ui/dropdown-menu/dropdown-menu.tsx
 import { ErrorList } from '@pulpit/layout/ui/error-list/error-list.tsx'
 import { FileInput } from '@pulpit/layout/ui/file-input/file-input.tsx'
 import styles from './app.module.css'
+import { DeskEditor } from './desk-editor.tsx'
 import { DESK_FILE_NAME, deskFromText, deskToText } from './desk-file.ts'
 import { loadDesk, saveDesk, type DeskStorage } from './desk-storage.ts'
 import { NewDeskModal } from './new-desk-modal.tsx'
@@ -112,7 +112,7 @@ export function App({ storage, download }: AppProps): ReactElement {
       </div>
     )
   } else if (desk) {
-    content = <DeskGrid layout={desk} />
+    content = <DeskEditor layout={desk} onChange={showDesk} />
   } else {
     content = (
       <StartScreen

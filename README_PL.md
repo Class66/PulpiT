@@ -42,7 +42,8 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 3. Pulpit (do zaimplementowania): `npm run dev`, potem http://localhost:5173
 4. Projektant (w budowie): `npm run dev:designer`, potem http://localhost:5174. Utwórz pulpit do
    75 x 25 kostek albo wczytaj go z pliku JSON; jest zapamiętywany w przeglądarce, a **Options → Save desk**
-   pobiera go jako `desk-layout.json`. Układanie kostek na siatce będzie w następnym kroku.
+   pobiera go jako `desk-layout.json`. Kostki przeciągasz na siatkę z panelu po prawej a kostkę przeciągniętą
+   poza siatkę usuwasz.
 
 ## Konfiguracja
 
