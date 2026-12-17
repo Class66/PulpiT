@@ -33,7 +33,7 @@ The project is an npm monorepo (workspaces) with three apps and one shared packa
 | Folder             | What it is                                                                    |
 | ------------------ | ----------------------------------------------------------------------------- |
 | `apps/server`      | server: drives the turnouts through the z21, serves the API, WebSocket, old panel |
-| `apps/panel`       | control desk (React) - skeleton for now, no logic                             |
+| `apps/desk`        | control desk (React) - skeleton for now, no logic                             |
 | `apps/designer`    | desk designer (React): desk grid, saving and loading, tile gallery            |
 | `packages/layout`  | shared by the desk and the designer: tile graphics, `Tile`, desk format and grid, UI components |
 

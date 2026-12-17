@@ -6,7 +6,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 ## Layout
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
-- `apps/panel` (control desk) - React skeleton, no logic yet. `apps/designer` (layout designer) - desk editor, built in stages
+- `apps/desk` (control desk) - React skeleton, no logic yet. `apps/designer` (layout designer) - desk editor, built in stages
   per `.claude/specs/desk-designer.md`; the tile gallery is under Options → Tile gallery.
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
@@ -14,10 +14,12 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
   apps build their screens from it, no raw controls).
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
-Planned flow: designer → `apps/server/data/layout.json` → `GET /api/layout` → panel → WebSocket `set` → z21.
-The layout format is not defined yet.
+Planned flow: the designer reads and writes desk files through the browser (Save desk / Load desk, `desk-layout.json`);
+the file is copied by hand to `apps/server/data/layout.json` (`LAYOUT_FILE`). The desk app runs in a browser, which
+cannot read the disk, so it gets the layout from the server: `GET /api/layout` → desk → WebSocket `set` → z21.
+The desk file format (version 1) is in `.claude/specs/desk-designer.md` and `packages/layout/src/desk-layout`.
 
-The panel dev server (`npm run dev`) proxies to the server, so run `npm start` too.
+The desk dev server (`npm run dev`) proxies to the server, so run `npm start` too.
 
 ## Invariants - do not break
 
