@@ -21,11 +21,13 @@ import { RETURN_MS, useTileDrag } from '../drag-drop/use-tile-drag.ts'
 
 type DeskEditorProps = {
   layout: DeskLayout
+  tilesOpen: boolean
   onChange: (layout: DeskLayout) => void
 }
 
 export function DeskEditor({
   layout,
+  tilesOpen,
   onChange
 }: DeskEditorProps): ReactElement {
   const areaRef = useRef<HTMLDivElement>(null)
@@ -67,7 +69,7 @@ export function DeskEditor({
           onTilePointerDown={startGridDrag}
         />
       </div>
-      <TileDrawer onTilePointerDown={startDrawerDrag} />
+      <TileDrawer open={tilesOpen} onTilePointerDown={startDrawerDrag} />
       {drag && (
         <div
           ref={ghostRef}
