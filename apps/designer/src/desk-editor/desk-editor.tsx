@@ -6,6 +6,7 @@ import {
   type ReactElement
 } from 'react'
 import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
+import { columnLabel } from '@pulpit/layout/desk-layout/column-label.ts'
 import type {
   DeskLayout,
   DeskTile
@@ -15,6 +16,7 @@ import {
   type TilePresetName
 } from '@pulpit/layout/tile-presets/tile-presets.ts'
 import { Tile } from '@pulpit/layout/tile/tile.tsx'
+import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
 import styles from './desk-editor.module.css'
 import { TileDrawer } from '../tile-drawer/tile-drawer.tsx'
 import { RETURN_MS, useTileDrag } from '../drag-drop/use-tile-drag.ts'
@@ -32,7 +34,7 @@ export function DeskEditor({
 }: DeskEditorProps): ReactElement {
   const areaRef = useRef<HTMLDivElement>(null)
   const originRef = useRef<HTMLDivElement>(null)
-  const { drag, ghostRef, startDrag } = useTileDrag({
+  const { drag, ghostRef, startDrag, confirmDrop, cancelDrop } = useTileDrag({
     layout,
     onChange,
     areaRef,
@@ -58,6 +60,8 @@ export function DeskEditor({
     [startDrag]
   )
 
+  const replaced = drag?.pending?.replaced
+
   return (
     <div className={styles.editor}>
       <div ref={areaRef} className={styles.area}>
@@ -82,6 +86,15 @@ export function DeskEditor({
         >
           <Tile layers={tilePresets[drag.source.preset]} />
         </div>
+      )}
+      {replaced && (
+        <ConfirmDialog
+          title="Replace the tile?"
+          message={`The tile in cell ${columnLabel(replaced.column)}${replaced.row + 1} will be replaced.`}
+          confirmLabel="Replace"
+          onConfirm={confirmDrop}
+          onCancel={cancelDrop}
+        />
       )}
     </div>
   )
