@@ -1,4 +1,5 @@
 .drawer {
+  position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -11,12 +12,38 @@
 .list {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  align-items: center;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  justify-content: center;
+  align-items: flex-start;
   gap: var(--space-5);
   width: var(--drawer-width);
+  min-width: var(--drawer-width);
+  max-width: var(--drawer-max-width);
   min-height: 0;
   overflow-y: auto;
+}
+
+/* Grab strip over the left edge; the visible border stays 1px. */
+.resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--drawer-resize-handle);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize:hover,
+.resize:focus-visible,
+.resizing {
+  background: var(--color-overlay-hover);
+}
+
+.resize:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 
 .item {
@@ -34,7 +61,7 @@
 }
 
 .name {
-  max-width: var(--drawer-width);
+  max-width: var(--thumbnail-size);
   margin-top: var(--space-2);
   font-size: var(--font-size-xs);
   overflow-wrap: anywhere;

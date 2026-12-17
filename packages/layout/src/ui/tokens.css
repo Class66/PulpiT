@@ -92,6 +92,9 @@
   --tile-size: 125px;
   --thumbnail-size: 96px;
   --drawer-width: 160px;
+  /* Whole window minus the drawer padding and border. */
+  --drawer-max-width: calc(100vw - 2 * var(--space-4) - var(--border-width));
+  --drawer-resize-handle: 10px;
   --desk-header-size: 1.75rem;
   --top-bar-height: 2.25rem;
   --dialog-width: 420px;
