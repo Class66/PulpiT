@@ -166,9 +166,9 @@ export function App({ storage, download }: AppProps): ReactElement {
       {dialog?.kind === 'new-desk' && (
         <NewDeskModal
           onCancel={closeDialog}
-          onSave={(columns, rows) => {
+          onSave={(columns, rows, fill) => {
             closeDialog()
-            showDesk(createDesk(columns, rows))
+            showDesk(createDesk(columns, rows, fill))
           }}
         />
       )}

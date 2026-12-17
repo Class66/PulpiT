@@ -1,0 +1,49 @@
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.option {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Hidden from the eye only, so it keeps keyboard focus and arrow keys. */
+.input {
+  position: absolute;
+  margin: 0;
+  opacity: 0;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--picker-thumbnail-size);
+  height: var(--picker-thumbnail-size);
+  border: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+
+.input:checked + .preview {
+  outline: var(--drop-target-width) solid var(--color-primary);
+}
+
+.input:focus-visible + .preview {
+  outline: var(--drop-target-width) solid var(--color-focus);
+}

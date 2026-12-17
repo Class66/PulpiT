@@ -6,7 +6,7 @@ import {
   type TileProps
 } from '../tile/layers.ts'
 import { resourceTileFiles } from '../tile/resource-tile-files.ts'
-import { tilePresets } from './tile-presets.ts'
+import { backgroundPresetNames, tilePresets } from './tile-presets.ts'
 
 const ALL_PATHS = new Set(
   Object.entries(resourceTileFiles).flatMap(([dir, files]) =>
@@ -206,3 +206,14 @@ export const presetProps = [
     routeStraightState: 'set'
   } satisfies TileProps<typeof diagonal>
 ]
+
+describe('backgroundPresetNames', () => {
+  it('has one preset for every background graphic', () => {
+    const used = backgroundPresetNames.map(
+      name => (tilePresets[name] as TileLayers).background
+    )
+    expect([...used].sort()).toEqual(
+      [...resourceTileFiles['assets/tiles/background']].sort()
+    )
+  })
+})

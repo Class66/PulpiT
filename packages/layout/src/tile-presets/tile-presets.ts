@@ -23,6 +23,18 @@ export const tilePresets = {
   blankDeepTealReal: {
     background: 'tile-deep-teal-real.png'
   },
+  blankGrayReal: {
+    background: 'tile-gray-real.png'
+  },
+  blankGreen: {
+    background: 'tile-green.png'
+  },
+  blankTeal: {
+    background: 'tile-teal.png'
+  },
+  blankVeryLightTeal: {
+    background: 'tile-very-light-teal.png'
+  },
   horizontalOffSignalShuntingTopRight: {
     background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal-off.png',
@@ -137,3 +149,8 @@ export const tilePresets = {
 } as const satisfies Record<string, TileLayers>
 
 export type TilePresetName = keyof typeof tilePresets
+
+// Presets that are a background alone.
+export const backgroundPresetNames = (
+  Object.keys(tilePresets) as TilePresetName[]
+).filter(name => Object.keys(tilePresets[name]).join() === 'background')
