@@ -91,6 +91,7 @@
   /* Sizes. */
   --tile-size: 125px;
   --thumbnail-size: 96px;
+  --picker-thumbnail-size: 64px;
   /* Initial width: three thumbnails in a row, two gaps and the scrollbar. */
   --drawer-width: calc(
     3 * var(--thumbnail-size) + 2 * var(--space-5) + var(--scrollbar-size)

@@ -6,17 +6,38 @@ import {
   MAX_DESK_ROWS,
   MIN_DESK_SIZE
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import {
+  backgroundPresetNames,
+  tilePresets,
+  type TilePresetName
+} from '@pulpit/layout/tile-presets/tile-presets.ts'
+import { Tile } from '@pulpit/layout/tile/tile.tsx'
 import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import { Dialog, DialogActions } from '@pulpit/layout/ui/dialog/dialog.tsx'
 import { NumberField } from '@pulpit/layout/ui/number-field/number-field.tsx'
+import {
+  TilePicker,
+  type TilePickerOption
+} from '@pulpit/layout/ui/tile-picker/tile-picker.tsx'
 import styles from './new-desk-modal.module.css'
 
 const DEFAULT_COLUMNS = 12
 const DEFAULT_ROWS = 8
+// The value of the picker option that leaves the cells empty.
+const NO_TILE = ''
+
+const TILE_OPTIONS: TilePickerOption[] = [
+  { value: NO_TILE, label: 'No tile', preview: 'None' },
+  ...backgroundPresetNames.map(name => ({
+    value: name,
+    label: name,
+    preview: <Tile layers={tilePresets[name]} />
+  }))
+]
 
 type NewDeskModalProps = {
   onCancel: () => void
-  onSave: (columns: number, rows: number) => void
+  onSave: (columns: number, rows: number, fill?: TilePresetName) => void
 }
 
 export function NewDeskModal({
@@ -25,6 +46,7 @@ export function NewDeskModal({
 }: NewDeskModalProps): ReactElement {
   const [columns, setColumns] = useState(String(DEFAULT_COLUMNS))
   const [rows, setRows] = useState(String(DEFAULT_ROWS))
+  const [fill, setFill] = useState<string>(NO_TILE)
   // Number('') is 0, so an empty field is invalid too.
   const columnsValid = isValidDeskColumns(Number(columns))
   const rowsValid = isValidDeskRows(Number(rows))
@@ -36,7 +58,11 @@ export function NewDeskModal({
         onSubmit={event => {
           event.preventDefault()
           if (columnsValid && rowsValid) {
-            onSave(Number(columns), Number(rows))
+            onSave(
+              Number(columns),
+              Number(rows),
+              backgroundPresetNames.find(name => name === fill)
+            )
           }
         }}
       >
@@ -60,6 +86,12 @@ export function NewDeskModal({
             onChange={setRows}
           />
         </div>
+        <TilePicker
+          label="Default tile"
+          options={TILE_OPTIONS}
+          value={fill}
+          onChange={setFill}
+        />
         <DialogActions>
           <Button onClick={onCancel}>Cancel</Button>
           <Button
@@ -67,7 +99,7 @@ export function NewDeskModal({
             variant="primary"
             disabled={!columnsValid || !rowsValid}
           >
-            Save
+            OK
           </Button>
         </DialogActions>
       </form>
