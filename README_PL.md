@@ -33,7 +33,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | Katalog            | Co to jest                                                                     |
 | ------------------ | ------------------------------------------------------------------------------ |
 | `apps/server`      | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel |
-| `apps/panel`       | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                   |
+| `apps/desk`        | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                   |
 | `apps/designer`    | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek |
 | `packages/layout`  | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
 

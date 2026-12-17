@@ -92,16 +92,16 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 - Rejected: `version` other than 1, `columns` not from 1 to 75, `rows` not from 1 to 25,
   a tile outside the grid, two tiles in one cell, an unknown preset.
 - Unknown extra fields are dropped, not copied.
-- Later versions (e.g. turnout addresses for the panel) add a new `version`; out of scope now.
+- Later versions (e.g. turnout addresses for the desk app) add a new `version`; out of scope now.
 
 ## Where the code goes
 
-- `packages/layout/src/desk-layout/` - pure TS shared with the panel: types, validation, grid operations,
+- `packages/layout/src/desk-layout/` - pure TS shared with the desk app: types, validation, grid operations,
   column labels, finding the cell under a point. Covered by vitest.
 - `packages/layout/src/desk-grid/` - grid that draws tiles at their cells, with optional headers, for the designer
-  and later the panel. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
-  the designer passes them, the panel will not.
-- `packages/layout/src/ui/` - the UI kit shared by the designer and the panel: `Button`, `Dialog` + `DialogActions`,
+  and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
+  the designer passes them, the desk app will not.
+- `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
   `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
   One folder per component (`button/button.tsx` + `button/button.module.css`).
 - `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence. Built from the UI kit.

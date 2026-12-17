@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "start": "npm start -w @pulpit/server",
-    "dev": "npm run dev -w @pulpit/panel",
+    "dev": "npm run dev -w @pulpit/desk",
     "dev:designer": "npm run dev -w @pulpit/designer",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

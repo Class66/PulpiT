@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// In dev the panel runs on Vite; API and WebSocket go to the PulpiT server.
+// In dev the desk runs on Vite; API and WebSocket go to the PulpiT server.
 const SERVER = 'http://localhost:3000'
 
 // https://vite.dev/config/
