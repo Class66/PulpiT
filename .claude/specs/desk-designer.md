@@ -104,6 +104,8 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
   One folder per component (`button/button.tsx` + `button/button.module.css`).
 - `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence. Built from the UI kit.
+  One folder per feature (`start-screen/`, `new-desk-modal/`, `top-bar/`, `desk-editor/`, `tile-drawer/`,
+  `drag-drop/`, `desk-file/`), a component next to its CSS module; only `main.tsx` and `app.tsx` stay at the root.
 - Reusable components only: screens do not use raw interactive or repeated HTML (`button`, `input`, `select`,
   `textarea`, `dialog`, lists of messages). Use a component from `packages/layout/src/ui/`; if none fits, add or
   extend one there first. Layout elements (`div`, `section`, `header`, `main`, `form`, `p`) and their CSS stay in

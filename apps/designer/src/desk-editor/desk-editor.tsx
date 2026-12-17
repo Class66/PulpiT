@@ -16,8 +16,8 @@ import {
 } from '@pulpit/layout/tile-presets/tile-presets.ts'
 import { Tile } from '@pulpit/layout/tile/tile.tsx'
 import styles from './desk-editor.module.css'
-import { TileDrawer } from './tile-drawer.tsx'
-import { RETURN_MS, useTileDrag } from './use-tile-drag.ts'
+import { TileDrawer } from '../tile-drawer/tile-drawer.tsx'
+import { RETURN_MS, useTileDrag } from '../drag-drop/use-tile-drag.ts'
 
 type DeskEditorProps = {
   layout: DeskLayout
