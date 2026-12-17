@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@pulpit/layout/ui/tokens.css'
 import './main.module.css'
 import { App } from './app.tsx'
-import { downloadFile } from './download-file.ts'
+import { downloadFile } from './desk-file/download-file.ts'
 
 const rootElement = document.getElementById('root')
 

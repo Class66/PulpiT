@@ -11,12 +11,20 @@ import type { MenuItem } from '@pulpit/layout/ui/dropdown-menu/dropdown-menu.tsx
 import { ErrorList } from '@pulpit/layout/ui/error-list/error-list.tsx'
 import { FileInput } from '@pulpit/layout/ui/file-input/file-input.tsx'
 import styles from './app.module.css'
-import { DeskEditor } from './desk-editor.tsx'
-import { DESK_FILE_NAME, deskFromText, deskToText } from './desk-file.ts'
-import { loadDesk, saveDesk, type DeskStorage } from './desk-storage.ts'
-import { NewDeskModal } from './new-desk-modal.tsx'
-import { StartScreen } from './start-screen.tsx'
-import { TopBar } from './top-bar.tsx'
+import { DeskEditor } from './desk-editor/desk-editor.tsx'
+import {
+  DESK_FILE_NAME,
+  deskFromText,
+  deskToText
+} from './desk-file/desk-file.ts'
+import {
+  loadDesk,
+  saveDesk,
+  type DeskStorage
+} from './desk-file/desk-storage.ts'
+import { NewDeskModal } from './new-desk-modal/new-desk-modal.tsx'
+import { StartScreen } from './start-screen/start-screen.tsx'
+import { TopBar } from './top-bar/top-bar.tsx'
 
 type AppProps = {
   storage: DeskStorage
