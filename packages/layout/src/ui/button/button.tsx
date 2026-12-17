@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import type { ComponentProps, ReactElement } from 'react'
 import styles from './button.module.css'
 
@@ -11,7 +12,11 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonProps): ReactElement {
-  const className =
-    variant === 'primary' ? `${styles.button} ${styles.primary}` : styles.button
-  return <button type={type} className={className} {...props} />
+  return (
+    <button
+      type={type}
+      className={clsx(styles.button, variant === 'primary' && styles.primary)}
+      {...props}
+    />
+  )
 }

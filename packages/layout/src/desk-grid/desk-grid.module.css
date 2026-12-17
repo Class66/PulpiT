@@ -36,6 +36,25 @@
 }
 
 .cell {
+  position: relative;
   background: var(--color-cell);
   box-shadow: inset 0 0 0 var(--border-width) var(--color-cell-border);
+}
+
+.draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* The tile is being dragged: its ghost is shown instead. */
+.lifted > * {
+  visibility: hidden;
+}
+
+/* Drawn over the tile in the cell. */
+.target::after {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 var(--drop-target-width) var(--color-focus);
+  content: '';
 }

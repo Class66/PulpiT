@@ -53,8 +53,8 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 
 - While dragging, a full-size (125 px) ghost of the tile follows the pointer, keeping the offset at which it was grabbed.
   The cell it would land in is highlighted.
-- **Snap rule**: a drop lands in the cell whose top-left corner is at most 30 px from the ghost's top-left corner,
-  in both axes. Otherwise there is no target cell.
+- **Target cell**: the cell under the pointer, anywhere within its area. Outside the cells there is no target.
+  Scrolling or resizing during a drag finds it again under the pointer, which does not move.
 - From the drawer: a target cell gets the tile (a tile already there is replaced). No target: the ghost animates back
   to the drawer and nothing changes.
 - From the grid: a target cell gets the tile (moved, not copied; a tile already there is replaced). No target but
@@ -92,9 +92,10 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 ## Where the code goes
 
 - `packages/layout/src/desk-layout/` - pure TS shared with the panel: types, validation, grid operations,
-  column labels, the snap rule. Covered by vitest.
-- `packages/layout/src/desk-grid/` - read-only grid that draws tiles at their cells, with optional headers,
-  for the designer and later the panel.
+  column labels, finding the cell under a point. Covered by vitest.
+- `packages/layout/src/desk-grid/` - grid that draws tiles at their cells, with optional headers, for the designer
+  and later the panel. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
+  the designer passes them, the panel will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the panel: `Button`, `Dialog` + `DialogActions`,
   `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
   One folder per component (`button/button.tsx` + `button/button.module.css`).
@@ -124,7 +125,7 @@ In `packages/layout/src/desk-layout/`, with tests:
   or a list of errors; `isValidDeskColumns`, `isValidDeskRows` (for the New desk modal); `createDesk(columns, rows)`;
   `placeTile`, `moveTile`, `removeTile`, all returning a new layout.
 - `column-label.ts`: `columnLabel(index)` (0 → `A`, 25 → `Z`, 26 → `AA`, 701 → `ZZ`, 702 → `AAA`).
-- `snap.ts`: `snapToCell(point, grid, tolerance)` returning `{ column, row }` or `null`.
+- `cell-at.ts`: `cellAt(point, grid)` returning `{ column, row }` or `null`.
 
 ### Stage 2 - `feat/designer-shell`
 
@@ -133,15 +134,15 @@ localStorage autosave and auto-load, Save desk / Load desk, Tile gallery. No dra
 
 ### Stage 3 - `feat/designer-drag-drop`
 
-Tile drawer, dragging from the drawer and within the grid, the snap rule, highlighting, return animation, removing.
+Tile drawer, dragging from the drawer and within the grid, the target cell, highlighting, return animation, removing.
 
 ## Verification
 
 - Every stage: `npm run typecheck`, `npm test`, `npm run lint`, `npm run stylelint`, `npm run format`.
 - Stage 1: tests for labels at Z/AA/BW/ZZ/AAA, the size limits (75 and 76 columns, 25 and 26 rows), each rejection
-  case of `parseDeskLayout`, and `snapToCell` at exactly 30 px and 31 px in each axis and outside the grid.
+  case of `parseDeskLayout`, and `cellAt` at cell edges and outside the grid.
 - Stages 2 and 3, in a browser with `npm run dev:designer`: New desk refuses 76 columns and 26 rows;
   start screen → New desk 30 x 10 → scroll to column `AD`
-  with headers still visible; drag with the mouse and with touch emulation; drop 20 px and 40 px from a cell;
+  with headers still visible; drag with the mouse and with touch emulation; drop near a cell edge;
   move and remove a tile; reload the page and get the same desk; Save desk downloads the file; Load desk with
   a broken file shows errors and keeps the desk; the tile gallery still opens.
