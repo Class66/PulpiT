@@ -17,8 +17,10 @@ The UI is in English.
 
 - Fields **Columns** (x axis), an integer from 1 to 75, and **Rows** (y axis), an integer from 1 to 25.
   These are absolute limits: no desk, created or loaded, may be larger.
+- **Default tile**: thumbnails of every background-only preset, all visible, plus **None** (selected at first).
 - **Cancel** closes the modal and returns to where it was opened (start screen or the current desk).
-- **Save** is disabled while a field is invalid. It creates an empty grid of that size and shows it at once.
+- **Save** is disabled while a field is invalid. It creates a grid of that size, with the default tile in every
+  cell (empty for **None**), and shows it at once.
 
 ## Top bar
 
@@ -102,7 +104,7 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
   the designer passes them, the desk app will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
-  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
+  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
   One folder per component (`button/button.tsx` + `button/button.module.css`).
 - `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence. Built from the UI kit.
   One folder per feature (`start-screen/`, `new-desk-modal/`, `top-bar/`, `desk-editor/`, `tile-drawer/`,

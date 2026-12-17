@@ -127,11 +127,23 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
   }
 }
 
-export function createDesk(columns: number, rows: number): DeskLayout {
+// With a fill preset every cell gets that tile, otherwise the desk is empty.
+export function createDesk(
+  columns: number,
+  rows: number,
+  fill?: TilePresetName
+): DeskLayout {
   if (!isValidDeskColumns(columns) || !isValidDeskRows(rows)) {
     throw new RangeError(`Invalid desk size: ${columns} x ${rows}`)
   }
-  return { version: DESK_LAYOUT_VERSION, columns, rows, tiles: [] }
+  const tiles: DeskTile[] = fill
+    ? Array.from({ length: columns * rows }, (_, index) => ({
+        column: index % columns,
+        row: Math.floor(index / columns),
+        preset: fill
+      }))
+    : []
+  return { version: DESK_LAYOUT_VERSION, columns, rows, tiles }
 }
 
 export function tileAt(layout: DeskLayout, cell: Cell): DeskTile | undefined {

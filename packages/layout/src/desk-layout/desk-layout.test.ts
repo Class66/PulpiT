@@ -177,6 +177,15 @@ describe('createDesk', () => {
     })
   })
 
+  it('fills every cell with the given preset, row by row', () => {
+    expect(createDesk(2, 2, 'blankGray').tiles).toEqual([
+      { column: 0, row: 0, preset: 'blankGray' },
+      { column: 1, row: 0, preset: 'blankGray' },
+      { column: 0, row: 1, preset: 'blankGray' },
+      { column: 1, row: 1, preset: 'blankGray' }
+    ])
+  })
+
   it('creates the largest desk, 75 x 25', () => {
     expect(createDesk(75, 25)).toMatchObject({ columns: 75, rows: 25 })
   })
