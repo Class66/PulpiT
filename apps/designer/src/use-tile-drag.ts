@@ -14,12 +14,37 @@ import {
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { cellAt, type Point } from '@pulpit/layout/desk-layout/cell-at.ts'
 import { TILE_SIZE } from '@pulpit/layout/tile/hit-areas.ts'
+import { scrollVelocity } from './auto-scroll.ts'
 import { contains, dropTile, type DragSource } from './tile-drop.ts'
 
 export const RETURN_MS = 200
 
 function ghostTransform({ x, y }: Point, scale: number): string {
   return `translate(${x}px, ${y}px) scale(${scale})`
+}
+
+// Scrolls the desk area while the pointer is in a strip along its edge. The
+// scroll event moves the drop target: track() listens for it.
+function startAutoScroll(
+  getArea: () => HTMLElement | null,
+  getPointer: () => Point | null
+): () => void {
+  const loop = { frame: 0, last: performance.now() }
+  const step = (now: number) => {
+    const dt = Math.min(now - loop.last, 100) / 1000
+    loop.last = now
+    const area = getArea()
+    const pointer = getPointer()
+    if (area && pointer) {
+      const speed = scrollVelocity(pointer, area.getBoundingClientRect())
+      if (speed.x || speed.y) {
+        area.scrollBy(speed.x * dt, speed.y * dt)
+      }
+    }
+    loop.frame = requestAnimationFrame(step)
+  }
+  loop.frame = requestAnimationFrame(step)
+  return () => cancelAnimationFrame(loop.frame)
 }
 
 export type TileDrag = {
@@ -198,9 +223,18 @@ export function useTileDrag({
       }
     }
 
+    // Like a drop without a target: the ghost flies back and nothing changes.
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        goBack()
+      }
+    }
+
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', drop)
     window.addEventListener('pointercancel', cancel)
+    window.addEventListener('keydown', escape)
     // Scroll does not bubble: the capture phase also sees the desk area's.
     window.addEventListener('scroll', track, true)
     window.addEventListener('resize', track)
@@ -208,10 +242,24 @@ export function useTileDrag({
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', drop)
       window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('keydown', escape)
       window.removeEventListener('scroll', track, true)
       window.removeEventListener('resize', track)
     }
   }, [drag, layout, onChange, areaRef, originRef])
+
+  // Keyed on whether a drag is under way, not on the drag itself: a new drop
+  // target must not restart the loop.
+  const dragging = !!drag && !drag.returning
+  useEffect(() => {
+    if (!dragging) {
+      return
+    }
+    return startAutoScroll(
+      () => areaRef.current,
+      () => pointerRef.current
+    )
+  }, [dragging, areaRef])
 
   const returning = drag?.returning ?? false
   useEffect(() => {
