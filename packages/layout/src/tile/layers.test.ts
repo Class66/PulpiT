@@ -252,6 +252,13 @@ describe('resolveTileFiles', () => {
       for (const file of resourceTileFiles['assets/tiles/counter']) {
         resolved.push(...paths({ layers: { counter: file }, pressed }))
       }
+      for (const file of [
+        ...resourceTileFiles['assets/tiles/plus/diagonal'],
+        ...resourceTileFiles['assets/tiles/plus/horizontal'],
+        ...resourceTileFiles['assets/tiles/plus/vertical']
+      ]) {
+        resolved.push(...paths({ layers: { plus: file }, pressed }))
+      }
     }
     expect(resolved.filter(path => !ALL_PATHS.has(path))).toEqual([])
   })
@@ -292,6 +299,31 @@ describe('resolveTileFiles', () => {
         'assets/tiles/button-release/button-release-locked.png',
         'assets/tiles/counter/counter.png'
       ]
+    )
+  })
+
+  it('draws the plus mark on top of every layer, the counter too', () => {
+    const layers: TileLayers = {
+      background: 'tile-teal.png',
+      routeStraight: 'route-horizontal.png',
+      counter: 'counter.png',
+      plus: 'plus-horizontal-top-left.png'
+    }
+    expect(paths({ layers, pressed: true })).toEqual([
+      'assets/tiles/background/tile-teal.png',
+      'assets/tiles/route-horizontal.png',
+      'assets/tiles/counter/counter.png',
+      'assets/tiles/plus/horizontal/plus-horizontal-top-left.png'
+    ])
+  })
+
+  it.each([
+    ['plus-diagonal-bottom-left.png', 'diagonal'],
+    ['plus-horizontal-top-right.png', 'horizontal'],
+    ['plus-vertical-bottom-right.png', 'vertical']
+  ] as const)('takes %s from plus/%s', (file, dir) => {
+    expect(paths({ layers: { plus: file } })).toContain(
+      `assets/tiles/plus/${dir}/${file}`
     )
   })
 })
@@ -419,5 +451,9 @@ describe('hitArea', () => {
     expect(buttonHitArea({ counter: 'counter.png' })).toBeUndefined()
     expect(hitArea('route-horizontal.png')).toBeUndefined()
     expect(hitArea('counter.png')).toBeUndefined()
+    expect(
+      buttonHitArea({ plus: 'plus-horizontal-top-left.png' })
+    ).toBeUndefined()
+    expect(hitArea('plus-horizontal-top-left.png')).toBeUndefined()
   })
 })

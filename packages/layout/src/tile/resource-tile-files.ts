@@ -148,6 +148,24 @@ export const resourceTileFiles = {
     'button-signal-substitute.png'
   ],
   'assets/tiles/counter': ['counter.png'],
+  'assets/tiles/plus/diagonal': [
+    'plus-diagonal-bottom-left.png',
+    'plus-diagonal-bottom-right.png',
+    'plus-diagonal-top-left.png',
+    'plus-diagonal-top-right.png'
+  ],
+  'assets/tiles/plus/horizontal': [
+    'plus-horizontal-bottom-left.png',
+    'plus-horizontal-bottom-right.png',
+    'plus-horizontal-top-left.png',
+    'plus-horizontal-top-right.png'
+  ],
+  'assets/tiles/plus/vertical': [
+    'plus-vertical-bottom-left.png',
+    'plus-vertical-bottom-right.png',
+    'plus-vertical-top-left.png',
+    'plus-vertical-top-right.png'
+  ],
   'assets/tiles/signal-main': [
     'signal-main-horizontal-bottom-left-green.png',
     'signal-main-horizontal-bottom-left-red.png',

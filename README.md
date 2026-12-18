@@ -109,7 +109,9 @@ top-right corner.
      repeater: `orange`, `green`; shunting: `blue`, `white`), the colour at the end of the name,
    - button, shunting signal and signal substitute button: each file also as `-pressed.png`,
    - release button: `<name>.png` and `<name>-locked.png` (lamp lit),
-   - counter: a single `<name>.png`.
+   - counter: a single `<name>.png`,
+   - plus mark: a single `plus-<orientation>-<position>.png` in the subfolder of its orientation
+     (`plus/diagonal/`, `plus/horizontal/`, `plus/vertical/`).
 
    For the example: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
    `…-white-pressed.png`. The name must contain the position (`top-left`, `top-right`, `bottom-left`,
@@ -124,7 +126,7 @@ top-right corner.
    every state, colour and pressed variant exists, and that every button has a hit area.
 6. Add a preset with the new graphic (`/tile add …`) and check it in the gallery.
 
-A new kind of layer (other than the eleven in [layers.md](.claude/skills/tile/layers.md)) needs a change in the
+A new kind of layer (other than the twelve in [layers.md](.claude/skills/tile/layers.md)) needs a change in the
 `Tile` component itself.
 
 ## Releasing a new version

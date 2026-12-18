@@ -23,6 +23,7 @@ const substitute = {
   buttonSignalSubstitute: 'button-signal-substitute.png'
 } as const
 const counter = { counter: 'counter.png' } as const
+const plus = { plus: 'plus-diagonal-top-right.png' } as const
 
 const allowedNewLayers = [
   {
@@ -37,7 +38,8 @@ const allowedNewLayers = [
     pressed: true,
     clickable: true
   } satisfies TileProps<typeof substitute>,
-  { layers: counter } satisfies TileProps<typeof counter>
+  { layers: counter } satisfies TileProps<typeof counter>,
+  { layers: plus } satisfies TileProps<typeof plus>
 ]
 
 const allowed: TileProps<typeof shunting>[] = [
@@ -126,7 +128,17 @@ const rejected = [
     layers: release,
     // @ts-expect-error no straight route on this tile
     routeStraightState: 'set'
-  } satisfies TileProps<typeof release>
+  } satisfies TileProps<typeof release>,
+  {
+    layers: plus,
+    // @ts-expect-error a plus mark has no button
+    clickable: true
+  } satisfies TileProps<typeof plus>,
+  {
+    layers: plus,
+    // @ts-expect-error a plus mark has no state
+    routeDiagonalState: 'set'
+  } satisfies TileProps<typeof plus>
 ]
 
 const badLayers = [
@@ -158,6 +170,10 @@ const badLayers = [
   {
     // @ts-expect-error a route is not a counter
     counter: 'route-horizontal.png'
+  } satisfies TileLayers,
+  {
+    // @ts-expect-error a counter is not a plus mark
+    plus: 'counter.png'
   } satisfies TileLayers
 ]
 

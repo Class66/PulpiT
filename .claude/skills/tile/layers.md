@@ -25,12 +25,14 @@
 | 9 | button-release | `buttonRelease` | `assets/tiles/button-release` | `pressed` (draws `-locked`) |
 | 10 | button-signal-substitute | `buttonSignalSubstitute` | `assets/tiles/button-signal-substitute` | `pressed` |
 | 11 | counter | `counter` | `assets/tiles/counter` | – |
+| 12 | plus | `plus` | `assets/tiles/plus/diagonal`, `assets/tiles/plus/horizontal` and `assets/tiles/plus/vertical` | – |
 
 - Every layer is optional and holds at most one graphic. No layer may use a file from outside its column.
 - A tile configuration (`layers`) takes the base variant of a file: a route as `-off.png` or without a state,
   never `-busy`, `-locked`, `-set` or `-pressed`. The layer types must exclude those variants.
-- Layers combine freely, except for buttons (below). `counter.png` is opaque and drawn on top, so it hides the
-  layers under it.
+- Layers combine freely, except for buttons (below). `counter.png` is opaque, so it hides the layers under it.
+- `plus` is a fixed mark (a small "+" in the corner named in the file) drawn on top of every layer, the counter too.
+  Its file is in the subfolder of its orientation (`plus-diagonal-*` in `plus/diagonal`, and so on).
 
 ## Route state (layers 3 and 4)
 
@@ -100,7 +102,7 @@ table for buttons with a fixed position).
 type RouteState = 'off' | 'busy' | 'locked' | 'set'
 
 type TileProps = {
-  layers: TileLayers // base files of layers 1–11, typed from resourceTileFiles
+  layers: TileLayers // base files of layers 1–12, typed from resourceTileFiles
   routeDiagonalState?: RouteState // default 'off'
   routeStraightState?: RouteState // default 'off', on a turnout 'set'
   signalMainColor?: 'red' | 'green' | 'white' | 'white-red'

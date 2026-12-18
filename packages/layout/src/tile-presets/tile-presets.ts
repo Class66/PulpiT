@@ -98,24 +98,6 @@ export const tilePresets = {
     routeStraight: 'route-horizontal.png',
     signalRepeater: 'signal-repeater-horizontal-top-right-orange.png'
   },
-  horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft: {
-    background: 'tile-teal-real.png',
-    routeDiagonal: 'route-diagonal-horizontal-bottom-left-off.png',
-    routeStraight: 'route-horizontal-off.png',
-    button: 'button-horizontal-black-top-left.png'
-  },
-  horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRight: {
-    background: 'tile-teal-real.png',
-    routeDiagonal: 'route-diagonal-horizontal-bottom-right-off.png',
-    routeStraight: 'route-horizontal-off.png',
-    button: 'button-horizontal-black-top-right.png'
-  },
-  horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeft: {
-    background: 'tile-teal-real.png',
-    routeDiagonal: 'route-diagonal-horizontal-top-left-off.png',
-    routeStraight: 'route-horizontal-off.png',
-    button: 'button-horizontal-black-bottom-left.png'
-  },
   horizontalOffSignalMainTopRight: {
     background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal-off.png',
@@ -157,7 +139,68 @@ export const tilePresets = {
   counter: {
     background: 'tile-teal-real.png',
     counter: 'counter.png'
-  }
+  },
+  horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-horizontal-top-left-off.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-black-bottom-left.png',
+    plus: 'plus-diagonal-top-left.png'
+  },
+  horizontalOffDiagonalHorizontalTopRightOffButtonBlackBottomRightPlusTopRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-top-right-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-bottom-right.png',
+      plus: 'plus-diagonal-top-right.png'
+    },
+  horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-bottom-left-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-top-left.png',
+      plus: 'plus-diagonal-bottom-left.png'
+    },
+  horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusBottomRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-bottom-right-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-top-right.png',
+      plus: 'plus-diagonal-bottom-right.png'
+    },
+  verticalOffDiagonalVerticalTopLeftOffButtonBlackTopRightPlusTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-vertical-top-left-off.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-black-top-right.png',
+    plus: 'plus-diagonal-top-left.png'
+  },
+  verticalOffDiagonalVerticalTopRightOffButtonBlackTopLeftPlusTopRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-vertical-top-right-off.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-black-top-left.png',
+    plus: 'plus-diagonal-top-right.png'
+  },
+  verticalOffDiagonalVerticalBottomLeftOffButtonBlackBottomRightPlusBottomLeft:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-vertical-bottom-left-off.png',
+      routeStraight: 'route-vertical-off.png',
+      button: 'button-vertical-black-bottom-right.png',
+      plus: 'plus-diagonal-bottom-left.png'
+    },
+  verticalOffDiagonalVerticalBottomRightOffButtonBlackBottomLeftPlusBottomRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-vertical-bottom-right-off.png',
+      routeStraight: 'route-vertical-off.png',
+      button: 'button-vertical-black-bottom-left.png',
+      plus: 'plus-diagonal-bottom-right.png'
+    }
 } as const satisfies Record<string, TileLayers>
 
 export type TilePresetName = keyof typeof tilePresets

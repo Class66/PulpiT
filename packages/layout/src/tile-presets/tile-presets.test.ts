@@ -62,9 +62,9 @@ describe('tilePresets', () => {
     expect(buttonHitArea(layers)).toBeUndefined()
   })
 
-  it('horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft stacks both routes under the button', () => {
+  it('horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft stacks both routes under the button and the plus', () => {
     const layers =
-      tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft
+      tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft
     expect(
       resolveTileFiles({
         layers,
@@ -75,23 +75,28 @@ describe('tilePresets', () => {
       'assets/tiles/background/tile-teal-real.png',
       'assets/tiles/route-diagonal-horizontal-bottom-left-off.png',
       'assets/tiles/route-horizontal-locked.png',
-      'assets/tiles/button/horizontal/button-horizontal-black-top-left-pressed.png'
+      'assets/tiles/button/horizontal/button-horizontal-black-top-left-pressed.png',
+      'assets/tiles/plus/diagonal/plus-diagonal-bottom-left.png'
     ])
     expect(buttonHitArea(layers)).toEqual({ cx: 25, cy: 35, r: 14 })
   })
 
   it.each([
     [
-      'horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft',
+      'horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusTopLeft',
+      'top-left'
+    ],
+    [
+      'horizontalOffDiagonalHorizontalTopRightOffButtonBlackBottomRightPlusTopRight',
+      'top-right'
+    ],
+    [
+      'horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft',
       'bottom-left'
     ],
     [
-      'horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRight',
+      'horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusBottomRight',
       'bottom-right'
-    ],
-    [
-      'horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeft',
-      'top-left'
     ]
   ] as const)('%s is a turnout set straight by default', (name, corner) => {
     const layers = tilePresets[name]
@@ -197,6 +202,31 @@ describe('tilePresets', () => {
     ])
     expect(buttonHitArea(layers)).toBeUndefined()
   })
+
+  it('draws the plus mark last, from the folder of its orientation', () => {
+    const withPlus = PRESETS.filter(([, layers]) => layers.plus)
+    expect(withPlus).toHaveLength(8)
+    for (const [, layers] of withPlus) {
+      const orientation = /^plus-([a-z]+)-/.exec(layers.plus ?? '')?.[1]
+      expect(resolveTileFiles({ layers }).at(-1)?.path).toBe(
+        `assets/tiles/plus/${orientation}/${layers.plus}`
+      )
+    }
+  })
+
+  it('vertical turnout with a plus mark has its button and starts straight', () => {
+    const layers =
+      tilePresets.verticalOffDiagonalVerticalTopLeftOffButtonBlackTopRightPlusTopLeft
+    expect(isTurnout(layers)).toBe(true)
+    expect(resolveTileFiles({ layers }).map(({ path }) => path)).toEqual([
+      'assets/tiles/background/tile-teal-real.png',
+      'assets/tiles/route-diagonal-vertical-top-left-off.png',
+      'assets/tiles/route-vertical-set.png',
+      'assets/tiles/button/vertical/button-vertical-black-top-right.png',
+      'assets/tiles/plus/diagonal/plus-diagonal-top-left.png'
+    ])
+    expect(buttonHitArea(layers)).toEqual({ cx: 90, cy: 24, r: 14 })
+  })
 })
 
 // Checked by `npm run typecheck`: props of each preset are narrowed to its layers.
@@ -204,7 +234,7 @@ const horizontal = tilePresets.horizontalOffSignalShuntingTopRight
 const diagonal = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeftTeal
 const blank = tilePresets.blankGray
 const turnout =
-  tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeft
+  tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft
 const plain = tilePresets.horizontal
 const signalMain = tilePresets.horizontalOffSignalMainTopRight
 const repeater = tilePresets.horizontalSignalRepeaterTopRight
