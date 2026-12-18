@@ -205,11 +205,36 @@ describe('tilePresets', () => {
 
   it('draws the plus mark last, from the folder of its orientation', () => {
     const withPlus = PRESETS.filter(([, layers]) => layers.plus)
-    expect(withPlus).toHaveLength(8)
+    expect(withPlus).toHaveLength(16)
     for (const [, layers] of withPlus) {
       const orientation = /^plus-([a-z]+)-/.exec(layers.plus ?? '')?.[1]
       expect(resolveTileFiles({ layers }).at(-1)?.path).toBe(
         `assets/tiles/plus/${orientation}/${layers.plus}`
+      )
+    }
+  })
+
+  it('puts a straight-route plus in the corner opposite the diagonal route', () => {
+    const opposite: Record<string, string> = {
+      'top-left': 'bottom-right',
+      'top-right': 'bottom-left',
+      'bottom-left': 'top-right',
+      'bottom-right': 'top-left'
+    }
+    const straightPlus = PRESETS.filter(([, layers]) =>
+      /^plus-(horizontal|vertical)-/.test(layers.plus ?? '')
+    )
+    expect(straightPlus).toHaveLength(8)
+    for (const [, layers] of straightPlus) {
+      const diagonal =
+        /^route-diagonal-(horizontal|vertical)-(.+)-off\.png$/.exec(
+          layers.routeDiagonal ?? ''
+        )
+      expect(diagonal).not.toBeNull()
+      const [, orientation, corner] = diagonal ?? []
+      expect(layers.routeStraight).toBe(`route-${orientation}-off.png`)
+      expect(layers.plus).toBe(
+        `plus-${orientation}-${opposite[corner ?? '']}.png`
       )
     }
   })

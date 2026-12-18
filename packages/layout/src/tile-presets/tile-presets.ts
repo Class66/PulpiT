@@ -200,6 +200,70 @@ export const tilePresets = {
       routeStraight: 'route-vertical-off.png',
       button: 'button-vertical-black-bottom-left.png',
       plus: 'plus-diagonal-bottom-right.png'
+    },
+  horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusHorizontalBottomRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-top-left-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-bottom-left.png',
+      plus: 'plus-horizontal-bottom-right.png'
+    },
+  horizontalOffDiagonalHorizontalTopRightOffButtonBlackBottomRightPlusHorizontalBottomLeft:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-top-right-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-bottom-right.png',
+      plus: 'plus-horizontal-bottom-left.png'
+    },
+  horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusHorizontalTopRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-bottom-left-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-top-left.png',
+      plus: 'plus-horizontal-top-right.png'
+    },
+  horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusHorizontalTopLeft:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-horizontal-bottom-right-off.png',
+      routeStraight: 'route-horizontal-off.png',
+      button: 'button-horizontal-black-top-right.png',
+      plus: 'plus-horizontal-top-left.png'
+    },
+  verticalOffDiagonalVerticalTopLeftOffButtonBlackTopRightPlusVerticalBottomRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-vertical-top-left-off.png',
+      routeStraight: 'route-vertical-off.png',
+      button: 'button-vertical-black-top-right.png',
+      plus: 'plus-vertical-bottom-right.png'
+    },
+  verticalOffDiagonalVerticalTopRightOffButtonBlackTopLeftPlusVerticalBottomLeft:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-vertical-top-right-off.png',
+      routeStraight: 'route-vertical-off.png',
+      button: 'button-vertical-black-top-left.png',
+      plus: 'plus-vertical-bottom-left.png'
+    },
+  verticalOffDiagonalVerticalBottomLeftOffButtonBlackBottomRightPlusVerticalTopRight:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-vertical-bottom-left-off.png',
+      routeStraight: 'route-vertical-off.png',
+      button: 'button-vertical-black-bottom-right.png',
+      plus: 'plus-vertical-top-right.png'
+    },
+  verticalOffDiagonalVerticalBottomRightOffButtonBlackBottomLeftPlusVerticalTopLeft:
+    {
+      background: 'tile-teal-real.png',
+      routeDiagonal: 'route-diagonal-vertical-bottom-right-off.png',
+      routeStraight: 'route-vertical-off.png',
+      button: 'button-vertical-black-bottom-left.png',
+      plus: 'plus-vertical-top-left.png'
     }
 } as const satisfies Record<string, TileLayers>
 
