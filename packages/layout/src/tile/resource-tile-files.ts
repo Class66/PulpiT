@@ -139,6 +139,15 @@ export const resourceTileFiles = {
     'button-vertical-white-top-right-pressed.png',
     'button-vertical-white-top-right.png'
   ],
+  'assets/tiles/button-release': [
+    'button-release-locked.png',
+    'button-release.png'
+  ],
+  'assets/tiles/button-signal-substitute': [
+    'button-signal-substitute-pressed.png',
+    'button-signal-substitute.png'
+  ],
+  'assets/tiles/counter': ['counter.png'],
   'assets/tiles/signal-main': [
     'signal-main-horizontal-bottom-left-green.png',
     'signal-main-horizontal-bottom-left-red.png',

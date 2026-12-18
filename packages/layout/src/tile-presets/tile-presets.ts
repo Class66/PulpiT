@@ -145,6 +145,18 @@ export const tilePresets = {
     background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal-off.png',
     button: 'button-horizontal-white-top-left.png'
+  },
+  buttonRelease: {
+    background: 'tile-teal-real.png',
+    buttonRelease: 'button-release.png'
+  },
+  buttonSignalSubstitute: {
+    background: 'tile-teal-real.png',
+    buttonSignalSubstitute: 'button-signal-substitute.png'
+  },
+  counter: {
+    background: 'tile-teal-real.png',
+    counter: 'counter.png'
   }
 } as const satisfies Record<string, TileLayers>
 

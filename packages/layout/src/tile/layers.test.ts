@@ -236,7 +236,63 @@ describe('resolveTileFiles', () => {
         resolved.push(...paths({ layers: { button: file }, pressed }))
       }
     }
+    for (const pressed of [false, true]) {
+      for (const file of resourceTileFiles[
+        'assets/tiles/button-release'
+      ].filter(isBase)) {
+        resolved.push(...paths({ layers: { buttonRelease: file }, pressed }))
+      }
+      for (const file of resourceTileFiles[
+        'assets/tiles/button-signal-substitute'
+      ].filter(isBase)) {
+        resolved.push(
+          ...paths({ layers: { buttonSignalSubstitute: file }, pressed })
+        )
+      }
+      for (const file of resourceTileFiles['assets/tiles/counter']) {
+        resolved.push(...paths({ layers: { counter: file }, pressed }))
+      }
+    }
     expect(resolved.filter(path => !ALL_PATHS.has(path))).toEqual([])
+  })
+
+  it('locks the release button and presses the signal substitute button', () => {
+    expect(
+      paths({ layers: { buttonRelease: 'button-release.png' }, pressed: true })
+    ).toContain('assets/tiles/button-release/button-release-locked.png')
+    expect(
+      paths({ layers: { buttonRelease: 'button-release.png' }, pressed: false })
+    ).toContain('assets/tiles/button-release/button-release.png')
+    expect(
+      paths({
+        layers: { buttonSignalSubstitute: 'button-signal-substitute.png' },
+        pressed: true
+      })
+    ).toContain(
+      'assets/tiles/button-signal-substitute/button-signal-substitute-pressed.png'
+    )
+    expect(
+      paths({ layers: { counter: 'counter.png' }, pressed: true })
+    ).toContain('assets/tiles/counter/counter.png')
+  })
+
+  it('stacks the new layers with the others, the counter on top', () => {
+    const layers: TileLayers = {
+      background: 'tile-teal.png',
+      routeStraight: 'route-horizontal-off.png',
+      signalMain: 'signal-main-horizontal-top-right-red.png',
+      buttonRelease: 'button-release.png',
+      counter: 'counter.png'
+    }
+    expect(paths({ layers, routeStraightState: 'set', pressed: true })).toEqual(
+      [
+        'assets/tiles/background/tile-teal.png',
+        'assets/tiles/route-horizontal-set.png',
+        'assets/tiles/signal-main/signal-main-horizontal-top-right-red.png',
+        'assets/tiles/button-release/button-release-locked.png',
+        'assets/tiles/counter/counter.png'
+      ]
+    )
   })
 })
 
@@ -322,15 +378,46 @@ describe('hitArea', () => {
     const files = [
       ...resourceTileFiles['assets/tiles/button/horizontal'],
       ...resourceTileFiles['assets/tiles/button/vertical'],
-      ...resourceTileFiles['assets/tiles/signal-shunting']
+      ...resourceTileFiles['assets/tiles/signal-shunting'],
+      ...resourceTileFiles['assets/tiles/button-release'],
+      ...resourceTileFiles['assets/tiles/button-signal-substitute']
     ]
     expect(files.filter(file => !hitArea(file))).toEqual([])
+  })
+
+  it('places the release and signal substitute buttons top left', () => {
+    const area = { cx: 31, cy: 29, r: 14 }
+    expect(hitArea('button-release.png')).toEqual(area)
+    expect(hitArea('button-release-locked.png')).toEqual(area)
+    expect(hitArea('button-signal-substitute.png')).toEqual(area)
+    expect(buttonHitArea({ buttonRelease: 'button-release.png' })).toEqual(area)
+    expect(
+      buttonHitArea({ buttonSignalSubstitute: 'button-signal-substitute.png' })
+    ).toEqual(area)
+  })
+
+  it('finds the button next to other layers', () => {
+    expect(
+      buttonHitArea({
+        routeStraight: 'route-horizontal.png',
+        counter: 'counter.png',
+        button: 'button-horizontal-black-bottom-right.png'
+      })
+    ).toEqual({ cx: 101, cy: 89, r: 14 })
+    expect(
+      buttonHitArea({
+        routeStraight: 'route-horizontal.png',
+        buttonSignalSubstitute: 'button-signal-substitute.png'
+      })
+    ).toEqual({ cx: 31, cy: 29, r: 14 })
   })
 
   it('has no area for a tile without a button', () => {
     expect(
       buttonHitArea({ routeStraight: 'route-horizontal.png' })
     ).toBeUndefined()
+    expect(buttonHitArea({ counter: 'counter.png' })).toBeUndefined()
     expect(hitArea('route-horizontal.png')).toBeUndefined()
+    expect(hitArea('counter.png')).toBeUndefined()
   })
 })

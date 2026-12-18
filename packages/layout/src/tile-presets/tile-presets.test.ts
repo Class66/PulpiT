@@ -37,7 +37,11 @@ describe('tilePresets', () => {
   it('have a hit area for every button', () => {
     const withoutArea = PRESETS.filter(
       ([, layers]) =>
-        (layers.button ?? layers.signalShunting) && !buttonHitArea(layers)
+        (layers.button ??
+          layers.signalShunting ??
+          layers.buttonRelease ??
+          layers.buttonSignalSubstitute) &&
+        !buttonHitArea(layers)
     ).map(([name]) => name)
     expect(withoutArea).toEqual([])
   })
@@ -153,6 +157,46 @@ describe('tilePresets', () => {
     ])
     expect(buttonHitArea(layers)).toEqual({ cx: 40, cy: 85, r: 15 })
   })
+
+  it.each([
+    [
+      'buttonRelease',
+      'button-release/button-release.png',
+      'button-release/button-release-locked.png'
+    ],
+    [
+      'buttonSignalSubstitute',
+      'button-signal-substitute/button-signal-substitute.png',
+      'button-signal-substitute/button-signal-substitute-pressed.png'
+    ]
+  ] as const)(
+    '%s draws its button, released and pressed',
+    (name, released, pressed) => {
+      const layers = tilePresets[name]
+      const draw = (isPressed: boolean): string[] =>
+        resolveTileFiles({ layers, pressed: isPressed }).map(({ path }) => path)
+      expect(draw(false)).toEqual([
+        'assets/tiles/background/tile-teal-real.png',
+        `assets/tiles/${released}`
+      ])
+      expect(draw(true)).toEqual([
+        'assets/tiles/background/tile-teal-real.png',
+        `assets/tiles/${pressed}`
+      ])
+      expect(buttonHitArea(layers)).toEqual({ cx: 31, cy: 29, r: 14 })
+    }
+  )
+
+  it('counter draws the counter on the background, with no button', () => {
+    const layers = tilePresets.counter
+    expect(
+      resolveTileFiles({ layers, pressed: true }).map(({ path }) => path)
+    ).toEqual([
+      'assets/tiles/background/tile-teal-real.png',
+      'assets/tiles/counter/counter.png'
+    ])
+    expect(buttonHitArea(layers)).toBeUndefined()
+  })
 })
 
 // Checked by `npm run typecheck`: props of each preset are narrowed to its layers.
@@ -164,6 +208,8 @@ const turnout =
 const plain = tilePresets.horizontal
 const signalMain = tilePresets.horizontalOffSignalMainTopRight
 const repeater = tilePresets.horizontalSignalRepeaterTopRight
+const release = tilePresets.buttonRelease
+const counter = tilePresets.counter
 
 export const presetProps = [
   {
@@ -231,7 +277,24 @@ export const presetProps = [
     layers: diagonal,
     // @ts-expect-error no straight route
     routeStraightState: 'locked'
-  } satisfies TileProps<typeof diagonal>
+  } satisfies TileProps<typeof diagonal>,
+  {
+    layers: release,
+    pressed: true,
+    clickable: true,
+    onPress: () => {}
+  } satisfies TileProps<typeof release>,
+  {
+    layers: release,
+    // @ts-expect-error no straight route
+    routeStraightState: 'locked'
+  } satisfies TileProps<typeof release>,
+  { layers: counter } satisfies TileProps<typeof counter>,
+  {
+    layers: counter,
+    // @ts-expect-error a counter has no button
+    pressed: true
+  } satisfies TileProps<typeof counter>
 ]
 
 describe('backgroundPresetNames', () => {

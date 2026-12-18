@@ -24,8 +24,38 @@ export type ButtonFile = Base<
 export type SignalMainFile = FilesIn<'assets/tiles/signal-main'>
 export type SignalRepeaterFile = FilesIn<'assets/tiles/signal-repeater'>
 export type SignalShuntingFile = Base<FilesIn<'assets/tiles/signal-shunting'>>
+export type ButtonReleaseFile = Base<FilesIn<'assets/tiles/button-release'>>
+export type ButtonSignalSubstituteFile = Base<
+  FilesIn<'assets/tiles/button-signal-substitute'>
+>
+export type CounterFile = FilesIn<'assets/tiles/counter'>
 
-// At most one button per tile: the button layer or the shunting signal's button.
+// Layers with a clickable button.
+type ButtonLayerFiles = {
+  button: ButtonFile
+  signalShunting: SignalShuntingFile
+  buttonRelease: ButtonReleaseFile
+  buttonSignalSubstitute: ButtonSignalSubstituteFile
+}
+export type ButtonLayerName = keyof ButtonLayerFiles
+
+export type LayerName =
+  | 'background'
+  | 'bumper'
+  | 'routeDiagonal'
+  | 'routeStraight'
+  | 'signalMain'
+  | 'signalRepeater'
+  | 'counter'
+  | ButtonLayerName
+
+// At most one button per tile: one of the button layers, never two.
+type OneButton = {
+  [K in ButtonLayerName]: Partial<Pick<ButtonLayerFiles, K>> & {
+    [P in Exclude<ButtonLayerName, K>]?: never
+  }
+}[ButtonLayerName]
+
 export type TileLayers = {
   background?: BackgroundFile
   bumper?: BumperFile
@@ -33,20 +63,8 @@ export type TileLayers = {
   routeStraight?: RouteStraightFile
   signalMain?: SignalMainFile
   signalRepeater?: SignalRepeaterFile
-} & (
-  | { button?: ButtonFile; signalShunting?: never }
-  | { button?: never; signalShunting?: SignalShuntingFile }
-)
-
-export type LayerName =
-  | 'background'
-  | 'bumper'
-  | 'routeDiagonal'
-  | 'routeStraight'
-  | 'button'
-  | 'signalMain'
-  | 'signalRepeater'
-  | 'signalShunting'
+  counter?: CounterFile
+} & OneButton
 
 // Bottom to top.
 export const LAYER_ORDER: readonly LayerName[] = [
@@ -57,7 +75,17 @@ export const LAYER_ORDER: readonly LayerName[] = [
   'button',
   'signalMain',
   'signalRepeater',
-  'signalShunting'
+  'signalShunting',
+  'buttonRelease',
+  'buttonSignalSubstitute',
+  'counter'
+]
+
+export const BUTTON_LAYERS: readonly ButtonLayerName[] = [
+  'button',
+  'signalShunting',
+  'buttonRelease',
+  'buttonSignalSubstitute'
 ]
 
 export const BACKGROUND_FILES: readonly BackgroundFile[] =
@@ -115,7 +143,15 @@ export type TileProps<L extends TileLayers = TileLayers> = {
     Present<Field<L, 'signalShunting'>>,
     { signalShuntingColor?: SignalShuntingColor }
   > &
-  Allow<Present<Field<L, 'button'> | Field<L, 'signalShunting'>>, ButtonProps>
+  Allow<
+    Present<
+      | Field<L, 'button'>
+      | Field<L, 'signalShunting'>
+      | Field<L, 'buttonRelease'>
+      | Field<L, 'buttonSignalSubstitute'>
+    >,
+    ButtonProps
+  >
 
 export type ResolvedLayer = {
   layer: LayerName
@@ -141,8 +177,16 @@ function withColor(file: string, color: string | undefined): string {
   return `${match[1]}-${color}.png`
 }
 
-function withPressed(file: string, pressed: boolean): string {
-  return pressed ? file.replace(/\.png$/, '-pressed.png') : file
+// Layers with a button, and the suffix of the file drawn when it is pressed.
+const PRESSED_SUFFIX: Partial<Record<LayerName, string>> = {
+  button: 'pressed',
+  signalShunting: 'pressed',
+  buttonRelease: 'locked',
+  buttonSignalSubstitute: 'pressed'
+}
+
+function withPressed(file: string, suffix: string | undefined): string {
+  return suffix ? file.replace(/\.png$/, `-${suffix}.png`) : file
 }
 
 const LAYER_DIRS: Record<LayerName, Dir> = {
@@ -153,7 +197,10 @@ const LAYER_DIRS: Record<LayerName, Dir> = {
   button: 'assets/tiles/button/horizontal',
   signalMain: 'assets/tiles/signal-main',
   signalRepeater: 'assets/tiles/signal-repeater',
-  signalShunting: 'assets/tiles/signal-shunting'
+  signalShunting: 'assets/tiles/signal-shunting',
+  buttonRelease: 'assets/tiles/button-release',
+  buttonSignalSubstitute: 'assets/tiles/button-signal-substitute',
+  counter: 'assets/tiles/counter'
 }
 
 // The button layer is the only one split into two directories.
@@ -213,12 +260,12 @@ function fileFor(layer: LayerName, options: TileOptions): string | undefined {
     signalRepeater: options.signalRepeaterColor,
     signalShunting: options.signalShuntingColor
   }
-  // Only these two layers have a button: a clickable area and a pressed variant.
-  const hasButton = layer === 'button' || layer === 'signalShunting'
-
   const fileInState = withState(file, states[layer])
   const fileInColor = withColor(fileInState, colors[layer])
-  const fileToDraw = withPressed(fileInColor, pressed && hasButton)
+  const fileToDraw = withPressed(
+    fileInColor,
+    pressed ? PRESSED_SUFFIX[layer] : undefined
+  )
 
   return fileToDraw
 }

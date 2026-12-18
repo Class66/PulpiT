@@ -88,10 +88,11 @@ W repozytorium jest skill agenta `/tile` do tworzenia nowych kostek. Podaj mu gr
 - route-horizontal.png + button-horizontal-green-bottom-right.png
 ```
 
-Tło jest szare, chyba że podasz inne. Podawaj podstawowy wariant każdej grafiki: przebieg jako `-off.png`
-(albo bez stanu), sygnał w dowolnym kolorze, przycisk bez `-pressed`. Skill dodaje presety, testuje je,
+Tło to `tile-teal-real.png`, chyba że podasz inne. Podawaj podstawowy wariant każdej grafiki: przebieg jako `-off.png`
+(albo bez stanu), sygnał w dowolnym kolorze, przycisk bez `-pressed` i `-locked`. Skill dodaje presety, testuje je,
 sprawdza i pokazuje w galerii. Zatrzymuje się i pyta, gdy plik nie istnieje, dwie grafiki trafiają na tę
-samą warstwę albo kostka miałaby dwa przyciski.
+samą warstwę albo kostka miałaby dwa przyciski (przycisk, tarcza manewrowa, przycisk zwolnienia, przycisk
+sygnału zastępczego).
 
 Bez asystenta AI dopisz wpis do `tile-presets.ts` ręcznie. Złą nazwę pliku, grafikę na złej warstwie albo dwa
 przyciski na jednej kostce zgłosi `npm run typecheck`.
@@ -105,7 +106,9 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
    - przebieg: `<nazwa>-off.png`, `-busy.png`, `-locked.png`, `-set.png` albo jeden plik `<nazwa>.png` bez stanów,
    - sygnał: po jednym pliku na każdy kolor danego rodzaju (semafor: `red`, `green`, `white`, `white-red`;
      powtarzacz: `orange`, `green`; tarcza manewrowa: `blue`, `white`), kolor na końcu nazwy,
-   - przycisk i tarcza manewrowa: każdy plik także jako `-pressed.png`.
+   - przycisk, tarcza manewrowa i przycisk sygnału zastępczego: każdy plik także jako `-pressed.png`,
+   - przycisk zwolnienia: `<nazwa>.png` i `<nazwa>-locked.png` (zapalona lampka),
+   - licznik: jeden plik `<nazwa>.png`.
 
    Dla przykładu: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
    `…-white-pressed.png`. Nazwa musi zawierać położenie (`top-left`, `top-right`, `bottom-left`,
@@ -120,7 +123,8 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
    istnieje każdy wariant stanu, koloru i wciśnięcia oraz że każdy przycisk ma obszar klikalny.
 6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w galerii.
 
-Nowy rodzaj warstwy (inny niż osiem powyższych) wymaga zmiany w samym komponencie `Tile`.
+Nowy rodzaj warstwy (inny niż jedenaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
+komponencie `Tile`.
 
 ## Wydawanie nowej wersji
 
