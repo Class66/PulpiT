@@ -20,7 +20,7 @@ import { Checkbox } from '../ui/checkbox/checkbox.tsx'
 import { SelectField } from '../ui/select-field/select-field.tsx'
 import styles from './tile-gallery.module.css'
 
-const ROUTE_STATES: readonly RouteState[] = ['off', 'busy', 'set', 'set-2']
+const ROUTE_STATES: readonly RouteState[] = ['off', 'busy', 'locked', 'set']
 const SIGNAL_MAIN_COLORS: readonly SignalMainColor[] = [
   'red',
   'green',

@@ -3,7 +3,7 @@ import { resourceTileFiles } from './resource-tile-files.ts'
 type Dir = keyof typeof resourceTileFiles
 type FilesIn<D extends Dir> = (typeof resourceTileFiles)[D][number]
 // State and pressed variants are chosen by props, never in a configuration.
-type Variant = `${string}-${'busy' | 'set' | 'set-2' | 'pressed'}.png`
+type Variant = `${string}-${'busy' | 'locked' | 'set' | 'pressed'}.png`
 type Base<F extends string> = Exclude<F, Variant>
 
 export type BackgroundFile = FilesIn<'assets/tiles/background'>
@@ -64,7 +64,7 @@ export const BACKGROUND_FILES: readonly BackgroundFile[] =
   resourceTileFiles['assets/tiles/background']
 export const DEFAULT_BACKGROUND: BackgroundFile = 'tile-gray.png'
 
-export type RouteState = 'off' | 'busy' | 'set' | 'set-2'
+export type RouteState = 'off' | 'busy' | 'locked' | 'set'
 export type SignalMainColor = 'red' | 'green' | 'white' | 'white-red'
 export type SignalRepeaterColor = 'orange' | 'green'
 export type SignalShuntingColor = 'blue' | 'white'
@@ -186,8 +186,8 @@ export function turnoutRouteStates(
     return { routeStraightState: 'off', routeDiagonalState: 'off' }
   }
   return pressed
-    ? { routeStraightState: 'off', routeDiagonalState: 'set-2' }
-    : { routeStraightState: 'set-2', routeDiagonalState: 'off' }
+    ? { routeStraightState: 'off', routeDiagonalState: 'set' }
+    : { routeStraightState: 'set', routeDiagonalState: 'off' }
 }
 
 function fileFor(layer: LayerName, options: TileOptions): string | undefined {

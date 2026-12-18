@@ -22,7 +22,7 @@ describe('tilePresets', () => {
       [false, true].flatMap(pressed =>
         resolveTileFiles({
           layers,
-          routeDiagonalState: 'set-2',
+          routeDiagonalState: 'set',
           routeStraightState: 'busy',
           pressed
         })
@@ -64,13 +64,13 @@ describe('tilePresets', () => {
     expect(
       resolveTileFiles({
         layers,
-        routeStraightState: 'set',
+        routeStraightState: 'locked',
         pressed: true
       }).map(({ path }) => path)
     ).toEqual([
       'assets/tiles/background/tile-teal-real.png',
       'assets/tiles/route-diagonal-horizontal-bottom-left-off.png',
-      'assets/tiles/route-horizontal-set.png',
+      'assets/tiles/route-horizontal-locked.png',
       'assets/tiles/button/horizontal/button-horizontal-black-top-left-pressed.png'
     ])
     expect(buttonHitArea(layers)).toEqual({ cx: 25, cy: 35, r: 14 })
@@ -98,13 +98,13 @@ describe('tilePresets', () => {
         .map(({ path }) => path)
     ).toEqual([
       `assets/tiles/route-diagonal-horizontal-${corner}-off.png`,
-      'assets/tiles/route-horizontal-set-2.png'
+      'assets/tiles/route-horizontal-set.png'
     ])
   })
 
   it('draws bumper and vertical route graphics, which have no states', () => {
     const paths = [tilePresets.bumperTop, tilePresets.vertical].map(layers =>
-      resolveTileFiles({ layers, routeStraightState: 'set' }).map(
+      resolveTileFiles({ layers, routeStraightState: 'locked' }).map(
         ({ path }) => path
       )
     )
@@ -142,13 +142,13 @@ describe('tilePresets', () => {
     expect(
       resolveTileFiles({
         layers,
-        routeDiagonalState: 'set',
+        routeDiagonalState: 'locked',
         signalShuntingColor: 'white',
         pressed: true
       }).map(({ path }) => path)
     ).toEqual([
       'assets/tiles/background/tile-teal-real.png',
-      'assets/tiles/route-diagonal-top-left-set.png',
+      'assets/tiles/route-diagonal-top-left-locked.png',
       'assets/tiles/signal-shunting/signal-shunting-diagonal-bottom-left-white-pressed.png'
     ])
     expect(buttonHitArea(layers)).toEqual({ cx: 40, cy: 85, r: 15 })
@@ -168,7 +168,7 @@ const repeater = tilePresets.horizontalSignalRepeaterTopRight
 export const presetProps = [
   {
     layers: turnout,
-    routeDiagonalState: 'set',
+    routeDiagonalState: 'locked',
     routeStraightState: 'busy',
     pressed: true,
     clickable: true
@@ -176,12 +176,12 @@ export const presetProps = [
   {
     layers: plain,
     // @ts-expect-error route without states
-    routeStraightState: 'set'
+    routeStraightState: 'locked'
   } satisfies TileProps<typeof plain>,
   {
     layers: signalMain,
     signalMainColor: 'green',
-    routeStraightState: 'set'
+    routeStraightState: 'locked'
   } satisfies TileProps<typeof signalMain>,
   {
     layers: signalMain,
@@ -206,11 +206,11 @@ export const presetProps = [
   {
     layers: blank,
     // @ts-expect-error no straight route
-    routeStraightState: 'set'
+    routeStraightState: 'locked'
   } satisfies TileProps<typeof blank>,
   {
     layers: horizontal,
-    routeStraightState: 'set',
+    routeStraightState: 'locked',
     signalShuntingColor: 'white',
     pressed: true,
     clickable: true
@@ -218,11 +218,11 @@ export const presetProps = [
   {
     layers: horizontal,
     // @ts-expect-error no diagonal route
-    routeDiagonalState: 'set'
+    routeDiagonalState: 'locked'
   } satisfies TileProps<typeof horizontal>,
   {
     layers: diagonal,
-    routeDiagonalState: 'set',
+    routeDiagonalState: 'locked',
     signalShuntingColor: 'white',
     pressed: true,
     clickable: true
@@ -230,7 +230,7 @@ export const presetProps = [
   {
     layers: diagonal,
     // @ts-expect-error no straight route
-    routeStraightState: 'set'
+    routeStraightState: 'locked'
   } satisfies TileProps<typeof diagonal>
 ]
 

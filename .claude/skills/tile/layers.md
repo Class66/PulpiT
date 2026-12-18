@@ -25,11 +25,11 @@
 
 - Every layer is optional and holds at most one graphic. No layer may use a file from outside its column.
 - A tile configuration (`layers`) takes the base variant of a file: a route as `-off.png` or without a state,
-  never `-busy`, `-set`, `-set-2` or `-pressed`. The layer types must exclude those variants.
+  never `-busy`, `-locked`, `-set` or `-pressed`. The layer types must exclude those variants.
 
 ## Route state (layers 3 and 4)
 
-- States: `off | busy | set | set-2`. File: `<base>-off.png` → `<base>-<state>.png`. Default `off`
+- States: `off | busy | locked | set`. File: `<base>-off.png` → `<base>-<state>.png`. Default `off`
   (except a turnout, below).
 - Layers 3 and 4 each have their own state (a turnout: straight route set, diagonal route off).
 - A graphic without `-off` in its name (e.g. `route-horizontal.png`, `route-diagonal-top-left.png`) has no states:
@@ -40,14 +40,14 @@
 - A turnout tile has both route layers, both as `-off` files (e.g. `route-horizontal-off.png` +
   `route-diagonal-horizontal-bottom-left-off.png`); `isTurnout(layers)` in `layers.ts` checks this.
 - Like a signal defaults to the colour of its file, a turnout defaults to the straight route: `routeStraightState`
-  `set-2`, `routeDiagonalState` `off`. A state given as a prop still wins.
+  `set`, `routeDiagonalState` `off`. A state given as a prop still wins.
 - The button (black on the existing presets) throws the points. `turnoutRouteStates(pressed, moving)` gives the states:
 
 | Situation | `pressed` | routeStraight | routeDiagonal |
 |---|---|---|---|
-| released | `false` | `set-2` | `off` |
+| released | `false` | `set` | `off` |
 | points moving (1 s) | the new value | `off` | `off` |
-| pressed | `true` | `off` | `set-2` |
+| pressed | `true` | `off` | `set` |
 
 - A click flips `pressed` at once; the routes stay `off` for `TURNOUT_MOVE_MS` (1000 ms, the simulated time to
   throw the points), then show the new direction. Clicks while the points move are ignored.
@@ -89,12 +89,12 @@ The values (centre x, y) were measured on the graphics; keep them in one table i
 ## Component API
 
 ```ts
-type RouteState = 'off' | 'busy' | 'set' | 'set-2'
+type RouteState = 'off' | 'busy' | 'locked' | 'set'
 
 type TileProps = {
   layers: TileLayers // base files of layers 1–8, typed from resourceTileFiles
   routeDiagonalState?: RouteState // default 'off'
-  routeStraightState?: RouteState // default 'off', on a turnout 'set-2'
+  routeStraightState?: RouteState // default 'off', on a turnout 'set'
   signalMainColor?: 'red' | 'green' | 'white' | 'white-red'
   signalRepeaterColor?: 'orange' | 'green'
   signalShuntingColor?: 'blue' | 'white'

@@ -20,11 +20,11 @@ const ALL_PATHS = new Set(
     files.map(file => `${dir}/${file}`)
   )
 )
-type Variant = `${string}-${'busy' | 'set' | 'set-2' | 'pressed'}.png`
+type Variant = `${string}-${'busy' | 'locked' | 'set' | 'pressed'}.png`
 function isBase<F extends string>(file: F): file is Exclude<F, Variant> {
-  return !/-(busy|set|set-2|pressed)\.png$/.test(file)
+  return !/-(busy|locked|set|pressed)\.png$/.test(file)
 }
-const ROUTE_STATES: RouteState[] = ['off', 'busy', 'set', 'set-2']
+const ROUTE_STATES: RouteState[] = ['off', 'busy', 'locked', 'set']
 
 describe('resolveTileFiles', () => {
   it('draws the grey background by default', () => {
@@ -63,14 +63,18 @@ describe('resolveTileFiles', () => {
       paths({ layers: { routeDiagonal: layers.routeDiagonal } })
     ).toContain('assets/tiles/route-diagonal-horizontal-top-left-off.png')
     expect(
-      paths({ layers, routeStraightState: 'set', routeDiagonalState: 'busy' })
+      paths({
+        layers,
+        routeStraightState: 'locked',
+        routeDiagonalState: 'busy'
+      })
     ).toEqual([
       'assets/tiles/background/tile-gray.png',
       'assets/tiles/route-diagonal-horizontal-top-left-busy.png',
-      'assets/tiles/route-horizontal-set.png'
+      'assets/tiles/route-horizontal-locked.png'
     ])
-    expect(paths({ layers, routeStraightState: 'set-2' })).toContain(
-      'assets/tiles/route-horizontal-set-2.png'
+    expect(paths({ layers, routeStraightState: 'set' })).toContain(
+      'assets/tiles/route-horizontal-set.png'
     )
   })
 
@@ -82,13 +86,13 @@ describe('resolveTileFiles', () => {
     expect(paths({ layers })).toEqual([
       'assets/tiles/background/tile-gray.png',
       'assets/tiles/route-diagonal-vertical-top-left-off.png',
-      'assets/tiles/route-vertical-set-2.png'
+      'assets/tiles/route-vertical-set.png'
     ])
     expect(
-      paths({ layers, routeStraightState: 'off', routeDiagonalState: 'set-2' })
+      paths({ layers, routeStraightState: 'off', routeDiagonalState: 'set' })
     ).toEqual([
       'assets/tiles/background/tile-gray.png',
-      'assets/tiles/route-diagonal-vertical-top-left-set-2.png',
+      'assets/tiles/route-diagonal-vertical-top-left-set.png',
       'assets/tiles/route-vertical-off.png'
     ])
     expect(
@@ -102,7 +106,11 @@ describe('resolveTileFiles', () => {
       routeDiagonal: 'route-diagonal-top-left.png'
     }
     expect(
-      paths({ layers, routeStraightState: 'set', routeDiagonalState: 'busy' })
+      paths({
+        layers,
+        routeStraightState: 'locked',
+        routeDiagonalState: 'busy'
+      })
     ).toEqual([
       'assets/tiles/background/tile-gray.png',
       'assets/tiles/route-diagonal-top-left.png',
@@ -253,12 +261,12 @@ describe('isTurnout', () => {
 describe('turnoutRouteStates', () => {
   it('sets straight when released, diagonal when pressed, none while moving', () => {
     expect(turnoutRouteStates(false, false)).toEqual({
-      routeStraightState: 'set-2',
+      routeStraightState: 'set',
       routeDiagonalState: 'off'
     })
     expect(turnoutRouteStates(true, false)).toEqual({
       routeStraightState: 'off',
-      routeDiagonalState: 'set-2'
+      routeDiagonalState: 'set'
     })
     for (const pressed of [false, true]) {
       expect(turnoutRouteStates(pressed, true)).toEqual({
