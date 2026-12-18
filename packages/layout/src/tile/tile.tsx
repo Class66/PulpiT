@@ -6,6 +6,7 @@ import {
   type TileOptions,
   type TileProps
 } from './layers.ts'
+import { symbolPlacement } from './symbol-placement.ts'
 import { tileImageUrl } from './tile-images.ts'
 import styles from './tile.module.css'
 
@@ -20,9 +21,14 @@ export function Tile<L extends TileLayers>(props: TileProps<L>): ReactElement {
     clickable = false,
     pressed = false,
     onPress,
-    buttonLabel = 'Button'
+    buttonLabel = 'Button',
+    symbol
   } = options
   const area = clickable ? buttonHitArea(options.layers) : undefined
+  const placement = symbol?.trim() ? symbolPlacement(options.layers) : undefined
+  const symbolTransform = placement?.rotate
+    ? `rotate(${placement.rotate} ${placement.x} ${placement.y})`
+    : undefined
 
   return (
     <div className={styles.tile}>
@@ -35,6 +41,23 @@ export function Tile<L extends TileLayers>(props: TileProps<L>): ReactElement {
           draggable={false}
         />
       ))}
+      {placement && (
+        // The tile grid as the view box, so the text scales with the tile.
+        <svg
+          className={styles.symbol}
+          viewBox={`0 0 ${TILE_SIZE} ${TILE_SIZE}`}
+        >
+          <text
+            x={placement.x}
+            y={placement.y}
+            textAnchor={placement.anchor}
+            dominantBaseline="central"
+            transform={symbolTransform}
+          >
+            {symbol}
+          </text>
+        </svg>
+      )}
       {area && (
         <button
           type="button"

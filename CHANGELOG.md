@@ -8,6 +8,8 @@ under the new version number, and they become the description of the GitHub rele
 - Desk designer: start screen, new desk of up to 75 x 25 tiles, grid with sticky row and column headers,
   automatic saving in the browser, saving to and loading from a JSON file. The tile gallery moved to the Options menu.
 - Desk designer: tile drawer; tiles are placed, moved, replaced and removed by dragging (mouse, pen and touch).
+- Tile symbol: a label of up to 8 characters on tiles with a straight route, set in the cell menu next to the
+  background and saved in the desk file. It is placed clear of the graphics, in the DIN 1451 Mittelschrift font.
 
 ## 1.0.3 — 2026-12-11
 

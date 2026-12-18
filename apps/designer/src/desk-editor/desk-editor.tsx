@@ -10,6 +10,7 @@ import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
 import { columnLabel } from '@pulpit/layout/desk-layout/column-label.ts'
 import {
   setBackground,
+  setSymbol,
   tileAt,
   tileLayers,
   type Cell,
@@ -19,7 +20,7 @@ import {
 import type { TilePresetName } from '@pulpit/layout/tile-presets/tile-presets.ts'
 import { Tile } from '@pulpit/layout/tile/tile.tsx'
 import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
-import { BackgroundMenu } from '../background-menu/background-menu.tsx'
+import { TileMenu } from '../tile-menu/tile-menu.tsx'
 import styles from './desk-editor.module.css'
 import { TileDrawer } from '../tile-drawer/tile-drawer.tsx'
 import { RETURN_MS, useTileDrag } from '../drag-drop/use-tile-drag.ts'
@@ -37,7 +38,7 @@ export function DeskEditor({
 }: DeskEditorProps): ReactElement {
   const areaRef = useRef<HTMLDivElement>(null)
   const originRef = useRef<HTMLDivElement>(null)
-  // The cell whose background menu is open.
+  // The cell whose tile menu is open.
   const [menu, setMenu] = useState<{ cell: Cell; anchor: HTMLElement }>()
   const openMenu = useCallback(
     (cell: Cell, anchor: HTMLElement) => setMenu({ cell, anchor }),
@@ -98,17 +99,23 @@ export function DeskEditor({
             transitionDuration: drag.returning ? `${RETURN_MS}ms` : undefined
           }}
         >
-          <Tile layers={tileLayers(dragged ?? drag.source)} />
+          <Tile
+            layers={tileLayers(dragged ?? drag.source)}
+            symbol={dragged?.symbol}
+          />
         </div>
       )}
       {menu && !drag && (
-        <BackgroundMenu
+        <TileMenu
           key={`${menu.cell.column},${menu.cell.row}`}
           anchor={menu.anchor}
           cell={menu.cell}
           tile={tileAt(layout, menu.cell)}
-          onSelect={background =>
+          onBackgroundSelect={background =>
             onChange(setBackground(layout, menu.cell, background))
+          }
+          onSymbolChange={symbol =>
+            onChange(setSymbol(layout, menu.cell, symbol))
           }
           onClose={closeMenu}
         />

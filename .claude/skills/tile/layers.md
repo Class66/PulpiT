@@ -26,6 +26,7 @@
 | 10 | button-signal-substitute | `buttonSignalSubstitute` | `assets/tiles/button-signal-substitute` | `pressed` |
 | 11 | counter | `counter` | `assets/tiles/counter` | – |
 | 12 | plus | `plus` | `assets/tiles/plus/diagonal`, `assets/tiles/plus/horizontal` and `assets/tiles/plus/vertical` | – |
+| 13 | symbol | – (prop `symbol`, not in `layers`) | text, no file (below) | the text |
 
 - Every layer is optional and holds at most one graphic. No layer may use a file from outside its column.
 - A tile configuration (`layers`) takes the base variant of a file: a route as `-off.png` or without a state,
@@ -96,6 +97,28 @@
 The values (centre x, y) were measured on the graphics; keep them in `hit-areas.ts` (by corner, and a separate
 table for buttons with a fixed position).
 
+## Symbol (layer 13)
+
+- A label (the symbol of a signal, turnout, track or button) drawn on top of every layer, only on a tile with a
+  straight route; elsewhere it is not drawn and the prop is a compile error. An empty or blank `symbol` draws nothing.
+  The desk allows 1–8 characters (`MAX_SYMBOL_LENGTH` in `desk-layout.ts`); the tile draws whatever it gets.
+- Font u_DIN 1451 Mittelschrift (SIL OFL 1.1, `packages/layout/assets/fonts/DIN1451Mittelschrift.woff2`, licence in
+  `OFL.txt` next to it), 16 units in the 125×125 grid (`--font-size-tile-symbol`), black (`--color-tile-symbol`). An SVG
+  with the tile grid as its view box, so the text scales with the tile.
+- `symbolPlacement(layers)` in `symbol-placement.ts` (pure, tested without a DOM) gives the place; the route band
+  is y (or x) 52–72, the gap to graphics is 4:
+
+| Tile | Place |
+|---|---|
+| horizontal route, no `button` | level, just above the route, centred across the tile; just below it when a graphic takes the top (signal, diagonal route, bumper, release or substitute button) |
+| horizontal route + `button` | level with the button, beside it on the side with more room (button on the left → text to its right) |
+| vertical route, no `button` | turned −90° (reads upwards), just left of the route, centred down the tile; right of it when the left is taken |
+| vertical route + `button` | turned −90°, in the button's column, just below or above it, where there is more room |
+
+- A shunting signal fills its half of the tile, so it counts as a signal here, not as a button.
+- Plus marks are ignored and the text is never squeezed: a long label (up to 8 wide capitals) may reach a plus mark
+  or the tile border. Characters missing from the font (most Polish letters) come from the fallback font.
+
 ## Component API
 
 ```ts
@@ -112,6 +135,7 @@ type TileProps = {
   clickable?: boolean // default false
   onPress?: () => void
   buttonLabel?: string // aria-label of the clickable area, default 'Button'
+  symbol?: string // layer 13, only with a straight route
 }
 ```
 
@@ -130,8 +154,9 @@ type TileProps = {
 
 ## Location and conventions
 
-- Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css`, `layers.ts`, `hit-areas.ts`,
-  `tile-images.ts` (graphic URLs), `resource-tile-files.ts`, `use-turnout.ts` (turnout timer). Presets are in `packages/layout/src/tile-presets/`, the gallery in
+- Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css` (also the `@font-face`), `layers.ts`, `hit-areas.ts`,
+  `symbol-placement.ts`, `tile-images.ts` (graphic URLs), `resource-tile-files.ts`,
+  `use-turnout.ts` (turnout timer). Presets are in `packages/layout/src/tile-presets/`, the gallery in
   `packages/layout/src/tile-gallery/`: one directory per component. `tile/` must not import presets, even in tests. Export directly from the specific file; no barrel files.
 - `packages/layout/package.json` exports `"./*": "./src/*"`, so apps import a file by its path with the extension,
   e.g. `import { Tile } from '@pulpit/layout/tile/tile.tsx'`. Do not add an `index.ts` or a `"."` export.
@@ -140,7 +165,7 @@ type TileProps = {
 - `packages/layout` needs `react` in `peerDependencies` (the same library as in the apps).
   Do not add other dependencies without asking.
 - The gallery (`TileGallery`) shows all presets. It keeps its own state so the tile can be tested:
-  a click toggles `pressed` (on a turnout through `useTurnout`, so the points move for 1 s), and switches change
-  states and colours; each route switch other than `default` overrides the turnout's state of its own layer only. It is rendered by `apps/designer/src/app.tsx`.
+  a click toggles `pressed` (on a turnout through `useTurnout`, so the points move for 1 s), switches change
+  states and colours, and a text field sets the symbol of every tile; each route switch other than `default` overrides the turnout's state of its own layer only. It is rendered by `apps/designer/src/app.tsx`.
 - Other rules (CSS modules, oxfmt, braces on one-line `if`s, TypeScript, comments in English):
   `CLAUDE.md` and `.claude/rules/pulpit-frontend.md`.
