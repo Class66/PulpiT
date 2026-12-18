@@ -17,6 +17,12 @@
   gap: var(--space-4);
 }
 
+.columns {
+  display: grid;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
 .option {
   position: relative;
   cursor: pointer;

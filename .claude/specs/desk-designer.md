@@ -17,7 +17,7 @@ The UI is in English.
 
 - Fields **Columns** (x axis), an integer from 1 to 75, and **Rows** (y axis), an integer from 1 to 25.
   These are absolute limits: no desk, created or loaded, may be larger.
-- **Default tile**: thumbnails of every background-only preset, all visible, plus **None** (selected at first).
+- **Default tiles background**: thumbnails of every background-only preset, all visible, plus **None** (selected at first).
 - **Cancel** closes the modal and returns to where it was opened (start screen or the current desk).
 - **Save** is disabled while a field is invalid. It creates a grid of that size, with the default tile in every
   cell (empty for **None**), and shows it at once.
@@ -72,6 +72,14 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 - Touch: dragging a tile must not scroll the page (`touch-action: none` on draggable tiles only); scrolling the grid
   elsewhere still works.
 
+## Background menu
+
+- A click on a cell (a press that moves at most 4 px) opens a popup menu next to it with the same background
+  thumbnails as **Default tiles background** in the New desk modal. A choice applies at once; the menu closes on Esc,
+  a press outside it, scrolling or resizing.
+- Only the background changes. A background-only tile or an empty cell takes the chosen background preset,
+  **None** empties the cell. A tile with more layers keeps its preset and has no **None**.
+
 ## Saving
 
 - Every change is saved to localStorage at once.
@@ -97,6 +105,8 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 - Rejected: `version` other than 1, `columns` not from 1 to 75, `rows` not from 1 to 25,
   a tile outside the grid, two tiles in one cell, an unknown preset.
 - Unknown extra fields are dropped, not copied.
+- A tile may have `background`, the name of a background-only preset that replaces the preset's own background.
+  An unknown or not background-only name is rejected.
 - Later versions (e.g. turnout addresses for the desk app) add a new `version`; out of scope now.
 
 ## Where the code goes
