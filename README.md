@@ -103,7 +103,7 @@ top-right corner.
 
 1. Prepare 125×125 px PNG files with a transparent background, aligned like the other graphics of the
    layer (the source is `resources/tiles.psd`). Create every variant the layer needs:
-   - route: `<name>-off.png`, `-busy.png`, `-set.png`, `-set-2.png`, or a single `<name>.png` without states,
+   - route: `<name>-off.png`, `-busy.png`, `-locked.png`, `-set.png`, or a single `<name>.png` without states,
    - signal: one file for each colour of its kind (main: `red`, `green`, `white`, `white-red`;
      repeater: `orange`, `green`; shunting: `blue`, `white`), the colour at the end of the name,
    - button and shunting signal: each file also as `-pressed.png`.

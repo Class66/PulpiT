@@ -36,7 +36,7 @@ Change `Tile` itself only when a new preset cannot be expressed with it, and the
    - every new tile looks like the given graphics stacked together,
    - changing a state or a colour swaps the graphic,
    - a click works only over the button and only with `clickable`, and `pressed` stays after the click,
-   - a turnout starts on the straight route (`set-2`); a click turns both routes off for 1 s, then sets the diagonal
+   - a turnout starts on the straight route (`set`); a click turns both routes off for 1 s, then sets the diagonal
      one; a click during that second changes nothing.
 4. **Report.** List the presets added or changed (name → layers) and the verification results.
    If something could not be checked, say so plainly.

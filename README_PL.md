@@ -102,7 +102,7 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
 
 1. Przygotuj pliki PNG 125×125 px z przezroczystym tłem, wyrównane jak inne grafiki tej warstwy
    (źródło: `resources/tiles.psd`). Utwórz wszystkie warianty, których warstwa potrzebuje:
-   - przebieg: `<nazwa>-off.png`, `-busy.png`, `-set.png`, `-set-2.png` albo jeden plik `<nazwa>.png` bez stanów,
+   - przebieg: `<nazwa>-off.png`, `-busy.png`, `-locked.png`, `-set.png` albo jeden plik `<nazwa>.png` bez stanów,
    - sygnał: po jednym pliku na każdy kolor danego rodzaju (semafor: `red`, `green`, `white`, `white-red`;
      powtarzacz: `orange`, `green`; tarcza manewrowa: `blue`, `white`), kolor na końcu nazwy,
    - przycisk i tarcza manewrowa: każdy plik także jako `-pressed.png`.

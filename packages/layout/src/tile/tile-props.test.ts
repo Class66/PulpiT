@@ -19,7 +19,7 @@ const withButton = {
 const allowed: TileProps<typeof shunting>[] = [
   {
     layers: shunting,
-    routeStraightState: 'set',
+    routeStraightState: 'locked',
     signalShuntingColor: 'white',
     pressed: true,
     clickable: true,
@@ -30,7 +30,7 @@ const allowed: TileProps<typeof shunting>[] = [
 
 const allowedDiagonal: TileProps<typeof diagonal> = {
   layers: diagonal,
-  routeDiagonalState: 'set',
+  routeDiagonalState: 'locked',
   signalShuntingColor: 'white',
   pressed: true,
   clickable: true
@@ -38,7 +38,7 @@ const allowedDiagonal: TileProps<typeof diagonal> = {
 
 const wide: TileProps<TileLayers> = {
   layers: plain,
-  routeStraightState: 'set',
+  routeStraightState: 'locked',
   routeDiagonalState: 'busy',
   signalMainColor: 'green',
   signalRepeaterColor: 'orange',
@@ -51,7 +51,7 @@ const rejected = [
   {
     layers: diagonal,
     // @ts-expect-error no straight route
-    routeStraightState: 'set'
+    routeStraightState: 'locked'
   } satisfies TileProps<typeof diagonal>,
   {
     layers: diagonal,
@@ -66,7 +66,7 @@ const rejected = [
   {
     layers: shunting,
     // @ts-expect-error no diagonal route
-    routeDiagonalState: 'set'
+    routeDiagonalState: 'locked'
   } satisfies TileProps<typeof shunting>,
   {
     layers: shunting,
@@ -76,7 +76,7 @@ const rejected = [
   {
     layers: plain,
     // @ts-expect-error route-horizontal.png has no states
-    routeStraightState: 'set'
+    routeStraightState: 'locked'
   } satisfies TileProps<typeof plain>,
   {
     layers: plain,
@@ -98,7 +98,7 @@ const rejected = [
 const badLayers = [
   {
     // @ts-expect-error state variants are chosen by props
-    routeStraight: 'route-horizontal-set.png'
+    routeStraight: 'route-horizontal-locked.png'
   } satisfies TileLayers,
   {
     // @ts-expect-error pressed variants are chosen by props
