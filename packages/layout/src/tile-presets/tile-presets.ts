@@ -93,6 +93,66 @@ export const tilePresets = {
     routeStraight: 'route-horizontal.png',
     button: 'button-horizontal-white-top-left.png'
   },
+  horizontalButtonGreenTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-green-top-right.png'
+  },
+  horizontalButtonGreenBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-green-bottom-left.png'
+  },
+  horizontalButtonWhiteTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-white-top-right.png'
+  },
+  horizontalButtonWhiteBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal.png',
+    button: 'button-horizontal-white-bottom-left.png'
+  },
+  verticalButtonGreenTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-green-top-left.png'
+  },
+  verticalButtonGreenTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-green-top-right.png'
+  },
+  verticalButtonGreenBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-green-bottom-left.png'
+  },
+  verticalButtonGreenBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-green-bottom-right.png'
+  },
+  verticalButtonWhiteTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-white-top-left.png'
+  },
+  verticalButtonWhiteTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-white-top-right.png'
+  },
+  verticalButtonWhiteBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-white-bottom-left.png'
+  },
+  verticalButtonWhiteBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical.png',
+    button: 'button-vertical-white-bottom-right.png'
+  },
   horizontalSignalRepeaterTopRight: {
     background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal.png',
@@ -118,10 +178,70 @@ export const tilePresets = {
     routeStraight: 'route-horizontal-off.png',
     button: 'button-horizontal-green-bottom-right.png'
   },
+  horizontalOffButtonGreenTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-green-top-right.png'
+  },
+  horizontalOffButtonGreenBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-green-bottom-left.png'
+  },
   horizontalOffButtonWhiteBottomRight: {
     background: 'tile-teal-real.png',
     routeStraight: 'route-horizontal-off.png',
     button: 'button-horizontal-white-bottom-right.png'
+  },
+  horizontalOffButtonWhiteTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-white-top-right.png'
+  },
+  horizontalOffButtonWhiteBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-horizontal-off.png',
+    button: 'button-horizontal-white-bottom-left.png'
+  },
+  verticalOffButtonGreenTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-green-top-left.png'
+  },
+  verticalOffButtonGreenTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-green-top-right.png'
+  },
+  verticalOffButtonGreenBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-green-bottom-left.png'
+  },
+  verticalOffButtonGreenBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-green-bottom-right.png'
+  },
+  verticalOffButtonWhiteTopLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-white-top-left.png'
+  },
+  verticalOffButtonWhiteTopRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-white-top-right.png'
+  },
+  verticalOffButtonWhiteBottomLeft: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-white-bottom-left.png'
+  },
+  verticalOffButtonWhiteBottomRight: {
+    background: 'tile-teal-real.png',
+    routeStraight: 'route-vertical-off.png',
+    button: 'button-vertical-white-bottom-right.png'
   },
   horizontalOffButtonWhiteTopLeft: {
     background: 'tile-teal-real.png',
