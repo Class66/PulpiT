@@ -1,4 +1,4 @@
-import type { TileLayers } from './layers.ts'
+import { BUTTON_LAYERS, type TileLayers } from './layers.ts'
 
 // Side of a tile graphic in pixels; hit areas use this grid.
 export const TILE_SIZE = 125
@@ -37,10 +37,20 @@ const HIT_AREAS: Record<ButtonKind, Partial<Record<Corner, HitArea>>> = {
   }
 }
 
+// Buttons always in the same place; their file names have no position.
+const FIXED_HIT_AREAS: Record<string, HitArea> = {
+  'button-release': { cx: 31, cy: 29, r: 14 },
+  'button-signal-substitute': { cx: 31, cy: 29, r: 14 }
+}
+
 const KINDS = Object.keys(HIT_AREAS) as ButtonKind[]
 
-// Hit area of a button or shunting signal graphic; the position comes from its file name.
+// Hit area of a button graphic; the position comes from the file name or the fixed table.
 export function hitArea(file: string): HitArea | undefined {
+  const base = /^([a-z-]+?)(?:-(?:pressed|locked))?\.png$/.exec(file)?.[1]
+  if (base && Object.hasOwn(FIXED_HIT_AREAS, base)) {
+    return FIXED_HIT_AREAS[base]
+  }
   const kind = KINDS.find(k => file.startsWith(`${k}-`))
   const corner = /(?:top|bottom)-(?:left|right)/.exec(file)?.[0] as
     | Corner
@@ -51,7 +61,8 @@ export function hitArea(file: string): HitArea | undefined {
   return HIT_AREAS[kind][corner]
 }
 
+// The tile's button: the types allow at most one button layer.
 export function buttonHitArea(layers: TileLayers): HitArea | undefined {
-  const file = layers.button ?? layers.signalShunting
+  const file = BUTTON_LAYERS.map(layer => layers[layer]).find(Boolean)
   return file ? hitArea(file) : undefined
 }

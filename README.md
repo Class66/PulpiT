@@ -88,10 +88,11 @@ The repository has an agent skill, `/tile` for creating new tiles. Give it the g
 - route-horizontal.png + button-horizontal-green-bottom-right.png
 ```
 
-The background is grey unless you name another one. Use the base variant of each graphic: a route as
-`-off.png` (or without a state), a signal in any colour, a button without `-pressed`. The skill adds the
+The background is `tile-teal-real.png` unless you name another one. Use the base variant of each graphic: a route as
+`-off.png` (or without a state), a signal in any colour, a button without `-pressed` or `-locked`. The skill adds the
 presets, tests and checks them, and shows them in the gallery. It stops and asks when a file does not
-exist, two graphics fall on the same layer, or a tile would get two buttons.
+exist, two graphics fall on the same layer, or a tile would get two buttons (a button, shunting signal, release
+button or signal substitute button).
 
 Without an AI assistant, add an entry to `tile-presets.ts` by hand. A wrong file name, a graphic on the wrong layer
 or two buttons on one tile are reported by `npm run typecheck`.
@@ -106,7 +107,9 @@ top-right corner.
    - route: `<name>-off.png`, `-busy.png`, `-locked.png`, `-set.png`, or a single `<name>.png` without states,
    - signal: one file for each colour of its kind (main: `red`, `green`, `white`, `white-red`;
      repeater: `orange`, `green`; shunting: `blue`, `white`), the colour at the end of the name,
-   - button and shunting signal: each file also as `-pressed.png`.
+   - button, shunting signal and signal substitute button: each file also as `-pressed.png`,
+   - release button: `<name>.png` and `<name>-locked.png` (lamp lit),
+   - counter: a single `<name>.png`.
 
    For the example: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
    `…-white-pressed.png`. The name must contain the position (`top-left`, `top-right`, `bottom-left`,
@@ -121,7 +124,8 @@ top-right corner.
    every state, colour and pressed variant exists, and that every button has a hit area.
 6. Add a preset with the new graphic (`/tile add …`) and check it in the gallery.
 
-A new kind of layer (other than the eight above) needs a change in the `Tile` component itself.
+A new kind of layer (other than the eleven in [layers.md](.claude/skills/tile/layers.md)) needs a change in the
+`Tile` component itself.
 
 ## Releasing a new version
 

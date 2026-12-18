@@ -23,9 +23,10 @@ Change `Tile` itself only when a new preset cannot be expressed with it, and the
 
 1. **Presets.** Break every tile in the task down into layers and add it as an entry in
    `packages/layout/src/tile-presets/tile-presets.ts`.
-   - Background: `tile-gray.png`, unless the task says otherwise.
+   - Background: `tile-teal-real.png`, unless the task says otherwise.
    - Check every file name in `resourceTileFiles`. Stop and ask when a file does not exist or belongs to no layer,
-     when two graphics land on the same layer, or when a tile would have two buttons.
+     when two graphics land on the same layer, or when a tile would have two buttons (`button`, `signalShunting`,
+     `buttonRelease`, `buttonSignalSubstitute`).
      Do not substitute another file on your own.
    - Do not create a separate component per tile: a preset is data.
 2. **Tests.** Tests of presets are in `tile-presets/tile-presets.test.ts`; they already check every preset's graphics

@@ -22,10 +22,15 @@
 | 6 | signal-main | `signalMain` | `assets/tiles/signal-main` | colour |
 | 7 | signal-repeater | `signalRepeater` | `assets/tiles/signal-repeater` | colour |
 | 8 | signal-shunting | `signalShunting` | `assets/tiles/signal-shunting` | colour, `pressed` |
+| 9 | button-release | `buttonRelease` | `assets/tiles/button-release` | `pressed` (draws `-locked`) |
+| 10 | button-signal-substitute | `buttonSignalSubstitute` | `assets/tiles/button-signal-substitute` | `pressed` |
+| 11 | counter | `counter` | `assets/tiles/counter` | – |
 
 - Every layer is optional and holds at most one graphic. No layer may use a file from outside its column.
 - A tile configuration (`layers`) takes the base variant of a file: a route as `-off.png` or without a state,
   never `-busy`, `-locked`, `-set` or `-pressed`. The layer types must exclude those variants.
+- Layers combine freely, except for buttons (below). `counter.png` is opaque and drawn on top, so it hides the
+  layers under it.
 
 ## Route state (layers 3 and 4)
 
@@ -65,9 +70,10 @@
 
 ## Button
 
-- A tile has at most one button: the `button` layer or `signalShunting` (the shunting signal has a white button).
-  Never both. Enforce this in the `layers` type.
-- `pressed` (default `false`) selects the `<file>-pressed.png` variant of the button or the signal. The tile does not
+- A tile has at most one button: the `button` layer, `signalShunting` (the shunting signal has a white button),
+  `buttonRelease` or `buttonSignalSubstitute`. Never two. Enforce this in the `layers` type.
+- `pressed` (default `false`) selects the `<file>-pressed.png` variant of the button or the signal; on
+  `buttonRelease` it selects `<file>-locked.png` (the lamp next to the button lights up). The tile does not
   store this state. A click only calls `onPress`; the parent sets `pressed` and keeps it until it changes it itself.
   The tile never goes back to unpressed on its own: no `:active`, timers or `useState`.
 - `clickable` (default `false`) enables the clickable area. When it is `false`, or the tile has no button,
@@ -83,8 +89,10 @@
 | `button-vertical-*` | 35, 24 | 90, 24 | 35, 100 | 90, 100 | 14 |
 | `signal-shunting-horizontal-*` | 30, 34 | 96, 34 | 30, 89 | 96, 89 | 14 |
 | `signal-shunting-diagonal-bottom-left-*` | – | – | 40, 85 | – | 15 |
+| `button-release*`, `button-signal-substitute*` (no position in the name, always here) | 31, 29 | – | – | – | 14 |
 
-The values (centre x, y) were measured on the graphics; keep them in one table in the code (`hit-areas.ts`).
+The values (centre x, y) were measured on the graphics; keep them in `hit-areas.ts` (by corner, and a separate
+table for buttons with a fixed position).
 
 ## Component API
 
@@ -92,7 +100,7 @@ The values (centre x, y) were measured on the graphics; keep them in one table i
 type RouteState = 'off' | 'busy' | 'locked' | 'set'
 
 type TileProps = {
-  layers: TileLayers // base files of layers 1–8, typed from resourceTileFiles
+  layers: TileLayers // base files of layers 1–11, typed from resourceTileFiles
   routeDiagonalState?: RouteState // default 'off'
   routeStraightState?: RouteState // default 'off', on a turnout 'set'
   signalMainColor?: 'red' | 'green' | 'white' | 'white-red'
@@ -115,7 +123,7 @@ type TileProps = {
 - The props are narrowed by the layers type: `TileProps` is generic over the given `layers`, and a runtime prop exists
   only when its layer can take it. E.g. `<Tile layers={tilePresets.horizontalOffSignalMainTopRight} signalMainColor="green" />`
   compiles, while `signalMainColor` on a preset without `signalMain`, a route state on a route without `-off`,
-  or `pressed`/`clickable`/`onPress` on a tile without a button are compile errors.
+  or `pressed`/`clickable`/`onPress` on a tile without a button (e.g. a counter) are compile errors.
   With a wide `TileLayers` (e.g. a validated layout file) all of them are optional.
 
 ## Location and conventions

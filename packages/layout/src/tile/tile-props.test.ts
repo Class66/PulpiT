@@ -15,6 +15,30 @@ const withButton = {
   routeStraight: 'route-horizontal-off.png',
   button: 'button-horizontal-green-top-left.png'
 } as const
+const release = {
+  background: 'tile-teal-real.png',
+  buttonRelease: 'button-release.png'
+} as const
+const substitute = {
+  buttonSignalSubstitute: 'button-signal-substitute.png'
+} as const
+const counter = { counter: 'counter.png' } as const
+
+const allowedNewLayers = [
+  {
+    layers: release,
+    pressed: true,
+    clickable: true,
+    onPress: () => {},
+    buttonLabel: 'Release'
+  } satisfies TileProps<typeof release>,
+  {
+    layers: substitute,
+    pressed: true,
+    clickable: true
+  } satisfies TileProps<typeof substitute>,
+  { layers: counter } satisfies TileProps<typeof counter>
+]
 
 const allowed: TileProps<typeof shunting>[] = [
   {
@@ -92,7 +116,17 @@ const rejected = [
     layers: withButton,
     // @ts-expect-error no shunting signal on this tile
     signalShuntingColor: 'blue'
-  } satisfies TileProps<typeof withButton>
+  } satisfies TileProps<typeof withButton>,
+  {
+    layers: counter,
+    // @ts-expect-error a counter has no button
+    pressed: true
+  } satisfies TileProps<typeof counter>,
+  {
+    layers: release,
+    // @ts-expect-error no straight route on this tile
+    routeStraightState: 'set'
+  } satisfies TileProps<typeof release>
 ]
 
 const badLayers = [
@@ -112,13 +146,68 @@ const badLayers = [
     button: 'button-horizontal-green-top-left.png',
     // @ts-expect-error at most one button per tile
     signalShunting: 'signal-shunting-horizontal-top-right-blue.png'
+  } satisfies TileLayers,
+  {
+    // @ts-expect-error the locked variant is chosen by pressed
+    buttonRelease: 'button-release-locked.png'
+  } satisfies TileLayers,
+  {
+    // @ts-expect-error pressed variants are chosen by props
+    buttonSignalSubstitute: 'button-signal-substitute-pressed.png'
+  } satisfies TileLayers,
+  {
+    // @ts-expect-error a route is not a counter
+    counter: 'route-horizontal.png'
+  } satisfies TileLayers
+]
+
+// The new layers mix with any other layer, as long as the tile keeps one button.
+const mixed = [
+  {
+    routeStraight: 'route-horizontal.png',
+    signalMain: 'signal-main-horizontal-top-right-red.png',
+    buttonRelease: 'button-release.png'
+  },
+  {
+    routeStraight: 'route-horizontal-off.png',
+    buttonSignalSubstitute: 'button-signal-substitute.png'
+  },
+  {
+    bumper: 'bumper-left.png',
+    counter: 'counter.png',
+    button: 'button-horizontal-green-top-left.png'
+  }
+] satisfies TileLayers[]
+
+const twoButtons = [
+  {
+    buttonSignalSubstitute: 'button-signal-substitute.png',
+    // @ts-expect-error at most one button per tile
+    button: 'button-horizontal-green-top-left.png'
+  } satisfies TileLayers,
+  {
+    buttonRelease: 'button-release.png',
+    // @ts-expect-error at most one button per tile
+    signalShunting: 'signal-shunting-horizontal-top-right-blue.png'
+  } satisfies TileLayers,
+  {
+    buttonRelease: 'button-release.png',
+    // @ts-expect-error at most one button per tile
+    buttonSignalSubstitute: 'button-signal-substitute.png'
   } satisfies TileLayers
 ]
 
 describe('TileProps', () => {
   it('is checked at compile time', () => {
-    expect([allowed, allowedDiagonal, wide, rejected, badLayers]).toHaveLength(
-      5
-    )
+    expect([
+      allowed,
+      allowedDiagonal,
+      wide,
+      rejected,
+      badLayers,
+      allowedNewLayers,
+      mixed,
+      twoButtons
+    ]).toHaveLength(8)
   })
 })
