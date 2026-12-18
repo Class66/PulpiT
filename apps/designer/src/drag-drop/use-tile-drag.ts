@@ -16,6 +16,7 @@ import {
 import { cellAt, type Point } from '@pulpit/layout/desk-layout/cell-at.ts'
 import { TILE_SIZE } from '@pulpit/layout/tile/hit-areas.ts'
 import { scrollVelocity } from './auto-scroll.ts'
+import { playTick } from './tick-sound.ts'
 import {
   contains,
   dropTile,
@@ -169,6 +170,7 @@ export function useTileDrag({
     }
     setDrag(undefined)
     onChange(drag.pending.next)
+    playTick()
   }, [drag, onChange])
 
   // While a drop waits for confirmation, the dialog has the pointer and the keys.
@@ -263,6 +265,10 @@ export function useTileDrag({
       setDrag(undefined)
       if (next !== layout) {
         onChange(next)
+        // Without a target the tile was taken off the desk.
+        if (target) {
+          playTick()
+        }
       }
     }
 
