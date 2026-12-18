@@ -76,7 +76,7 @@ const DeskCell = memo(function DeskCell({
           : undefined
       }
     >
-      {tile && <Tile layers={tileLayers(tile)} />}
+      {tile && <Tile layers={tileLayers(tile)} symbol={tile.symbol} />}
     </div>
   )
 })

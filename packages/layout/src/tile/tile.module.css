@@ -1,3 +1,10 @@
+/* u_DIN 1451 Mittelschrift (SIL OFL 1.1), see assets/fonts/OFL.txt. */
+@font-face {
+  font-family: 'DIN 1451 Mittelschrift';
+  src: url('../../assets/fonts/DIN1451Mittelschrift.woff2') format('woff2');
+  font-display: block;
+}
+
 .tile {
   position: relative;
   width: 100%;
@@ -9,6 +16,19 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.symbol {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-family-tile-symbol);
+  font-size: var(--font-size-tile-symbol);
+  fill: var(--color-tile-symbol);
   pointer-events: none;
   user-select: none;
 }

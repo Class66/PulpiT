@@ -44,6 +44,7 @@
   /* Tile backgrounds are light and the track art is dark, so the ring needs both. */
   --color-focus-on-tile: var(--gray-1000);
   --color-focus-on-tile-halo: var(--amber-400);
+  --color-tile-symbol: var(--gray-1000);
   --color-cell: var(--gray-200);
   --color-cell-border: var(--gray-300);
 
@@ -77,6 +78,9 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --letter-spacing-wide: 0.02em;
+  /* Symbol on a tile, declared in tile.module.css; the size is in units of the tile grid (125 across). */
+  --font-family-tile-symbol: 'DIN 1451 Mittelschrift', var(--font-family);
+  --font-size-tile-symbol: 16px;
 
   /* Elevation and stacking. */
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 30%);

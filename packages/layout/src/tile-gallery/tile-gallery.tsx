@@ -18,6 +18,7 @@ import { Tile } from '../tile/tile.tsx'
 import { useTurnout } from '../tile/use-turnout.ts'
 import { Checkbox } from '../ui/checkbox/checkbox.tsx'
 import { SelectField } from '../ui/select-field/select-field.tsx'
+import { TextField } from '../ui/text-field/text-field.tsx'
 import styles from './tile-gallery.module.css'
 
 const ROUTE_STATES: readonly RouteState[] = ['off', 'busy', 'locked', 'set']
@@ -46,6 +47,8 @@ type Overrides = {
   signalMainColor?: SignalMainColor
   signalRepeaterColor?: SignalRepeaterColor
   signalShuntingColor?: SignalShuntingColor
+  // Drawn on every tile with a place for it.
+  symbol: string
   clickable: boolean
 }
 
@@ -104,6 +107,7 @@ export function TileGallery(): ReactElement {
     useState<SignalRepeaterColor>()
   const [signalShuntingColor, setSignalShuntingColor] =
     useState<SignalShuntingColor>()
+  const [symbol, setSymbol] = useState('')
   const [clickable, setClickable] = useState(true)
 
   const overrides: Overrides = {
@@ -113,6 +117,7 @@ export function TileGallery(): ReactElement {
     signalMainColor,
     signalRepeaterColor,
     signalShuntingColor,
+    symbol,
     clickable
   }
 
@@ -161,6 +166,7 @@ export function TileGallery(): ReactElement {
           emptyLabel={DEFAULT_LABEL}
           onChange={setSignalShuntingColor}
         />
+        <TextField label="Symbol" value={symbol} onChange={setSymbol} />
         <Checkbox
           label="Clickable"
           checked={clickable}

@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  canHaveSymbol,
   createDesk,
   isValidDeskColumns,
   isValidDeskRows,
+  isValidSymbol,
   moveTile,
   parseDeskLayout,
   setBackground,
+  setSymbol,
   tileLayers,
   placeTile,
   removeTile,
@@ -336,5 +339,114 @@ describe('setBackground', () => {
       ok: false,
       errors: ['tiles[0]: unknown background "vertical"']
     })
+  })
+})
+
+describe('symbols', () => {
+  const cell = { column: 0, row: 0 }
+  const track = placeTile(createDesk(2, 2), cell, 'horizontal')
+
+  function fileWith(preset: string, symbol: unknown): DeskLayoutFile {
+    // The file is untrusted, so the symbol may be of any type.
+    const tile = { ...cell, preset, symbol } as DeskLayoutFile['tiles'][number]
+    return { version: 1, columns: 2, rows: 2, tiles: [tile] }
+  }
+
+  it('only fits presets with a straight route', () => {
+    expect(canHaveSymbol('horizontal')).toBe(true)
+    expect(canHaveSymbol('verticalOffButtonGreenTopLeft')).toBe(true)
+    expect(canHaveSymbol('diagonalTopLeftOff')).toBe(false)
+    expect(canHaveSymbol('bumperLeft')).toBe(false)
+    expect(canHaveSymbol('counter')).toBe(false)
+    expect(canHaveSymbol('blankTealReal')).toBe(false)
+  })
+
+  it.each(['A', 'Zw12', '12345678', 'Tm 1'])('accepts %j', symbol => {
+    expect(isValidSymbol(symbol)).toBe(true)
+  })
+
+  it.each(['', '   ', '123456789', 'A\nB', 12, null])('rejects %j', symbol => {
+    expect(isValidSymbol(symbol)).toBe(false)
+  })
+
+  it('adds, changes and removes the symbol of a tile', () => {
+    const added = setSymbol(track, cell, 'Zw12')
+    expect(added.tiles).toEqual([
+      { ...cell, preset: 'horizontal', symbol: 'Zw12' }
+    ])
+    const changed = setSymbol(added, cell, 'A')
+    expect(changed.tiles[0].symbol).toBe('A')
+    expect(setSymbol(changed, cell, '  ')).toEqual(track)
+    expect(setSymbol(changed, cell, '')).toEqual(track)
+  })
+
+  it('changes nothing when the value or the cell does not take it', () => {
+    const added = setSymbol(track, cell, 'Zw12')
+    expect(setSymbol(added, cell, 'Zw12')).toBe(added)
+    expect(setSymbol(track, cell, '')).toBe(track)
+    expect(setSymbol(track, { column: 1, row: 1 }, 'A')).toBe(track)
+    const bumper = placeTile(createDesk(2, 2), cell, 'bumperLeft')
+    expect(setSymbol(bumper, cell, 'A')).toBe(bumper)
+    expect(() => setSymbol(track, { column: 2, row: 0 }, 'A')).toThrow(
+      RangeError
+    )
+  })
+
+  it('drops control characters and cuts the value to 8 characters', () => {
+    const next = setSymbol(track, cell, 'A\tB\n123456789012')
+    expect(next.tiles[0].symbol).toBe('AB123456')
+  })
+
+  it('stays when the background changes or the tile moves', () => {
+    const added = setSymbol(track, cell, 'Zw12')
+    const green = setBackground(added, cell, 'blankGreen')
+    expect(green.tiles).toEqual([
+      {
+        ...cell,
+        preset: 'horizontal',
+        background: 'blankGreen',
+        symbol: 'Zw12'
+      }
+    ])
+    const back = setBackground(green, cell, 'blankTealReal')
+    expect(back.tiles).toEqual(added.tiles)
+    const moved = moveTile(green, cell, { column: 1, row: 1 })
+    expect(moved.tiles[0]).toMatchObject({ column: 1, row: 1, symbol: 'Zw12' })
+    expect(parseDeskLayout(moved)).toEqual({ ok: true, layout: moved })
+  })
+
+  it('goes away when another preset replaces the tile', () => {
+    const added = setSymbol(track, cell, 'Zw12')
+    expect(placeTile(added, cell, 'horizontal')).toBe(added)
+    expect(placeTile(added, cell, 'vertical').tiles).toEqual([
+      { ...cell, preset: 'vertical' }
+    ])
+  })
+
+  it('reads a symbol from a file', () => {
+    expect(parseDeskLayout(fileWith('horizontal', 'Zw12'))).toEqual({
+      ok: true,
+      layout: {
+        version: 1,
+        columns: 2,
+        rows: 2,
+        tiles: [{ ...cell, preset: 'horizontal', symbol: 'Zw12' }]
+      }
+    })
+  })
+
+  it.each(['', ' ', '123456789', 42])(
+    'rejects a file with the symbol %j',
+    symbol => {
+      expect(errorsOf(fileWith('horizontal', symbol))).toEqual([
+        'tiles[0]: symbol must be 1 to 8 characters, not blank'
+      ])
+    }
+  )
+
+  it('rejects a file with a symbol on a tile without a place for it', () => {
+    expect(errorsOf(fileWith('bumperLeft', 'A'))).toEqual([
+      'tiles[0]: preset "bumperLeft" cannot have a symbol'
+    ])
   })
 })

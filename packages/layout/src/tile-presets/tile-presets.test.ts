@@ -7,6 +7,7 @@ import {
   type TileProps
 } from '../tile/layers.ts'
 import { resourceTileFiles } from '../tile/resource-tile-files.ts'
+import { symbolPlacement } from '../tile/symbol-placement.ts'
 import { backgroundPresetNames, tilePresets } from './tile-presets.ts'
 
 const ALL_PATHS = new Set(
@@ -251,6 +252,15 @@ describe('tilePresets', () => {
       'assets/tiles/plus/diagonal/plus-diagonal-top-left.png'
     ])
     expect(buttonHitArea(layers)).toEqual({ cx: 90, cy: 24, r: 14 })
+  })
+
+  it('have a place for a symbol exactly when they have a straight route', () => {
+    const wrong = PRESETS.filter(
+      ([, layers]) =>
+        (symbolPlacement(layers) !== undefined) !==
+        (layers.routeStraight !== undefined)
+    ).map(([name]) => name)
+    expect(wrong).toEqual([])
   })
 })
 

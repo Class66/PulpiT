@@ -1,4 +1,5 @@
 import type { TileLayers } from '../tile/layers.ts'
+import { symbolPlacement } from '../tile/symbol-placement.ts'
 import {
   backgroundPresetNames,
   tilePresets,
@@ -9,6 +10,7 @@ export const DESK_LAYOUT_VERSION = 1
 export const MIN_DESK_SIZE = 1
 export const MAX_DESK_COLUMNS = 75
 export const MAX_DESK_ROWS = 25
+export const MAX_SYMBOL_LENGTH = 8
 
 // 0-based; column 0 is labelled A, row 0 is labelled 1.
 export type Cell = { column: number; row: number }
@@ -17,6 +19,8 @@ export type DeskTile = Cell & {
   preset: TilePresetName
   // A background-only preset whose background replaces the one of `preset`.
   background?: TilePresetName
+  // A label drawn on the tile (see isValidSymbol); only on presets with a place for it.
+  symbol?: string
 }
 
 export type DeskLayout = {
@@ -32,7 +36,11 @@ export type DeskLayoutFile = {
   version: number
   columns: number
   rows: number
-  tiles: readonly (Cell & { preset: string; background?: string })[]
+  tiles: readonly (Cell & {
+    preset: string
+    background?: string
+    symbol?: string
+  })[]
 }
 
 export type ParseResult =
@@ -58,6 +66,38 @@ export function isTilePresetName(value: string): value is TilePresetName {
 
 export function isBackgroundPresetName(value: string): value is TilePresetName {
   return isTilePresetName(value) && backgroundPresetNames.includes(value)
+}
+
+// Presets with a straight route have a place for a symbol.
+export function canHaveSymbol(preset: TilePresetName): boolean {
+  return symbolPlacement(tilePresets[preset]) !== undefined
+}
+
+// 1 to MAX_SYMBOL_LENGTH characters (as counted by an input's maxLength), not blank, no control characters.
+export function isValidSymbol(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length <= MAX_SYMBOL_LENGTH &&
+    value.trim() !== '' &&
+    !/\p{Cc}/u.test(value)
+  )
+}
+
+// Optional fields only when set, so a tile never holds `undefined`.
+function deskTile({
+  column,
+  row,
+  preset,
+  background,
+  symbol
+}: DeskTile): DeskTile {
+  return {
+    column,
+    row,
+    preset,
+    ...(background !== undefined && { background }),
+    ...(symbol !== undefined && { symbol })
+  }
 }
 
 // What a tile draws: its preset, with the background chosen for it, if any.
@@ -96,6 +136,12 @@ function sortTiles(tiles: readonly DeskTile[]): DeskTile[] {
   return [...tiles].sort((a, b) => a.row - b.row || a.column - b.column)
 }
 
+// The tile takes the place of the one in its cell.
+function putTile(layout: DeskLayout, tile: DeskTile): DeskLayout {
+  const others = layout.tiles.filter(other => !sameCell(other, tile))
+  return { ...layout, tiles: sortTiles([...others, tile]) }
+}
+
 function assertInGrid(layout: DeskLayout, cell: Cell): void {
   if (!isInGrid(layout, cell)) {
     throw new RangeError(
@@ -124,7 +170,7 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
   const tiles: DeskTile[] = []
   const taken = new Set<string>()
   for (const [index, entry] of file.tiles.entries()) {
-    const { column, row, preset, background } = entry
+    const { column, row, preset, background, symbol } = entry
     const at = `tiles[${index}]`
     const key = `${column},${row}`
     if (!isInGrid(file, { column, row })) {
@@ -143,14 +189,19 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
       errors.push(`${at}: unknown background "${background}"`)
       continue
     }
+    if (symbol !== undefined && !isValidSymbol(symbol)) {
+      errors.push(
+        `${at}: symbol must be 1 to ${MAX_SYMBOL_LENGTH} characters, not blank`
+      )
+      continue
+    }
+    if (symbol !== undefined && !canHaveSymbol(preset)) {
+      errors.push(`${at}: preset "${preset}" cannot have a symbol`)
+      continue
+    }
     taken.add(key)
     // Copied field by field, so unknown fields are dropped.
-    tiles.push({
-      column,
-      row,
-      preset,
-      ...(background !== undefined && { background })
-    })
+    tiles.push(deskTile({ column, row, preset, background, symbol }))
   }
 
   if (errors.length > 0) {
@@ -229,7 +280,7 @@ export function moveTile(layout: DeskLayout, from: Cell, to: Cell): DeskLayout {
 }
 
 // An empty cell and a background-only tile become the chosen background preset,
-// or empty without one. Other tiles keep their preset and always have a background.
+// or empty without one. Other tiles keep their preset and symbol, and always have a background.
 export function setBackground(
   layout: DeskLayout,
   cell: Cell,
@@ -245,17 +296,35 @@ export function setBackground(
   if (!background) {
     return layout
   }
-  const { column, row, preset } = tile
-  const own = tileLayers({ preset }).background
-  const next: DeskTile =
+  const own = tileLayers({ preset: tile.preset }).background
+  const chosen =
     tileLayers({ preset: background }).background === own
-      ? { column, row, preset }
-      : { column, row, preset, background }
-  if (next.background === tile.background) {
+      ? undefined
+      : background
+  if (chosen === tile.background) {
     return layout
   }
-  const others = layout.tiles.filter(other => !sameCell(other, cell))
-  return { ...layout, tiles: sortTiles([...others, next]) }
+  return putTile(layout, deskTile({ ...tile, background: chosen }))
+}
+
+// Control characters are dropped and the value is cut to MAX_SYMBOL_LENGTH; a blank one removes
+// the symbol. A cell without a tile, or a tile without a place for a symbol, stays as it is.
+export function setSymbol(
+  layout: DeskLayout,
+  cell: Cell,
+  value: string
+): DeskLayout {
+  assertInGrid(layout, cell)
+  const tile = tileAt(layout, cell)
+  if (!tile || !canHaveSymbol(tile.preset)) {
+    return layout
+  }
+  const cleaned = value.replace(/\p{Cc}/gu, '').slice(0, MAX_SYMBOL_LENGTH)
+  const symbol = cleaned.trim() === '' ? undefined : cleaned
+  if (symbol === tile.symbol) {
+    return layout
+  }
+  return putTile(layout, deskTile({ ...tile, symbol }))
 }
 
 // Removing from an empty cell changes nothing.

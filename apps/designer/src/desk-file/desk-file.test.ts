@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   createDesk,
-  placeTile
+  placeTile,
+  setSymbol
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { deskFromText, deskToText } from './desk-file.ts'
 
@@ -18,6 +19,13 @@ describe('deskToText', () => {
 describe('deskFromText', () => {
   it('reads back what deskToText wrote', () => {
     expect(deskFromText(deskToText(DESK))).toEqual({ ok: true, layout: DESK })
+  })
+
+  it('reads back a tile symbol', () => {
+    const labelled = setSymbol(DESK, { column: 1, row: 2 }, 'Zw12')
+    const text = deskToText(labelled)
+    expect(text).toContain('"symbol": "Zw12"')
+    expect(deskFromText(text)).toEqual({ ok: true, layout: labelled })
   })
 
   it.each(['', 'not json', '{"version": 1,'])(

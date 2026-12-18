@@ -43,7 +43,8 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 4. Projektant (w budowie): `npm run dev:designer`, potem http://localhost:5174. Utwórz pulpit do
    75 x 25 kostek albo wczytaj go z pliku JSON; jest zapamiętywany w przeglądarce, a **Options → Save desk**
    pobiera go jako `desk-layout.json`. Kostki przeciągasz na siatkę z panelu po prawej a kostkę przeciągniętą
-   poza siatkę usuwasz. Kliknięcie komórki otwiera menu zmiany jej tła.
+   poza siatkę usuwasz. Kliknięcie komórki otwiera menu zmiany jej tła, a na kostce z prostym przebiegiem także
+   pole **Symbol** na oznaczenie (do 8 znaków, np. `Zw12`; puste pole usuwa napis).
 
 ## Konfiguracja
 
@@ -68,13 +69,17 @@ Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_te
 Pulpit składa się z kwadratowych kostek. Każda kostka to komponent `Tile` z `packages/layout/src/tile/`:
 do ośmiu grafik nałożonych na siebie (tło, kozioł oporowy, przebieg skośny, przebieg prosty, przycisk,
 semafor, powtarzacz, tarcza manewrowa). Stan przebiegu, kolor sygnału i wciśnięcie przycisku to propsy,
-więc jedna kostka pokazuje wszystkie stany. Gotowe kostki (presety) to wpisy w
+więc jedna kostka pokazuje wszystkie stany. Kostka z prostym przebiegiem może mieć też napis (prop `symbol`):
+oznaczenie sygnału, zwrotnicy, toru albo przycisku. Kostka sama ustawia go tak, żeby nie nachodził na grafiki.
+Font to u_DIN 1451 Mittelschrift na licencji SIL OFL 1.1
+(`packages/layout/assets/fonts/`, licencja w `OFL.txt` obok). Gotowe kostki (presety) to wpisy w
 `packages/layout/src/tile-presets/tile-presets.ts`. Pełna specyfikacja jest w
 [.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
 
 Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174,
 w menu **Options → Tile gallery**. Galeria ma
-przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności; kliknięcie w przycisk go wciska.
+przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności oraz pole napisu dla wszystkich kostek;
+kliknięcie w przycisk go wciska.
 
 ### Dodawanie kostki z asystentem AI
 
@@ -125,7 +130,7 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
    istnieje każdy wariant stanu, koloru i wciśnięcia oraz że każdy przycisk ma obszar klikalny.
 6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w galerii.
 
-Nowy rodzaj warstwy (inny niż dwanaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
+Nowy rodzaj warstwy (inny niż trzynaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
 komponencie `Tile`.
 
 ## Wydawanie nowej wersji

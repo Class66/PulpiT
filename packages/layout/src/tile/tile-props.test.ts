@@ -62,8 +62,18 @@ const allowedDiagonal: TileProps<typeof diagonal> = {
   clickable: true
 }
 
+const withSymbols = [
+  { layers: plain, symbol: 'Zw12' } satisfies TileProps<typeof plain>,
+  {
+    layers: withButton,
+    symbol: 'A',
+    pressed: true
+  } satisfies TileProps<typeof withButton>
+]
+
 const wide: TileProps<TileLayers> = {
   layers: plain,
+  symbol: 'Tm1',
   routeStraightState: 'locked',
   routeDiagonalState: 'busy',
   signalMainColor: 'green',
@@ -138,7 +148,12 @@ const rejected = [
     layers: plus,
     // @ts-expect-error a plus mark has no state
     routeDiagonalState: 'set'
-  } satisfies TileProps<typeof plus>
+  } satisfies TileProps<typeof plus>,
+  {
+    layers: diagonal,
+    // @ts-expect-error a symbol needs a straight route
+    symbol: 'A'
+  } satisfies TileProps<typeof diagonal>
 ]
 
 const badLayers = [
@@ -223,7 +238,8 @@ describe('TileProps', () => {
       badLayers,
       allowedNewLayers,
       mixed,
-      twoButtons
-    ]).toHaveLength(8)
+      twoButtons,
+      withSymbols
+    ]).toHaveLength(9)
   })
 })

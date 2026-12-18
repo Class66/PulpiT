@@ -119,7 +119,13 @@ export type TileOptions = {
   signalMainColor?: SignalMainColor
   signalRepeaterColor?: SignalRepeaterColor
   signalShuntingColor?: SignalShuntingColor
-} & ButtonProps
+} & SymbolProps &
+  ButtonProps
+
+// A label drawn on a tile with a straight route; an empty one draws nothing.
+type SymbolProps = {
+  symbol?: string
+}
 
 type Field<L, K extends PropertyKey> = K extends keyof L ? L[K] : undefined
 type Present<F> = [Exclude<F, undefined>] extends [never] ? false : true
@@ -150,6 +156,7 @@ export type TileProps<L extends TileLayers = TileLayers> = {
     Present<Field<L, 'signalShunting'>>,
     { signalShuntingColor?: SignalShuntingColor }
   > &
+  Allow<Present<Field<L, 'routeStraight'>>, SymbolProps> &
   Allow<
     Present<
       | Field<L, 'button'>
