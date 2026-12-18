@@ -29,6 +29,10 @@ export type ButtonSignalSubstituteFile = Base<
   FilesIn<'assets/tiles/button-signal-substitute'>
 >
 export type CounterFile = FilesIn<'assets/tiles/counter'>
+export type PlusFile =
+  | FilesIn<'assets/tiles/plus/diagonal'>
+  | FilesIn<'assets/tiles/plus/horizontal'>
+  | FilesIn<'assets/tiles/plus/vertical'>
 
 // Layers with a clickable button.
 type ButtonLayerFiles = {
@@ -47,6 +51,7 @@ export type LayerName =
   | 'signalMain'
   | 'signalRepeater'
   | 'counter'
+  | 'plus'
   | ButtonLayerName
 
 // At most one button per tile: one of the button layers, never two.
@@ -64,6 +69,7 @@ export type TileLayers = {
   signalMain?: SignalMainFile
   signalRepeater?: SignalRepeaterFile
   counter?: CounterFile
+  plus?: PlusFile
 } & OneButton
 
 // Bottom to top.
@@ -78,7 +84,8 @@ export const LAYER_ORDER: readonly LayerName[] = [
   'signalShunting',
   'buttonRelease',
   'buttonSignalSubstitute',
-  'counter'
+  'counter',
+  'plus'
 ]
 
 export const BUTTON_LAYERS: readonly ButtonLayerName[] = [
@@ -200,13 +207,20 @@ const LAYER_DIRS: Record<LayerName, Dir> = {
   signalShunting: 'assets/tiles/signal-shunting',
   buttonRelease: 'assets/tiles/button-release',
   buttonSignalSubstitute: 'assets/tiles/button-signal-substitute',
-  counter: 'assets/tiles/counter'
+  counter: 'assets/tiles/counter',
+  plus: 'assets/tiles/plus/horizontal'
 }
 
-// The button layer is the only one split into two directories.
+// The button and plus layers are split into directories by orientation.
 function dirOf(layer: LayerName, file: string): Dir {
   if (layer === 'button' && file.startsWith('button-vertical')) {
     return 'assets/tiles/button/vertical'
+  }
+  if (layer === 'plus' && file.startsWith('plus-diagonal')) {
+    return 'assets/tiles/plus/diagonal'
+  }
+  if (layer === 'plus' && file.startsWith('plus-vertical')) {
+    return 'assets/tiles/plus/vertical'
   }
   return LAYER_DIRS[layer]
 }

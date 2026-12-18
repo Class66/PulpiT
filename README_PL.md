@@ -108,7 +108,9 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
      powtarzacz: `orange`, `green`; tarcza manewrowa: `blue`, `white`), kolor na końcu nazwy,
    - przycisk, tarcza manewrowa i przycisk sygnału zastępczego: każdy plik także jako `-pressed.png`,
    - przycisk zwolnienia: `<nazwa>.png` i `<nazwa>-locked.png` (zapalona lampka),
-   - licznik: jeden plik `<nazwa>.png`.
+   - licznik: jeden plik `<nazwa>.png`,
+   - oznaczenie plus: jeden plik `plus-<orientacja>-<położenie>.png` w podkatalogu orientacji
+     (`plus/diagonal/`, `plus/horizontal/`, `plus/vertical/`).
 
    Dla przykładu: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
    `…-white-pressed.png`. Nazwa musi zawierać położenie (`top-left`, `top-right`, `bottom-left`,
@@ -123,7 +125,7 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
    istnieje każdy wariant stanu, koloru i wciśnięcia oraz że każdy przycisk ma obszar klikalny.
 6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w galerii.
 
-Nowy rodzaj warstwy (inny niż jedenaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
+Nowy rodzaj warstwy (inny niż dwanaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
 komponencie `Tile`.
 
 ## Wydawanie nowej wersji
