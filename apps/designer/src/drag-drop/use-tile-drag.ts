@@ -24,6 +24,8 @@ import {
 } from './tile-drop.ts'
 
 export const RETURN_MS = 200
+// A press that moves no further than this is a click, not a drag.
+const CLICK_SLOP = 4
 
 function ghostTransform({ x, y }: Point, scale: number): string {
   return `translate(${x}px, ${y}px) scale(${scale})`
@@ -76,6 +78,8 @@ type TileDragOptions = {
   // The scrolling area around the grid, and the cell A1 inside it.
   areaRef: RefObject<HTMLElement | null>
   originRef: RefObject<HTMLDivElement | null>
+  // A tile in the grid was clicked, not dragged.
+  onTileClick: (cell: Cell, element: HTMLElement) => void
 }
 
 type TileDragResult = {
@@ -91,12 +95,15 @@ export function useTileDrag({
   layout,
   onChange,
   areaRef,
-  originRef
+  originRef,
+  onTileClick
 }: TileDragOptions): TileDragResult {
   const [drag, setDrag] = useState<TileDrag>()
   const ghostRef = useRef<HTMLDivElement>(null)
   // Where the pointer last was, to find the target again after a scroll.
   const pointerRef = useRef<Point | null>(null)
+  const pressRef = useRef<Point>({ x: 0, y: 0 })
+  const movedRef = useRef(false)
 
   const startDrag = useCallback(
     (source: DragSource, event: ReactPointerEvent<HTMLElement>) => {
@@ -113,6 +120,8 @@ export function useTileDrag({
         y: (event.clientY - rect.top) * zoom
       }
       pointerRef.current = { x: event.clientX, y: event.clientY }
+      pressRef.current = pointerRef.current
+      movedRef.current = false
       setDrag({
         source,
         pointerId: event.pointerId,
@@ -213,6 +222,11 @@ export function useTileDrag({
       }
       const pointer = { x: event.clientX, y: event.clientY }
       pointerRef.current = pointer
+      movedRef.current ||=
+        Math.hypot(
+          pointer.x - pressRef.current.x,
+          pointer.y - pressRef.current.y
+        ) > CLICK_SLOP
       // Moved directly: rendering the whole desk on every move makes the ghost lag.
       if (ghostRef.current) {
         ghostRef.current.style.transform = ghostTransform(
@@ -225,6 +239,11 @@ export function useTileDrag({
 
     const drop = (event: PointerEvent) => {
       if (event.pointerId !== drag.pointerId) {
+        return
+      }
+      if (!movedRef.current && drag.source.kind === 'grid') {
+        setDrag(undefined)
+        onTileClick(drag.source.from, drag.element)
         return
       }
       const { target, overGrid } = locate({
@@ -276,7 +295,7 @@ export function useTileDrag({
       window.removeEventListener('scroll', track, true)
       window.removeEventListener('resize', track)
     }
-  }, [drag, layout, onChange, areaRef, originRef, goBack])
+  }, [drag, layout, onChange, onTileClick, areaRef, originRef, goBack])
 
   // Keyed on whether a drag is under way, not on the drag itself: a new drop
   // target must not restart the loop.
@@ -287,7 +306,8 @@ export function useTileDrag({
     }
     return startAutoScroll(
       () => areaRef.current,
-      () => pointerRef.current
+      // A click near an edge must not scroll the desk.
+      () => (movedRef.current ? pointerRef.current : null)
     )
   }, [dragging, areaRef])
 

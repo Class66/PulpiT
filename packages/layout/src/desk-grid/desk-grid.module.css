@@ -55,6 +55,6 @@
 .target::after {
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 var(--drop-target-width) var(--color-focus);
+  box-shadow: inset 0 0 0 var(--drop-target-width) var(--color-primary);
   content: '';
 }

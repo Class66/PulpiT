@@ -3,19 +3,20 @@ import { memo, type PointerEvent, type ReactElement, type Ref } from 'react'
 import { columnLabel } from '../desk-layout/column-label.ts'
 import {
   sameCell,
+  tileLayers,
   type Cell,
   type DeskLayout,
   type DeskTile
 } from '../desk-layout/desk-layout.ts'
-import type { TileLayers } from '../tile/layers.ts'
 import { Tile } from '../tile/tile.tsx'
-import { tilePresets } from '../tile-presets/tile-presets.ts'
 import styles from './desk-grid.module.css'
 
 type TilePointerHandler = (
   tile: DeskTile,
   event: PointerEvent<HTMLElement>
 ) => void
+
+type CellClickHandler = (cell: Cell, element: HTMLElement) => void
 
 type DeskGridProps = {
   layout: DeskLayout
@@ -25,6 +26,7 @@ type DeskGridProps = {
   target?: Cell
   lifted?: Cell
   onTilePointerDown?: TilePointerHandler
+  onEmptyCellClick?: CellClickHandler
 }
 
 type DeskCellProps = {
@@ -35,6 +37,7 @@ type DeskCellProps = {
   isTarget: boolean
   isLifted: boolean
   onTilePointerDown?: TilePointerHandler
+  onEmptyCellClick?: CellClickHandler
 }
 
 function indexes(count: number): number[] {
@@ -49,9 +52,9 @@ const DeskCell = memo(function DeskCell({
   cellRef,
   isTarget,
   isLifted,
-  onTilePointerDown
+  onTilePointerDown,
+  onEmptyCellClick
 }: DeskCellProps): ReactElement {
-  const layers: TileLayers | undefined = tile && tilePresets[tile.preset]
   const draggable = tile && onTilePointerDown
 
   return (
@@ -67,8 +70,13 @@ const DeskCell = memo(function DeskCell({
       onPointerDown={
         draggable ? event => onTilePointerDown(tile, event) : undefined
       }
+      onClick={
+        !tile && onEmptyCellClick
+          ? event => onEmptyCellClick({ column, row }, event.currentTarget)
+          : undefined
+      }
     >
-      {layers && <Tile layers={layers} />}
+      {tile && <Tile layers={tileLayers(tile)} />}
     </div>
   )
 })
@@ -81,7 +89,8 @@ export function DeskGrid({
   originRef,
   target,
   lifted,
-  onTilePointerDown
+  onTilePointerDown,
+  onEmptyCellClick
 }: DeskGridProps): ReactElement {
   const tiles = new Map(
     layout.tiles.map(tile => [`${tile.column},${tile.row}`, tile])
@@ -122,6 +131,7 @@ export function DeskGrid({
             isTarget={!!target && sameCell(target, { column, row })}
             isLifted={!!lifted && sameCell(lifted, { column, row })}
             onTilePointerDown={onTilePointerDown}
+            onEmptyCellClick={onEmptyCellClick}
           />
         ))
       ])}

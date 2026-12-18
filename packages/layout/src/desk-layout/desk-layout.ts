@@ -1,4 +1,6 @@
+import type { TileLayers } from '../tile/layers.ts'
 import {
+  backgroundPresetNames,
   tilePresets,
   type TilePresetName
 } from '../tile-presets/tile-presets.ts'
@@ -11,7 +13,11 @@ export const MAX_DESK_ROWS = 25
 // 0-based; column 0 is labelled A, row 0 is labelled 1.
 export type Cell = { column: number; row: number }
 
-export type DeskTile = Cell & { preset: TilePresetName }
+export type DeskTile = Cell & {
+  preset: TilePresetName
+  // A background-only preset whose background replaces the one of `preset`.
+  background?: TilePresetName
+}
 
 export type DeskLayout = {
   version: typeof DESK_LAYOUT_VERSION
@@ -26,7 +32,7 @@ export type DeskLayoutFile = {
   version: number
   columns: number
   rows: number
-  tiles: readonly (Cell & { preset: string })[]
+  tiles: readonly (Cell & { preset: string; background?: string })[]
 }
 
 export type ParseResult =
@@ -48,6 +54,31 @@ export function isValidDeskRows(value: number): boolean {
 export function isTilePresetName(value: string): value is TilePresetName {
   // Own keys only, so 'toString' or '__proto__' never pass.
   return Object.hasOwn(tilePresets, value)
+}
+
+export function isBackgroundPresetName(value: string): value is TilePresetName {
+  return isTilePresetName(value) && backgroundPresetNames.includes(value)
+}
+
+// What a tile draws: its preset, with the background chosen for it, if any.
+export function tileLayers({
+  preset,
+  background
+}: Pick<DeskTile, 'preset' | 'background'>): TileLayers {
+  const layers: TileLayers = tilePresets[preset]
+  if (!background) {
+    return layers
+  }
+  const chosen: TileLayers = tilePresets[background]
+  return { ...layers, background: chosen.background }
+}
+
+// The background-only preset that looks like the tile's background.
+export function backgroundOf(tile: DeskTile): TilePresetName | undefined {
+  const file = tileLayers(tile).background
+  return backgroundPresetNames.find(
+    name => tileLayers({ preset: name }).background === file
+  )
 }
 
 export function sameCell(a: Cell, b: Cell): boolean {
@@ -92,7 +123,8 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
 
   const tiles: DeskTile[] = []
   const taken = new Set<string>()
-  for (const [index, { column, row, preset }] of file.tiles.entries()) {
+  for (const [index, entry] of file.tiles.entries()) {
+    const { column, row, preset, background } = entry
     const at = `tiles[${index}]`
     const key = `${column},${row}`
     if (!isInGrid(file, { column, row })) {
@@ -107,9 +139,18 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
       errors.push(`${at}: unknown preset "${preset}"`)
       continue
     }
+    if (background !== undefined && !isBackgroundPresetName(background)) {
+      errors.push(`${at}: unknown background "${background}"`)
+      continue
+    }
     taken.add(key)
     // Copied field by field, so unknown fields are dropped.
-    tiles.push({ column, row, preset })
+    tiles.push({
+      column,
+      row,
+      preset,
+      ...(background !== undefined && { background })
+    })
   }
 
   if (errors.length > 0) {
@@ -178,7 +219,43 @@ export function moveTile(layout: DeskLayout, from: Cell, to: Cell): DeskLayout {
   if (!moving || sameCell(from, to)) {
     return layout
   }
-  return placeTile(removeTile(layout, from), to, moving.preset)
+  const others = layout.tiles.filter(
+    tile => !sameCell(tile, from) && !sameCell(tile, to)
+  )
+  return {
+    ...layout,
+    tiles: sortTiles([...others, { ...moving, column: to.column, row: to.row }])
+  }
+}
+
+// An empty cell and a background-only tile become the chosen background preset,
+// or empty without one. Other tiles keep their preset and always have a background.
+export function setBackground(
+  layout: DeskLayout,
+  cell: Cell,
+  background: TilePresetName | undefined
+): DeskLayout {
+  assertInGrid(layout, cell)
+  const tile = tileAt(layout, cell)
+  if (!tile || backgroundPresetNames.includes(tile.preset)) {
+    return background
+      ? placeTile(layout, cell, background)
+      : removeTile(layout, cell)
+  }
+  if (!background) {
+    return layout
+  }
+  const { column, row, preset } = tile
+  const own = tileLayers({ preset }).background
+  const next: DeskTile =
+    tileLayers({ preset: background }).background === own
+      ? { column, row, preset }
+      : { column, row, preset, background }
+  if (next.background === tile.background) {
+    return layout
+  }
+  const others = layout.tiles.filter(other => !sameCell(other, cell))
+  return { ...layout, tiles: sortTiles([...others, next]) }
 }
 
 // Removing from an empty cell changes nothing.

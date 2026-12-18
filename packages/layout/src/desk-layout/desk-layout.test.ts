@@ -5,6 +5,8 @@ import {
   isValidDeskRows,
   moveTile,
   parseDeskLayout,
+  setBackground,
+  tileLayers,
   placeTile,
   removeTile,
   tileAt,
@@ -282,5 +284,57 @@ describe('grid operations', () => {
     expect(() => moveTile(desk, cell, { column: 0, row: 0 })).toThrow(
       RangeError
     )
+  })
+})
+
+describe('setBackground', () => {
+  const cell = { column: 0, row: 0 }
+  const track = placeTile(createDesk(2, 2), cell, 'horizontal')
+
+  it('changes only the background of a tile with more layers', () => {
+    const next = setBackground(track, cell, 'blankGreen')
+    expect(next.tiles).toEqual([
+      { ...cell, preset: 'horizontal', background: 'blankGreen' }
+    ])
+    expect(tileLayers(next.tiles[0])).toEqual({
+      background: 'tile-green.png',
+      routeStraight: 'route-horizontal.png'
+    })
+  })
+
+  it('drops the field when the own background is chosen again', () => {
+    const green = setBackground(track, cell, 'blankGreen')
+    expect(setBackground(green, cell, 'blankTealReal')).toEqual(track)
+    expect(setBackground(track, cell, 'blankTealReal')).toBe(track)
+    expect(setBackground(track, cell, undefined)).toBe(track)
+  })
+
+  it('fills, changes and empties a cell without other layers', () => {
+    const filled = setBackground(createDesk(2, 2), cell, 'blankGray')
+    const changed = setBackground(filled, cell, 'blankGreen')
+    expect(changed.tiles).toEqual([{ ...cell, preset: 'blankGreen' }])
+    expect(setBackground(changed, cell, undefined).tiles).toEqual([])
+  })
+
+  it('moves with the tile and survives a file round trip', () => {
+    const green = setBackground(track, cell, 'blankGreen')
+    const moved = moveTile(green, cell, { column: 1, row: 1 })
+    expect(moved.tiles).toEqual([
+      { column: 1, row: 1, preset: 'horizontal', background: 'blankGreen' }
+    ])
+    expect(parseDeskLayout(moved)).toEqual({ ok: true, layout: moved })
+  })
+
+  it('rejects a file with a background that is not one', () => {
+    const result = parseDeskLayout({
+      version: 1,
+      columns: 2,
+      rows: 2,
+      tiles: [{ ...cell, preset: 'horizontal', background: 'vertical' }]
+    })
+    expect(result).toEqual({
+      ok: false,
+      errors: ['tiles[0]: unknown background "vertical"']
+    })
   })
 })

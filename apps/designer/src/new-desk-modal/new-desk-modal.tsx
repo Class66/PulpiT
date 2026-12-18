@@ -8,32 +8,20 @@ import {
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import {
   backgroundPresetNames,
-  tilePresets,
   type TilePresetName
 } from '@pulpit/layout/tile-presets/tile-presets.ts'
-import { Tile } from '@pulpit/layout/tile/tile.tsx'
 import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import { Dialog, DialogActions } from '@pulpit/layout/ui/dialog/dialog.tsx'
 import { NumberField } from '@pulpit/layout/ui/number-field/number-field.tsx'
+import { TilePicker } from '@pulpit/layout/ui/tile-picker/tile-picker.tsx'
 import {
-  TilePicker,
-  type TilePickerOption
-} from '@pulpit/layout/ui/tile-picker/tile-picker.tsx'
+  BACKGROUND_OPTIONS,
+  NO_TILE
+} from '../background-options/background-options.tsx'
 import styles from './new-desk-modal.module.css'
 
 const DEFAULT_COLUMNS = 12
 const DEFAULT_ROWS = 8
-// The value of the picker option that leaves the cells empty.
-const NO_TILE = ''
-
-const TILE_OPTIONS: TilePickerOption[] = [
-  { value: NO_TILE, label: 'No tile', preview: 'None' },
-  ...backgroundPresetNames.map(name => ({
-    value: name,
-    label: name,
-    preview: <Tile layers={tilePresets[name]} />
-  }))
-]
 
 type NewDeskModalProps = {
   onCancel: () => void
@@ -87,8 +75,8 @@ export function NewDeskModal({
           />
         </div>
         <TilePicker
-          label="Default tile"
-          options={TILE_OPTIONS}
+          label="Default tiles background"
+          options={BACKGROUND_OPTIONS}
           value={fill}
           onChange={setFill}
         />
