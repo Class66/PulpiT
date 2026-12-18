@@ -5,6 +5,8 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+## 1.1.0 — 2026-12-18
+
 - Desk designer: start screen, new desk of up to 75 x 25 tiles, grid with sticky row and column headers,
   automatic saving in the browser, saving to and loading from a JSON file. The tile gallery moved to the Options menu.
 - Desk designer: tile drawer; tiles are placed, moved, replaced and removed by dragging (mouse, pen and touch).
