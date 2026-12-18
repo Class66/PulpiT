@@ -57,7 +57,7 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | `PORT`        | port HTTP panelu                             | 3000               |
 | `PULSE_MS`    | czas zasilania napędu po kliknięciu [ms]     | 1000               |
 | `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                |
-| `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/layout.json   |
+| `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json   |
 
 Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
 wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).

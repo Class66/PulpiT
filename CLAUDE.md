@@ -15,7 +15,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
 Planned flow: the designer reads and writes desk files through the browser (Save desk / Load desk, `desk-layout.json`);
-the file is copied by hand to `apps/server/data/layout.json` (`LAYOUT_FILE`). The desk app runs in a browser, which
+the file is copied by hand to `apps/server/data/desk-layout.json` (`LAYOUT_FILE`). The desk app runs in a browser, which
 cannot read the disk, so it gets the layout from the server: `GET /api/layout` → desk → WebSocket `set` → z21.
 The desk file format (version 1) is in `.claude/specs/desk-designer.md` and `packages/layout/src/desk-layout`.
 

@@ -57,7 +57,7 @@ Settings are given as environment variables. The easiest way is to copy `apps/se
 | `PORT`        | HTTP port of the panel                           | 3000             |
 | `PULSE_MS`    | how long the motor is powered after a click [ms] | 1000             |
 | `GAP_MS`      | pause between consecutive turnouts [ms]          | 250              |
-| `LAYOUT_FILE` | desk layout file (relative to `apps/server`)     | data/layout.json |
+| `LAYOUT_FILE` | desk layout file (relative to `apps/server`)     | data/desk-layout.json |
 
 Default values are in `apps/server/src/config.ts`. The list of turnouts `TURNOUTS` (currently 1–4) is also
 hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.ts`).

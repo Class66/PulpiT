@@ -16,5 +16,5 @@ export const TURNOUTS = [1, 2, 3, 4]
 export const LAYOUT_FILE = path.resolve(
   import.meta.dirname,
   '..',
-  process.env.LAYOUT_FILE || 'data/layout.json'
+  process.env.LAYOUT_FILE || 'data/desk-layout.json'
 )
