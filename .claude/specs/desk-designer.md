@@ -125,7 +125,8 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   the designer passes them, the desk app will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
   `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
-  One folder per component (`button/button.tsx` + `button/button.module.css`).
+  One folder per component (`button/button.tsx` + `button/button.module.css`). `field/field.module.css` is not
+  a component: it holds the look the form fields share.
 - `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence. Built from the UI kit.
   One folder per feature (`start-screen/`, `new-desk-modal/`, `top-bar/`, `desk-editor/`, `tile-drawer/`,
   `drag-drop/`, `desk-file/`), a component next to its CSS module; only `main.tsx` and `app.tsx` stay at the root.

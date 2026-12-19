@@ -5,6 +5,9 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+- Tile gallery: each tile has its preset name under it, the controls share one look (same height, bold labels) and
+  the symbol takes at most 8 characters.
+
 ## 1.1.0 — 2026-12-18
 
 The first working version of the desk designer: build a desk from tiles in the browser, label them and save it

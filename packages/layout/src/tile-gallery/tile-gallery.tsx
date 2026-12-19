@@ -1,4 +1,5 @@
-import { useState, type ReactElement } from 'react'
+import { Fragment, useState, type ReactElement } from 'react'
+import { MAX_SYMBOL_LENGTH } from '../desk-layout/desk-layout.ts'
 import {
   BACKGROUND_FILES,
   isTurnout,
@@ -77,7 +78,7 @@ function GalleryItem({
     : () => setPressed(current => !current)
 
   return (
-    <figure className={styles.item} aria-label={name}>
+    <figure className={styles.item}>
       <div className={styles.tile}>
         <Tile
           {...props}
@@ -93,6 +94,15 @@ function GalleryItem({
           buttonLabel={name}
         />
       </div>
+      <figcaption className={styles.label}>
+        {/* Preset names are long camelCase: let them wrap between words. */}
+        {name.split(/(?=[A-Z])/).map((word, index) => (
+          <Fragment key={index}>
+            <wbr />
+            {word}
+          </Fragment>
+        ))}
+      </figcaption>
     </figure>
   )
 }
@@ -166,7 +176,13 @@ export function TileGallery(): ReactElement {
           emptyLabel={DEFAULT_LABEL}
           onChange={setSignalShuntingColor}
         />
-        <TextField label="Symbol" value={symbol} onChange={setSymbol} />
+        <TextField
+          inline
+          label="Symbol"
+          value={symbol}
+          maxLength={MAX_SYMBOL_LENGTH}
+          onChange={setSymbol}
+        />
         <Checkbox
           label="Clickable"
           checked={clickable}

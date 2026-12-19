@@ -1,4 +1,5 @@
 import { useId, type ReactElement } from 'react'
+import fieldStyles from '../field/field.module.css'
 import styles from './number-field.module.css'
 
 type NumberFieldProps = {
@@ -23,9 +24,9 @@ export function NumberField({
   const hintId = useId()
   return (
     <label className={styles.field}>
-      <span className={styles.label}>{label}</span>
+      <span className={fieldStyles.label}>{label}</span>
       <input
-        className={styles.input}
+        className={`${fieldStyles.control} ${styles.input}`}
         type="number"
         inputMode="numeric"
         min={min}

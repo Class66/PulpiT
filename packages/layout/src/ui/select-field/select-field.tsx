@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import styles from './select-field.module.css'
+import fieldStyles from '../field/field.module.css'
 
 type SelectFieldProps<T extends string> = {
   label: string
@@ -17,10 +17,10 @@ export function SelectField<T extends string>({
   onChange
 }: SelectFieldProps<T>): ReactElement {
   return (
-    <label className={styles.field}>
-      {label}
+    <label className={fieldStyles.row}>
+      <span className={fieldStyles.label}>{label}</span>
       <select
-        className={styles.select}
+        className={fieldStyles.control}
         value={value ?? ''}
         onChange={event =>
           onChange(options.find(option => option === event.target.value))
