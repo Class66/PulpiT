@@ -43,8 +43,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 4. Projektant (w budowie): `npm run dev:designer`, potem http://localhost:5174. Utwórz pulpit do
    75 x 25 kostek albo wczytaj go z pliku JSON; jest zapamiętywany w przeglądarce, a **Options → Save desk**
    pobiera go jako `desk-layout.json`. Kostki przeciągasz na siatkę z panelu po prawej a kostkę przeciągniętą
-   poza siatkę usuwasz. Kliknięcie komórki otwiera menu zmiany jej tła, a na kostce z prostym przebiegiem także
-   pole **Symbol** na oznaczenie (do 8 znaków, np. `Zw12`; puste pole usuwa napis).
+   poza siatkę usuwasz.
 
 ## Konfiguracja
 

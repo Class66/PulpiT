@@ -7,6 +7,8 @@ under the new version number, and they become the description of the GitHub rele
 
 - Tile gallery: each tile has its preset name under it, the controls share one look (same height, bold labels) and
   the symbol takes at most 8 characters.
+- Tile symbol on the diagonal shunting signal tiles (route from the top left or to the bottom right corner), drawn in
+  the free corner of the tile, and on the release button (below it) and signal substitute button (right of it) tiles.
 
 ## 1.1.0 — 2026-12-18
 

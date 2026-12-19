@@ -68,7 +68,7 @@ export function isBackgroundPresetName(value: string): value is TilePresetName {
   return isTilePresetName(value) && backgroundPresetNames.includes(value)
 }
 
-// Presets with a straight route have a place for a symbol.
+// Presets with a straight route, and diagonal shunting signal tiles, have a place for a symbol.
 export function canHaveSymbol(preset: TilePresetName): boolean {
   return symbolPlacement(tilePresets[preset]) !== undefined
 }

@@ -254,11 +254,20 @@ describe('tilePresets', () => {
     expect(buttonHitArea(layers)).toEqual({ cx: 90, cy: 24, r: 14 })
   })
 
-  it('have a place for a symbol exactly when they have a straight route', () => {
+  it('have a place for a symbol exactly with a straight route, or as listed', () => {
+    const withoutStraightRoute: string[] = [
+      'diagonalTopLeftSignalShuntingBottomLeft',
+      'diagonalBottomRightSignalShuntingBottomLeft',
+      'diagonalTopLeftOffSignalShuntingBottomLeftTeal',
+      'diagonalBottomRightOffSignalShuntingBottomLeft',
+      'buttonRelease',
+      'buttonSignalSubstitute'
+    ]
     const wrong = PRESETS.filter(
-      ([, layers]) =>
+      ([name, layers]) =>
         (symbolPlacement(layers) !== undefined) !==
-        (layers.routeStraight !== undefined)
+        (layers.routeStraight !== undefined ||
+          withoutStraightRoute.includes(name))
     ).map(([name]) => name)
     expect(wrong).toEqual([])
   })
@@ -336,7 +345,8 @@ export const presetProps = [
     routeDiagonalState: 'locked',
     signalShuntingColor: 'white',
     pressed: true,
-    clickable: true
+    clickable: true,
+    symbol: 'Tm1'
   } satisfies TileProps<typeof diagonal>,
   {
     layers: diagonal,

@@ -96,13 +96,64 @@ function byRoute(layers: TileLayers, horizontal: boolean): SymbolPlacement {
   }
 }
 
-// Only tiles with a straight route have a place for a symbol.
+// From the tile border to the text, on a tile where it sits in a corner.
+const CORNER_INSET = 12
+
+// A diagonal route from a corner with a shunting signal leaves the opposite corner free
+// (measured on route-diagonal-top-left*.png, route-diagonal-bottom-right*.png and
+// signal-shunting-diagonal-bottom-left*.png).
+function inCorner(layers: TileLayers): SymbolPlacement | undefined {
+  const route = layers.routeDiagonal
+  if (!route || !layers.signalShunting) {
+    return undefined
+  }
+  if (route.startsWith('route-diagonal-top-left')) {
+    return {
+      x: TILE_SIZE - CORNER_INSET,
+      y: TILE_SIZE - CORNER_INSET - HALF_CAP,
+      rotate: 0,
+      anchor: 'end'
+    }
+  }
+  if (route.startsWith('route-diagonal-bottom-right')) {
+    return {
+      x: CORNER_INSET,
+      y: CORNER_INSET + HALF_CAP,
+      rotate: 0,
+      anchor: 'start'
+    }
+  }
+  return undefined
+}
+
+// The release button (with its lamp on the right) takes the text below it, starting at the button's
+// left edge so a long label stays on the tile; the substitute button has it on its right.
+function byFixedButton(layers: TileLayers): SymbolPlacement | undefined {
+  const release = layers.buttonRelease && hitArea(layers.buttonRelease)
+  if (release) {
+    return {
+      x: release.cx - release.r,
+      y: release.cy + release.r + GAP + HALF_CAP,
+      rotate: 0,
+      anchor: 'start'
+    }
+  }
+  const substitute =
+    layers.buttonSignalSubstitute && hitArea(layers.buttonSignalSubstitute)
+  if (substitute) {
+    return besideButton(substitute, true)
+  }
+  return undefined
+}
+
+// Tiles with a straight route have a place for a symbol, and so do diagonal shunting signal tiles
+// and the release and substitute buttons.
 export function symbolPlacement(
   layers: TileLayers
 ): SymbolPlacement | undefined {
   const route = layers.routeStraight
   if (!route) {
-    return undefined
+    return inCorner(layers) ?? byFixedButton(layers)
   }
   const horizontal = route.startsWith('route-horizontal')
   // The round button only: a shunting signal fills its half of the tile like any other signal.

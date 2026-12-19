@@ -122,13 +122,29 @@ export type TileOptions = {
 } & SymbolProps &
   ButtonProps
 
-// A label drawn on a tile with a straight route; an empty one draws nothing.
+// A label drawn on a tile with a straight route, or in the free corner of a diagonal shunting signal
+// tile (symbolPlacement); an empty one draws nothing.
 type SymbolProps = {
   symbol?: string
 }
 
 type Field<L, K extends PropertyKey> = K extends keyof L ? L[K] : undefined
 type Present<F> = [Exclude<F, undefined>] extends [never] ? false : true
+type Or<A extends boolean, B extends boolean> = A extends true ? true : B
+type And<A extends boolean, B extends boolean> = A extends true ? B : false
+type CornerRouteDiagonal =
+  | `route-diagonal-top-left${string}`
+  | `route-diagonal-bottom-right${string}`
+type HasSymbolPlace<L> = Or<
+  Or<
+    Present<Field<L, 'routeStraight'>>,
+    Present<Field<L, 'buttonRelease'> | Field<L, 'buttonSignalSubstitute'>>
+  >,
+  And<
+    Present<Extract<Field<L, 'routeDiagonal'>, CornerRouteDiagonal>>,
+    Present<Field<L, 'signalShunting'>>
+  >
+>
 type Allow<Ok extends boolean, P> = Ok extends true
   ? P
   : { [K in keyof P]?: never }
@@ -156,7 +172,7 @@ export type TileProps<L extends TileLayers = TileLayers> = {
     Present<Field<L, 'signalShunting'>>,
     { signalShuntingColor?: SignalShuntingColor }
   > &
-  Allow<Present<Field<L, 'routeStraight'>>, SymbolProps> &
+  Allow<HasSymbolPlace<L>, SymbolProps> &
   Allow<
     Present<
       | Field<L, 'button'>
