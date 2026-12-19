@@ -23,3 +23,12 @@
 .tile {
   width: var(--tile-size);
 }
+
+.label {
+  width: var(--tile-size);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

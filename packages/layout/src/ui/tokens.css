@@ -110,7 +110,9 @@
   --drawer-resize-handle: 14px;
   --grip-width: 8px;
   --grip-height: 32px;
-  /* Compact controls: selects and small buttons. */
+  /* Form fields: text, number and select. */
+  --control-height: 2rem;
+  /* Compact controls: small buttons. */
   --control-height-sm: 1.5rem;
   --desk-header-size: 1.75rem;
   --top-bar-height: 2.25rem;
