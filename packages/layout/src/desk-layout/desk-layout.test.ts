@@ -356,8 +356,14 @@ describe('symbols', () => {
     expect(canHaveSymbol('horizontal')).toBe(true)
     expect(canHaveSymbol('verticalOffButtonGreenTopLeft')).toBe(true)
     expect(canHaveSymbol('diagonalTopLeftOff')).toBe(false)
+    expect(canHaveSymbol('diagonalTopLeftSignalShuntingBottomLeft')).toBe(true)
+    expect(
+      canHaveSymbol('diagonalBottomRightOffSignalShuntingBottomLeft')
+    ).toBe(true)
     expect(canHaveSymbol('bumperLeft')).toBe(false)
     expect(canHaveSymbol('counter')).toBe(false)
+    expect(canHaveSymbol('buttonRelease')).toBe(true)
+    expect(canHaveSymbol('buttonSignalSubstitute')).toBe(true)
     expect(canHaveSymbol('blankTealReal')).toBe(false)
   })
 

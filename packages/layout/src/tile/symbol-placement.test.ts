@@ -124,12 +124,65 @@ describe('symbolPlacement', () => {
     )
   })
 
+  describe('diagonal route with a shunting signal', () => {
+    it.each<TileLayers['routeDiagonal']>([
+      'route-diagonal-top-left.png',
+      'route-diagonal-top-left-off.png'
+    ])('is in the bottom right corner with %s', routeDiagonal => {
+      expect(
+        symbolPlacement({
+          routeDiagonal,
+          signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
+        })
+      ).toEqual({ x: 113, y: 107, rotate: 0, anchor: 'end' })
+    })
+
+    it.each<TileLayers['routeDiagonal']>([
+      'route-diagonal-bottom-right.png',
+      'route-diagonal-bottom-right-off.png'
+    ])('is in the top left corner with %s', routeDiagonal => {
+      expect(
+        symbolPlacement({
+          routeDiagonal,
+          signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
+        })
+      ).toEqual({ x: 12, y: 18, rotate: 0, anchor: 'start' })
+    })
+
+    it('has no place with a route from another corner', () => {
+      expect(
+        symbolPlacement({
+          routeDiagonal: 'route-diagonal-top-right-off.png',
+          signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
+        })
+      ).toBeUndefined()
+    })
+  })
+
+  describe('release and substitute buttons', () => {
+    it.each<TileLayers['buttonRelease']>(['button-release.png'])(
+      'is below %s, from its left edge',
+      buttonRelease => {
+        expect(
+          symbolPlacement({ background: 'tile-teal-real.png', buttonRelease })
+        ).toEqual({ x: 17, y: 53, rotate: 0, anchor: 'start' })
+      }
+    )
+
+    it('is right of the substitute button', () => {
+      expect(
+        symbolPlacement({
+          buttonSignalSubstitute: 'button-signal-substitute.png'
+        })
+      ).toEqual({ x: 49, y: 29, rotate: 0, anchor: 'start' })
+    })
+  })
+
   it.each<TileLayers>([
     { background: 'tile-teal-real.png' },
     { routeDiagonal: 'route-diagonal-top-left-off.png' },
     { bumper: 'bumper-left.png' },
-    { counter: 'counter.png' },
-    { buttonSignalSubstitute: 'button-signal-substitute.png' }
+    { counter: 'counter.png' }
   ])('has no place without a straight route: %o', layers => {
     expect(symbolPlacement(layers)).toBeUndefined()
   })

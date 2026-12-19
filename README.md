@@ -43,8 +43,7 @@ The project is an npm monorepo (workspaces) with three apps and one shared packa
 4. Designer (in progress): `npm run dev:designer`, then http://localhost:5174. Create a desk of up to
    75 x 25 tiles or load one from a JSON file; it is kept in the browser and **Options → Save desk**
    downloads it as `desk-layout.json`. Drag tiles from the panel on the right onto the grid and drag a tile
-   off the grid to remove it. Escape cancels a drag; near the edge of the grid the desk scrolls by itself. Click a cell to change its background and, on a tile
-   with a straight route, its **Symbol** (a label of up to 8 characters, e.g. `Zw12`; an empty field removes it).
+   off the grid to remove it. Escape cancels a drag; near the edge of the grid the desk scrolls by itself.
 
 ## Configuration
 
@@ -69,7 +68,7 @@ Turnout numbering and DCC addresses are described in detail in [README_tech.md](
 A desk is built from square tiles. Each tile is the `Tile` component from `packages/layout/src/tile/`:
 up to eight graphics stacked on top of each other (background, bumper, diagonal route, straight route,
 button, main signal, repeater signal, shunting signal). Route states, signal colours and pressing a button
-are props, so one tile shows every state. A tile with a straight route can also show a label (the `symbol` prop):
+are props, so one tile shows every state. A tile with a straight route, a diagonal shunting signal, or a release or substitute button can also show a label (the `symbol` prop):
 the symbol of a signal, turnout, track or button. The tile places it clear of the graphics. The font is u_DIN 1451 Mittelschrift under the SIL Open Font License 1.1
 (`packages/layout/assets/fonts/`, licence in `OFL.txt` next to it). Ready-made tiles (presets) are entries in
 `packages/layout/src/tile-presets/tile-presets.ts`. The full specification is in

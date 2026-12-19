@@ -10,6 +10,13 @@ const diagonal = {
   routeDiagonal: 'route-diagonal-top-left-off.png',
   signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
 } as const
+const diagonalOnly = {
+  routeDiagonal: 'route-diagonal-top-left-off.png'
+} as const
+const diagonalFromOtherCorner = {
+  routeDiagonal: 'route-diagonal-top-right-off.png',
+  signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
+} as const
 const plain = { routeStraight: 'route-horizontal.png' } as const
 const withButton = {
   routeStraight: 'route-horizontal-off.png',
@@ -68,7 +75,10 @@ const withSymbols = [
     layers: withButton,
     symbol: 'A',
     pressed: true
-  } satisfies TileProps<typeof withButton>
+  } satisfies TileProps<typeof withButton>,
+  { layers: diagonal, symbol: 'Tm1bc' } satisfies TileProps<typeof diagonal>,
+  { layers: release, symbol: 'Zw' } satisfies TileProps<typeof release>,
+  { layers: substitute, symbol: 'S1' } satisfies TileProps<typeof substitute>
 ]
 
 const wide: TileProps<TileLayers> = {
@@ -150,10 +160,15 @@ const rejected = [
     routeDiagonalState: 'set'
   } satisfies TileProps<typeof plus>,
   {
-    layers: diagonal,
-    // @ts-expect-error a symbol needs a straight route
+    layers: diagonalOnly,
+    // @ts-expect-error a symbol needs a straight route or a corner shunting signal
     symbol: 'A'
-  } satisfies TileProps<typeof diagonal>
+  } satisfies TileProps<typeof diagonalOnly>,
+  {
+    layers: diagonalFromOtherCorner,
+    // @ts-expect-error the shunting signal fills the free corner
+    symbol: 'A'
+  } satisfies TileProps<typeof diagonalFromOtherCorner>
 ]
 
 const badLayers = [

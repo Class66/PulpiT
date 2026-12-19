@@ -100,7 +100,8 @@ table for buttons with a fixed position).
 ## Symbol (layer 13)
 
 - A label (the symbol of a signal, turnout, track or button) drawn on top of every layer, only on a tile with a
-  straight route; elsewhere it is not drawn and the prop is a compile error. An empty or blank `symbol` draws nothing.
+  straight route, with a diagonal route `route-diagonal-top-left*` / `route-diagonal-bottom-right*` and a shunting
+  signal, or with a release or substitute button; elsewhere it is not drawn and the prop is a compile error. An empty or blank `symbol` draws nothing.
   The desk allows 1–8 characters (`MAX_SYMBOL_LENGTH` in `desk-layout.ts`); the tile draws whatever it gets.
 - Font u_DIN 1451 Mittelschrift (SIL OFL 1.1, `packages/layout/assets/fonts/DIN1451Mittelschrift.woff2`, licence in
   `OFL.txt` next to it), 16 units in the 125×125 grid (`--font-size-tile-symbol`), black (`--color-tile-symbol`). An SVG
@@ -114,6 +115,10 @@ table for buttons with a fixed position).
 | horizontal route + `button` | level with the button, beside it on the side with more room (button on the left → text to its right) |
 | vertical route, no `button` | turned −90° (reads upwards), just left of the route, centred down the tile; right of it when the left is taken |
 | vertical route + `button` | turned −90°, in the button's column, just below or above it, where there is more room |
+| no straight route, `route-diagonal-top-left*` + `signalShunting` | level, in the bottom right corner, 12 from both borders, ending there |
+| no straight route, `route-diagonal-bottom-right*` + `signalShunting` | level, in the top left corner, 12 from both borders, starting there |
+| no straight route, `buttonRelease` | level, just below the button, starting at its left edge (centred, a long label would leave the tile) |
+| no straight route, `buttonSignalSubstitute` | level with the button, just right of it |
 
 - A shunting signal fills its half of the tile, so it counts as a signal here, not as a button.
 - Plus marks are ignored and the text is never squeezed: a long label (up to 8 wide capitals) may reach a plus mark
@@ -135,7 +140,7 @@ type TileProps = {
   clickable?: boolean // default false
   onPress?: () => void
   buttonLabel?: string // aria-label of the clickable area, default 'Button'
-  symbol?: string // layer 13, only with a straight route
+  symbol?: string // layer 13: straight route, corner diagonal route + shunting signal, release or substitute button
 }
 ```
 

@@ -79,7 +79,8 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   once; the menu closes on Esc, a press outside it, scrolling or resizing.
 - Only the background changes. A background-only tile or an empty cell takes the chosen background preset,
   **None** empties the cell. A tile with more layers keeps its preset (and symbol) and has no **None**.
-- On a tile with a straight route (`canHaveSymbol`) the menu also has a **Symbol** text field: up to 8 characters,
+- On a tile with a straight route, a diagonal shunting signal tile with a free corner, or a release or substitute
+  button (`canHaveSymbol`), the menu also has a **Symbol** text field: up to 8 characters,
   applied on every keystroke (`setSymbol`). An empty or blank value removes the symbol; control characters are
   dropped. The tile draws it (`symbol` layer in `.claude/skills/tile/layers.md`).
 - A symbol moves with its tile and survives a background change; a tile replaced by another preset loses it.
@@ -113,7 +114,7 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   An unknown or not background-only name is rejected.
 - A tile may have `symbol`, a label of 1 to 8 characters (UTF-16 units, as an input's `maxLength` counts them), not
   blank, without control characters, e.g. `{ "column": 0, "row": 2, "preset": "horizontalOff", "symbol": "Zw12" }`.
-  Rejected: any other value, and a symbol on a preset without a straight route.
+  Rejected: any other value, and a symbol on a preset without a place for it (`canHaveSymbol`).
 - Later versions (e.g. turnout addresses for the desk app) add a new `version`; out of scope now.
 
 ## Where the code goes
