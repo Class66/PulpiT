@@ -1,0 +1,15 @@
+/* The native arrow cannot be moved, so it is drawn as a background image. */
+.select {
+  appearance: none;
+  /* Room for the arrow, so a long value does not run under it. */
+  padding-right: var(--space-8);
+  background: var(--color-surface) var(--select-arrow) no-repeat right
+    var(--select-arrow-inset) center / var(--select-arrow-size);
+}
+
+/* Background images are unreliable there; the system arrow is not. */
+@media (forced-colors: active) {
+  .select {
+    appearance: auto;
+  }
+}

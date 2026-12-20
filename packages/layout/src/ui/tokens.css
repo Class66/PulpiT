@@ -112,6 +112,10 @@
   --grip-height: 32px;
   /* Form fields: text, number and select. */
   --control-height: 2rem;
+  /* A data URI cannot read variables, so the stroke repeats --color-text. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E");
+  --select-arrow-size: 12px;
+  --select-arrow-inset: 8px;
   /* Compact controls: small buttons. */
   --control-height-sm: 1.5rem;
   --desk-header-size: 1.75rem;
