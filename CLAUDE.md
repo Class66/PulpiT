@@ -37,6 +37,8 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Before changing any file, create a branch from an up-to-date `main` (stay on the current one if it already belongs to this task). Name it `type/short-description` in kebab-case, with type `feat`, `fix`, `docs`, `chore`, `ci`, `refactor` or `assets`. `release-X.Y.Z` branches come from the release workflow only.
 - Inject dependencies (as in `createTurnouts({ z21, ... })`) so modules stay testable without hardware.
 - Run `npm run format` after edits.
+- After every finished implementation, before reporting, committing or pushing, run the `code-critic` subagent
+  (`.claude/agents/code-critic.md`) on the change and act on its report. Skip it only for docs-only changes.
 - Code comments are in English, short, only where intent is not obvious. User-facing docs are in Polish.
 
 ## Task Complexity
