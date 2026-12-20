@@ -3,7 +3,6 @@ import styles from './tile-picker.module.css'
 
 export type TilePickerOption = {
   value: string
-  // Read by screen readers and shown on hover; the preview is what is seen.
   label: string
   preview: ReactNode
 }
@@ -44,11 +43,7 @@ export function TilePicker({
         }
       >
         {options.map(option => (
-          <label
-            key={option.value}
-            className={styles.option}
-            title={option.label}
-          >
+          <label key={option.value} className={styles.option}>
             <input
               className={styles.input}
               type="radio"
