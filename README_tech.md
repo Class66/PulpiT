@@ -1,4 +1,4 @@
-# PulpiT - dokumentacja techniczna
+# Dokumentacja techniczna
 
 Opis dla osób, które rozwijają program albo chcą go dokładniej skonfigurować. Instrukcja dla użytkownika jest
 w [README_PL.md](README_PL.md).
