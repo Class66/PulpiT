@@ -1,7 +1,17 @@
 import clsx from 'clsx'
-import { memo, type PointerEvent, type ReactElement, type Ref } from 'react'
+import {
+  memo,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref
+} from 'react'
 import { columnLabel } from '../desk-layout/column-label.ts'
 import {
+  isValidDeskColumns,
+  isValidDeskRows,
+  MAX_DESK_COLUMNS,
+  MAX_DESK_ROWS,
   sameCell,
   tileLayers,
   type Cell,
@@ -9,6 +19,7 @@ import {
   type DeskTile
 } from '../desk-layout/desk-layout.ts'
 import { Tile } from '../tile/tile.tsx'
+import { HeaderButton } from '../ui/header-button/header-button.tsx'
 import styles from './desk-grid.module.css'
 
 type TilePointerHandler = (
@@ -17,6 +28,8 @@ type TilePointerHandler = (
 ) => void
 
 type CellClickHandler = (cell: Cell, element: HTMLElement) => void
+
+type HeaderClickHandler = (index: number, element: HTMLElement) => void
 
 type DeskGridProps = {
   layout: DeskLayout
@@ -27,6 +40,10 @@ type DeskGridProps = {
   lifted?: Cell
   onTilePointerDown?: TilePointerHandler
   onEmptyCellClick?: CellClickHandler
+  onAddColumn?: () => void
+  onAddRow?: () => void
+  onColumnHeaderClick?: HeaderClickHandler
+  onRowHeaderClick?: HeaderClickHandler
 }
 
 type DeskCellProps = {
@@ -42,6 +59,68 @@ type DeskCellProps = {
 
 function indexes(count: number): number[] {
   return Array.from({ length: count }, (_, index) => index)
+}
+
+function headerLabel(
+  label: string,
+  name: string,
+  index: number,
+  onClick: HeaderClickHandler | undefined
+): ReactNode {
+  if (!onClick) {
+    return label
+  }
+  return (
+    <HeaderButton
+      aria-label={name}
+      onClick={event => onClick(index, event.currentTarget)}
+    >
+      {label}
+    </HeaderButton>
+  )
+}
+
+type AddButtonProps = {
+  line: 'column' | 'row'
+  max: number
+  canAdd: boolean
+  onClick?: () => void
+}
+
+// The + that adds a column or row at the end of the desk.
+function AddButton({
+  line,
+  max,
+  canAdd,
+  onClick
+}: AddButtonProps): ReactElement {
+  const label = `Add ${line}`
+  return (
+    <HeaderButton
+      aria-label={label}
+      title={canAdd ? label : `At most ${max} ${line}s`}
+      disabled={!canAdd}
+      onClick={onClick}
+    >
+      +
+    </HeaderButton>
+  )
+}
+
+// The tracks of one direction: the header, the cells and the + button.
+function gridTracks(
+  cells: number,
+  hasHeader: boolean,
+  hasAddButton: boolean
+): string {
+  const header = 'var(--desk-header-size)'
+  return [
+    hasHeader && header,
+    `repeat(${cells}, var(--tile-size))`,
+    hasAddButton && header
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 // Memoized: moving the drop target changes two cells, not all of them.
@@ -90,21 +169,30 @@ export function DeskGrid({
   target,
   lifted,
   onTilePointerDown,
-  onEmptyCellClick
+  onEmptyCellClick,
+  onAddColumn,
+  onAddRow,
+  onColumnHeaderClick,
+  onRowHeaderClick
 }: DeskGridProps): ReactElement {
   const tiles = new Map(
     layout.tiles.map(tile => [`${tile.column},${tile.row}`, tile])
   )
   const columns = indexes(layout.columns)
   const rows = indexes(layout.rows)
-  const header = showHeaders ? 'var(--desk-header-size) ' : ''
+  const hasAddColumn = showHeaders && !!onAddColumn
+  const hasAddRow = showHeaders && !!onAddRow
 
   return (
     <div
       className={styles.grid}
       style={{
-        gridTemplateColumns: `${header}repeat(${layout.columns}, var(--tile-size))`,
-        gridTemplateRows: `${header}repeat(${layout.rows}, var(--tile-size))`
+        gridTemplateColumns: gridTracks(
+          layout.columns,
+          showHeaders,
+          hasAddColumn
+        ),
+        gridTemplateRows: gridTracks(layout.rows, showHeaders, hasAddRow)
       }}
       aria-label={`Desk, ${layout.columns} columns by ${layout.rows} rows`}
     >
@@ -112,13 +200,33 @@ export function DeskGrid({
       {showHeaders &&
         columns.map(column => (
           <div key={`column-${column}`} className={styles.columnHeader}>
-            {columnLabel(column)}
+            {headerLabel(
+              columnLabel(column),
+              `Column ${columnLabel(column)}`,
+              column,
+              onColumnHeaderClick
+            )}
           </div>
         ))}
+      {hasAddColumn && (
+        <div className={styles.columnHeader}>
+          <AddButton
+            line="column"
+            max={MAX_DESK_COLUMNS}
+            canAdd={isValidDeskColumns(layout.columns + 1)}
+            onClick={onAddColumn}
+          />
+        </div>
+      )}
       {rows.map(row => [
         showHeaders && (
           <div key={`row-${row}`} className={styles.rowHeader}>
-            {row + 1}
+            {headerLabel(
+              String(row + 1),
+              `Row ${row + 1}`,
+              row,
+              onRowHeaderClick
+            )}
           </div>
         ),
         ...columns.map(column => (
@@ -133,8 +241,20 @@ export function DeskGrid({
             onTilePointerDown={onTilePointerDown}
             onEmptyCellClick={onEmptyCellClick}
           />
-        ))
+        )),
+        // Keeps the next row from flowing into the + column.
+        hasAddColumn && <div key={`row-end-${row}`} />
       ])}
+      {hasAddRow && (
+        <div className={styles.rowHeader}>
+          <AddButton
+            line="row"
+            max={MAX_DESK_ROWS}
+            canAdd={isValidDeskRows(layout.rows + 1)}
+            onClick={onAddRow}
+          />
+        </div>
+      )}
     </div>
   )
 }

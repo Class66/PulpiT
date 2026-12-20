@@ -43,7 +43,8 @@ The project is an npm monorepo (workspaces) with three apps and one shared packa
 4. Designer (in progress): `npm run dev:designer`, then http://localhost:5174. Create a desk of up to
    75 x 25 tiles or load one from a JSON file; it is kept in the browser and **Options → Save desk**
    downloads it as `desk-layout.json`. Drag tiles from the panel on the right onto the grid and drag a tile
-   off the grid to remove it. Escape cancels a drag; near the edge of the grid the desk scrolls by itself.
+   off the grid to remove it. **+** after the last column and below the last row adds a column or row of
+   tiles with the default background of the desk; clicking a column or row header deletes it. Escape cancels a drag; near the edge of the grid the desk scrolls by itself.
 
 ## Configuration
 

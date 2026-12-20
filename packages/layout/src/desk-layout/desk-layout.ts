@@ -27,6 +27,9 @@ export type DeskLayout = {
   version: typeof DESK_LAYOUT_VERSION
   columns: number
   rows: number
+  // The background-only preset of the cells of an added column or row; null leaves them empty.
+  // Desks saved before the field existed copy the neighbouring cell instead.
+  fill?: TilePresetName | null
   // Sorted by row, then column; at most one tile per cell.
   tiles: readonly DeskTile[]
 }
@@ -36,6 +39,7 @@ export type DeskLayoutFile = {
   version: number
   columns: number
   rows: number
+  fill?: string | null
   tiles: readonly (Cell & {
     preset: string
     background?: string
@@ -167,6 +171,13 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
     )
   }
 
+  const { fill } = file
+  const fillValid =
+    fill === undefined || fill === null || isBackgroundPresetName(fill)
+  if (!fillValid) {
+    errors.push(`fill: unknown background "${fill}"`)
+  }
+
   const tiles: DeskTile[] = []
   const taken = new Set<string>()
   for (const [index, entry] of file.tiles.entries()) {
@@ -204,7 +215,8 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
     tiles.push(deskTile({ column, row, preset, background, symbol }))
   }
 
-  if (errors.length > 0) {
+  // !fillValid already added an error; testing it here narrows the type of fill.
+  if (!fillValid || errors.length > 0) {
     return { ok: false, errors }
   }
 
@@ -214,6 +226,7 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
       version: DESK_LAYOUT_VERSION,
       columns: file.columns,
       rows: file.rows,
+      ...(fill !== undefined && { fill }),
       tiles: sortTiles(tiles)
     }
   }
@@ -235,7 +248,13 @@ export function createDesk(
         preset: fill
       }))
     : []
-  return { version: DESK_LAYOUT_VERSION, columns, rows, tiles }
+  return {
+    version: DESK_LAYOUT_VERSION,
+    columns,
+    rows,
+    fill: fill ?? null,
+    tiles
+  }
 }
 
 export function tileAt(layout: DeskLayout, cell: Cell): DeskTile | undefined {
@@ -325,6 +344,89 @@ export function setSymbol(
     return layout
   }
   return putTile(layout, deskTile({ ...tile, symbol }))
+}
+
+// The background-only tiles of new cells, each given with the cell it grows out of.
+function newTiles(
+  layout: DeskLayout,
+  cells: readonly { cell: Cell; neighbour: Cell }[]
+): DeskTile[] {
+  return cells.flatMap(({ cell, neighbour }) => {
+    let preset = layout.fill
+    if (preset === undefined) {
+      const tile = tileAt(layout, neighbour)
+      preset = tile && backgroundOf(tile)
+    }
+    return preset ? [{ ...cell, preset }] : []
+  })
+}
+
+// The new column comes after the last one, filled as described at DeskLayout.fill.
+export function addColumn(layout: DeskLayout): DeskLayout {
+  const columns = layout.columns + 1
+  if (!isValidDeskColumns(columns)) {
+    throw new RangeError(`A desk has at most ${MAX_DESK_COLUMNS} columns`)
+  }
+  const added = newTiles(
+    layout,
+    Array.from({ length: layout.rows }, (_, row) => ({
+      cell: { column: layout.columns, row },
+      neighbour: { column: layout.columns - 1, row }
+    }))
+  )
+  return { ...layout, columns, tiles: sortTiles([...layout.tiles, ...added]) }
+}
+
+// The new row comes after the last one, filled as described at DeskLayout.fill.
+export function addRow(layout: DeskLayout): DeskLayout {
+  const rows = layout.rows + 1
+  if (!isValidDeskRows(rows)) {
+    throw new RangeError(`A desk has at most ${MAX_DESK_ROWS} rows`)
+  }
+  const added = newTiles(
+    layout,
+    Array.from({ length: layout.columns }, (_, column) => ({
+      cell: { column, row: layout.rows },
+      neighbour: { column, row: layout.rows - 1 }
+    }))
+  )
+  return { ...layout, rows, tiles: sortTiles([...layout.tiles, ...added]) }
+}
+
+export function tilesInColumn(layout: DeskLayout, column: number): number {
+  return layout.tiles.filter(tile => tile.column === column).length
+}
+
+export function tilesInRow(layout: DeskLayout, row: number): number {
+  return layout.tiles.filter(tile => tile.row === row).length
+}
+
+// Its tiles are dropped; the tiles to the right move one column left.
+export function removeColumn(layout: DeskLayout, column: number): DeskLayout {
+  assertInGrid(layout, { column, row: 0 })
+  const columns = layout.columns - 1
+  if (!isValidDeskColumns(columns)) {
+    throw new RangeError(`A desk has at least ${MIN_DESK_SIZE} column`)
+  }
+  const tiles = layout.tiles
+    .filter(tile => tile.column !== column)
+    .map(tile =>
+      tile.column > column ? { ...tile, column: tile.column - 1 } : tile
+    )
+  return { ...layout, columns, tiles: sortTiles(tiles) }
+}
+
+// Its tiles are dropped; the tiles below move one row up.
+export function removeRow(layout: DeskLayout, row: number): DeskLayout {
+  assertInGrid(layout, { column: 0, row })
+  const rows = layout.rows - 1
+  if (!isValidDeskRows(rows)) {
+    throw new RangeError(`A desk has at least ${MIN_DESK_SIZE} row`)
+  }
+  const tiles = layout.tiles
+    .filter(tile => tile.row !== row)
+    .map(tile => (tile.row > row ? { ...tile, row: tile.row - 1 } : tile))
+  return { ...layout, rows, tiles: sortTiles(tiles) }
 }
 
 // Removing from an empty cell changes nothing.

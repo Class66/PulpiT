@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  addColumn,
+  addRow,
+  backgroundOf,
   canHaveSymbol,
+  removeColumn,
+  removeRow,
+  tilesInColumn,
+  tilesInRow,
   createDesk,
   isValidDeskColumns,
   isValidDeskRows,
@@ -178,6 +185,7 @@ describe('createDesk', () => {
       version: 1,
       columns: 12,
       rows: 8,
+      fill: null,
       tiles: []
     })
   })
@@ -454,5 +462,126 @@ describe('symbols', () => {
     expect(errorsOf(fileWith('bumperLeft', 'A'))).toEqual([
       'tiles[0]: preset "bumperLeft" cannot have a symbol'
     ])
+  })
+})
+
+describe('adding and removing columns and rows', () => {
+  // 3 x 3: A1 bumper, B2 horizontal with a symbol and background, C3 horizontal.
+  const desk: DeskLayout = {
+    version: 1,
+    columns: 3,
+    rows: 3,
+    tiles: [
+      { column: 0, row: 0, preset: 'bumperLeft' },
+      {
+        column: 1,
+        row: 1,
+        preset: 'horizontal',
+        background: 'blankLightTeal',
+        symbol: 'Zw1'
+      },
+      { column: 2, row: 2, preset: 'horizontal' }
+    ]
+  }
+
+  it('fills an added column and row with the fill of the desk', () => {
+    const filled: DeskLayout = { ...desk, fill: 'blankGray' }
+    expect(addColumn(filled).columns).toBe(4)
+    expect(addColumn(filled).tiles.filter(tile => tile.column === 3)).toEqual(
+      [0, 1, 2].map(row => ({ column: 3, row, preset: 'blankGray' }))
+    )
+    expect(addRow(filled).rows).toBe(4)
+    expect(addRow(filled).tiles.filter(tile => tile.row === 3)).toEqual(
+      [0, 1, 2].map(column => ({ column, row: 3, preset: 'blankGray' }))
+    )
+  })
+
+  it('leaves the added cells empty on a desk without tiles', () => {
+    expect(addColumn(createDesk(2, 2)).tiles).toEqual([])
+    expect(addRow(createDesk(2, 2)).tiles).toEqual([])
+  })
+
+  it('copies the neighbouring background on a desk without a fill', () => {
+    // Only C3 borders the new cells; B2 and A1 are further in.
+    expect(addColumn(desk).tiles.filter(tile => tile.column === 3)).toEqual([
+      { column: 3, row: 2, preset: backgroundOf(desk.tiles[2]!) }
+    ])
+    expect(addRow(desk).tiles.filter(tile => tile.row === 3)).toEqual([
+      { column: 2, row: 3, preset: backgroundOf(desk.tiles[2]!) }
+    ])
+  })
+
+  it('keeps the fill in a file and rejects an unknown one', () => {
+    const file = { version: 1, columns: 1, rows: 1, tiles: [] }
+    for (const fill of ['blankGray', null]) {
+      expect(parseDeskLayout({ ...file, fill })).toEqual({
+        ok: true,
+        layout: { ...file, fill }
+      })
+    }
+    expect(errorsOf({ ...file, fill: 'horizontal' })).toEqual([
+      'fill: unknown background "horizontal"'
+    ])
+  })
+
+  it('adds up to the size limits', () => {
+    expect(addColumn(createDesk(74, 1)).columns).toBe(75)
+    expect(() => addColumn(createDesk(75, 1))).toThrow(RangeError)
+    expect(addRow(createDesk(1, 24)).rows).toBe(25)
+    expect(() => addRow(createDesk(1, 25))).toThrow(RangeError)
+  })
+
+  it('counts the tiles in a column and a row', () => {
+    expect(tilesInColumn(desk, 1)).toBe(1)
+    expect(tilesInRow(desk, 2)).toBe(1)
+    expect(tilesInColumn(addColumn(desk), 3)).toBe(1)
+  })
+
+  it('removes a column and moves the tiles to its right one column left', () => {
+    expect(removeColumn(desk, 1)).toEqual({
+      ...desk,
+      columns: 2,
+      tiles: [
+        { column: 0, row: 0, preset: 'bumperLeft' },
+        { column: 1, row: 2, preset: 'horizontal' }
+      ]
+    })
+  })
+
+  it('removes a row and moves the tiles below one row up, keeping their fields', () => {
+    expect(removeRow(desk, 0)).toEqual({
+      ...desk,
+      rows: 2,
+      tiles: [
+        { ...desk.tiles[1], row: 0 },
+        { column: 2, row: 1, preset: 'horizontal' }
+      ]
+    })
+  })
+
+  it('keeps the tiles sorted after a removal', () => {
+    const layout: DeskLayout = {
+      version: 1,
+      columns: 3,
+      rows: 2,
+      tiles: [
+        { column: 2, row: 0, preset: 'horizontal' },
+        { column: 0, row: 1, preset: 'horizontal' }
+      ]
+    }
+    expect(removeRow(layout, 0).tiles).toEqual([
+      { column: 0, row: 0, preset: 'horizontal' }
+    ])
+    expect(removeColumn(layout, 1).tiles).toEqual([
+      { column: 1, row: 0, preset: 'horizontal' },
+      { column: 0, row: 1, preset: 'horizontal' }
+    ])
+  })
+
+  it('refuses to remove the last column or row, or one outside the grid', () => {
+    expect(() => removeColumn(createDesk(1, 3), 0)).toThrow(RangeError)
+    expect(() => removeRow(createDesk(3, 1), 0)).toThrow(RangeError)
+    expect(() => removeColumn(desk, 3)).toThrow(RangeError)
+    expect(() => removeRow(desk, -1)).toThrow(RangeError)
   })
 })

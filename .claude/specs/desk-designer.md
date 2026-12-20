@@ -40,6 +40,11 @@ When a desk exists, New desk and Load desk first ask for confirmation in a modal
 - Header bars are black with white labels and stay visible while the grid scrolls (sticky).
   Rows: `1` ... `25`. Columns as in a spreadsheet: `A` ... `Z`, `AA` ... `AZ`, `BA` ... `BW` (column 75).
 - A desk larger than the window scrolls in both directions.
+- A **+** after the last column header and below the last row header adds a column or row at the end;
+  it is disabled at 75 columns or 25 rows. The new cells get the background chosen in New desk (`fill`).
+- Clicking a column or row header opens a menu with **Delete column C** / **Delete row 3**. A column or row with
+  tiles asks for confirmation first; the tiles after it move one column left or one row up. The last column
+  or row cannot be deleted.
 
 ## Tile drawer
 
@@ -110,6 +115,9 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 - Rejected: `version` other than 1, `columns` not from 1 to 75, `rows` not from 1 to 25,
   a tile outside the grid, two tiles in one cell, an unknown preset.
 - Unknown extra fields are dropped, not copied.
+- A desk may have `fill`, the background-only preset of the cells of an added column or row; `null` leaves them
+  empty. Without the field (an older file) each new cell copies the background of the cell beside it.
+  An unknown or not background-only name is rejected.
 - A tile may have `background`, the name of a background-only preset that replaces the preset's own background.
   An unknown or not background-only name is rejected.
 - A tile may have `symbol`, a label of 1 to 8 characters (UTF-16 units, as an input's `maxLength` counts them), not
