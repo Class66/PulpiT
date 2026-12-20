@@ -3,9 +3,10 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-blur);
   color: var(--color-text);
-  box-shadow: var(--shadow-dialog);
+  box-shadow: var(--glass-shine), var(--shadow-dialog);
 }
 
 .dialog::backdrop {

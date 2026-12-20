@@ -5,6 +5,7 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+- Controls (buttons, fields, menus, dialogs, desk headers, drawer handle) have a subtle glass look.
 - Desk designer: **+** after the last column and below the last row adds a column or row of tiles at the end;
   clicking a column or row header deletes it (with confirmation when it holds tiles). Added cells get the default
   background chosen in New desk, which the desk file now keeps.

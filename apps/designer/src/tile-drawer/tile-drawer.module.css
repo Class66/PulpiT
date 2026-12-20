@@ -36,7 +36,8 @@
   align-items: center;
   justify-content: center;
   width: var(--drawer-resize-handle);
-  background: var(--color-surface-hover);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shine);
   cursor: col-resize;
   touch-action: none;
 }
@@ -56,7 +57,7 @@
 .resize:hover,
 .resize:focus-visible,
 .resizing {
-  background: var(--color-overlay-hover);
+  background: var(--glass-surface-hover);
 }
 
 .resize:focus-visible {

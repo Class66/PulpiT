@@ -48,6 +48,39 @@
   --color-cell: var(--gray-200);
   --color-cell-border: var(--gray-300);
 
+  /*
+   * Glass: a top-lit translucent fill, a bright upper edge and, on floating panels, a blur.
+   * Gradients are used as background images, so a colour under them shows through.
+   */
+  --glass-surface: linear-gradient(
+    rgb(255 255 255 / 90%),
+    rgb(225 231 231 / 65%)
+  );
+  --glass-surface-hover: linear-gradient(
+    rgb(255 255 255 / 95%),
+    rgb(205 214 214 / 75%)
+  );
+  --glass-primary: linear-gradient(rgb(78 82 82 / 92%), rgb(17 17 17 / 92%));
+  --glass-primary-hover: linear-gradient(
+    rgb(106 110 110 / 92%),
+    rgb(40 40 40 / 92%)
+  );
+  /* Over dark or coloured ground: the top bar and the desk headers. */
+  --glass-overlay: linear-gradient(
+    rgb(255 255 255 / 22%),
+    rgb(255 255 255 / 4%)
+  );
+  --glass-overlay-hover: linear-gradient(
+    rgb(255 255 255 / 40%),
+    rgb(255 255 255 / 15%)
+  );
+  --glass-panel: rgb(255 255 255 / 82%);
+  --glass-blur: blur(12px) saturate(140%);
+  --glass-shine: inset 0 1px 0 rgb(255 255 255 / 80%);
+  --glass-shine-soft: inset 0 1px 0 rgb(255 255 255 / 30%);
+  --glass-drop: 0 1px 3px rgb(0 0 0 / 18%);
+  --glass-well: inset 0 1px 3px rgb(0 0 0 / 12%);
+
   /* Spacing: padding, margin, gap. */
   --space-1: 2px;
   --space-2: 4px;
@@ -116,13 +149,35 @@
   --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E");
   --select-arrow-size: 12px;
   --select-arrow-inset: 8px;
+  --checkbox-size: 1rem;
+  /* The stroke repeats --color-on-primary. */
+  --checkbox-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
   /* Compact controls: small buttons. */
   --control-height-sm: 1.5rem;
   --desk-header-size: 1.75rem;
   --top-bar-height: 2.25rem;
-  --dialog-width: 420px;
+  --dialog-width: 440px;
   --menu-min-width: 180px;
   --content-width-narrow: 520px;
   --scroll-max-height: 50vh;
   --page-offset-top: 15vh;
+}
+
+/* Gradients survive forced colours and would hide the system text colour. */
+@media (forced-colors: active) {
+  :root {
+    --glass-surface: none;
+    --glass-surface-hover: none;
+    --glass-primary: none;
+    --glass-primary-hover: none;
+    --glass-overlay: none;
+    --glass-overlay-hover: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-panel: var(--color-surface);
+    --glass-blur: none;
+  }
 }

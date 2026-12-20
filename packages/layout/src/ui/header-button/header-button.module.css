@@ -3,14 +3,14 @@
   height: 100%;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: var(--glass-overlay);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
 .button:hover:not(:disabled) {
-  background: var(--color-overlay-hover);
+  background: var(--glass-overlay-hover);
 }
 
 /* Drawn inside, so the neighbouring headers do not cover it. */
