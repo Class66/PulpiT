@@ -5,6 +5,7 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+- Desk designer: the thumbnails in the tile menu and the New desk dialog no longer show a tooltip on hover.
 - Tile gallery: each tile has its preset name under it, the controls share one look (same height, bold labels) and
   the symbol takes at most 8 characters.
 - Tile symbol on the diagonal shunting signal tiles (route from the top left or to the bottom right corner), drawn in
