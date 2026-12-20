@@ -6,163 +6,105 @@
 
 <a href="https://github.com/Class66/PulpiT/blob/main/README.md"><code>English version **HERE**</code></a><br>
 
-Jest to aplikacja do sterowania zwrotnicami oraz podawaniem sygnałów na semafory w zależności od ustalonego przebiegu. Syganły na semaforach obsługiwane są przez zewnętrzną aplikację SemafoR.<br>
+PulpiT to program, który symuluje prawdziwy pulpit nastawczy. Pozwala zatwierdzać i utwierdzać przebiegi,
+przestawiać zwrotnice i podawać sygnały na semaforach w sposób, który wcześniej skonfigurujesz. Sygnały
+na semaforach wyświetla osobny program SemafoR.
 
-Po zadaniu wybranego przebiegu i jego zatwierdzeniu, program wysyła odpowiednie sygnały do sterownika Lenz, który ustawia wybrane zwrotnice w zadane przełożenie a następnie po ich przełożeniu wysyła odpowiedni sygnał do aplikacji SemafoR żądaniem wyświetlenia odpowiednich wskazań na semaforach.
+**Uwaga**: żeby semafory pokazywały sygnały, program SemafoR musi być uruchomiony wcześniej. Wystarczy jego
+serwer, strona do ręcznego ustawiania semaforów nie jest potrzebna.
 
-**Uwaga**: Aby wskazania na semaforach zostały poprawnie ustawione, aplikacja SemafoR musi być wcześniej uruchomiona. Wystarczy uruchomić jej serwer - bez konieczności uruchamiania aplikacji web służącej do samego ustawiania sygnałów semaforów (UI).
+## Czego potrzebujesz
 
-## Wymagania i sprzęt
+**Sprzęt na makiecie**
 
-- Node.js 24.12 lub nowszy
-- Komputer i Roco z21 w tej samej sieci LAN
-  (z21 start: LAN sterowanie musi być odblokowane w razie blokady)
-  - komputer nie musi być połączony z z21 kablem - wystarczy, że jest w tej samej podsieci,
-    np. połączony przez Wi-Fi z tym samym routerem, do którego kablem podłączona jest z21
-  - adres IP i maska podsieci komputera muszą obejmować adres z21
-    (np. z21: 192.168.0.111, komputer: 192.168.0.x, maska 255.255.255.0)
-  - sieć Wi-Fi nie może izolować urządzeń od siebie (tak często działają sieci dla gości)
-- Dekoder zwrotnic: jeden Lenz Digital plus Systembausteine LS100 (steruje czterema zwrotnicami, adresy 1–4)
-- Cyfrowy adapter LA010 dla każdego pojedynczego napędu Tillig 86112
-- Napęd zwrotnic podmakietowy Tillig 86112
+- centrala Roco z21,
+- dekoder zwrotnic Lenz LS100 (jeden dekoder obsługuje cztery zwrotnice),
+- napędy zwrotnic Tillig 86112, do każdego adapter Lenz LA010.
 
-## Instalacja i uruchomienie
+**Komputer**
 
-Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pakietem:
+- komputer z systemem Windows (lub innym, na którym działa Node.js),
+- darmowy program **Node.js** w wersji 24.12 lub nowszej: pobierz wersję „LTS” ze strony
+  [nodejs.org](https://nodejs.org) i zainstaluj ją, klikając „Dalej”,
+- komputer i z21 w tej samej sieci domowej: komputer łączy się z tym samym routerem, do którego podłączona
+  jest z21, kablem albo przez Wi-Fi. Sieć Wi-Fi dla gości zwykle nie zadziała, bo oddziela od siebie urządzenia.
 
-| Katalog            | Co to jest                                                                     |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `apps/server`      | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel |
-| `apps/desk`        | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                   |
-| `apps/designer`    | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek |
-| `packages/layout`  | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
+## Pierwsze uruchomienie
 
-1. Wykonaj w głównym katalogu: `npm install`
-2. Uruchom serwer: `npm start`. Stary panel (same zwrotnice) jest pod http://localhost:3000
-3. Pulpit (do zaimplementowania): `npm run dev`, potem http://localhost:5173
-4. Projektant (w budowie): `npm run dev:designer`, potem http://localhost:5174. Utwórz pulpit do
-   75 x 25 kostek albo wczytaj go z pliku JSON; jest zapamiętywany w przeglądarce, a **Options → Save desk**
-   pobiera go jako `desk-layout.json`. Kostki przeciągasz na siatkę z panelu po prawej a kostkę przeciągniętą
-   poza siatkę usuwasz. **+** za ostatnią kolumną i pod ostatnim wierszem dodaje kolumnę lub wiersz kostek z domyślnym tłem pulpitu,
-   a klik w nagłówek kolumny lub wiersza pozwala go usunąć.
+1. Pobierz program: na stronie [Releases](https://github.com/Class66/PulpiT/releases) kliknij najnowszą wersję,
+   pobierz plik **Source code (zip)** i rozpakuj go w wybranym miejscu.
+2. Otwórz rozpakowany folder PulpiT, kliknij pasek adresu u góry okna, wpisz `cmd` i naciśnij Enter.
+   Otworzy się czarne okno poleceń.
+3. Wpisz w nim `npm install` i naciśnij Enter. Program pobierze potrzebne pliki; to trwa kilka minut
+   i robisz to tylko raz (oraz po pobraniu nowej wersji).
+4. Ustaw adres swojej centrali z21 (patrz [Ustawienia](#ustawienia)).
 
-## Konfiguracja
+## Codzienne uruchamianie
 
-Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik `apps/server/.env.example` jako
-`apps/server/.env` i wpisać w nim własne wartości. Zmienne ustawione w terminalu mają pierwszeństwo przed `.env`.
+1. Włącz centralę z21 i (jeśli używasz semaforów) program SemafoR.
+2. Otwórz okno poleceń w folderze PulpiT (jak w punkcie 2 powyżej), wpisz `npm start` i naciśnij Enter.
+3. Otwórz przeglądarkę i wejdź na adres http://localhost:3000. Zobaczysz panel z przyciskami zwrotnic.
+4. Żeby zakończyć, kliknij czarne okno i naciśnij **Ctrl+C**. Program najpierw bezpiecznie wyłączy napęd,
+   potem się zamknie.
 
-| Zmienna       | Znaczenie                                    | Wartość domyślna   |
-| ------------- | -------------------------------------------- | ------------------ |
-| `Z21_IP`      | adres IP centrali z21                        | 192.168.0.111      |
-| `Z21_PORT`    | port UDP z21 LAN                             | 21105              |
-| `PORT`        | port HTTP panelu                             | 3000               |
-| `PULSE_MS`    | czas zasilania napędu po kliknięciu [ms]     | 1000               |
-| `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                |
-| `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json   |
+Okno poleceń musi być otwarte przez cały czas pracy z panelem.
 
-Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
-wpisana w kodzie. Kod serwera jest w katalogu `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).
-Szczegóły numeracji zwrotnic i adresów DCC opisuje [README_tech.md](README_tech.md).
+## Ustawienia
 
-## Kostki pulpitu
+Ustawienia zapisuje się w pliku tekstowym:
 
-Pulpit składa się z kwadratowych kostek. Każda kostka to komponent `Tile` z `packages/layout/src/tile/`:
-do ośmiu grafik nałożonych na siebie (tło, kozioł oporowy, przebieg skośny, przebieg prosty, przycisk,
-semafor, powtarzacz, tarcza manewrowa). Stan przebiegu, kolor sygnału i wciśnięcie przycisku to propsy,
-więc jedna kostka pokazuje wszystkie stany. Kostka z prostym przebiegiem może mieć też napis (prop `symbol`):
-oznaczenie sygnału, zwrotnicy, toru albo przycisku. Kostka sama ustawia go tak, żeby nie nachodził na grafiki.
-Font to u_DIN 1451 Mittelschrift na licencji SIL OFL 1.1
-(`packages/layout/assets/fonts/`, licencja w `OFL.txt` obok). Gotowe kostki (presety) to wpisy w
-`packages/layout/src/tile-presets/tile-presets.ts`. Pełna specyfikacja jest w
-[.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
+1. Wejdź do folderu `apps\server` i skopiuj plik `.env.example`. Kopii nadaj nazwę `.env`.
+2. Otwórz `.env` w Notatniku.
+3. W wierszu `Z21_IP=` wpisz adres swojej centrali z21 (znajdziesz go w aplikacji Z21 lub w ustawieniach
+   routera), np. `Z21_IP=192.168.0.111`.
+4. Zapisz plik i uruchom program ponownie.
 
-Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174,
-w menu **Options → Tile gallery**. Galeria ma
-przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności oraz pole napisu dla wszystkich kostek;
-kliknięcie w przycisk go wciska.
+Jeśli napęd nie dochodzi do końca, zwiększ wartość `PULSE_MS` (np. z `1000` na `1500`). Jeśli napęd się
+grzeje, zmniejsz ją. To czas w milisekundach, przez który napęd dostaje prąd po kliknięciu.
 
-### Dodawanie kostki z asystentem AI
+## Numery zwrotnic
 
-W repozytorium jest skill agenta `/tile` do tworzenia nowych kostek. Podaj mu grafiki nowej kostki połączone znakiem `+`:
+Zwrotnice 1–4 w panelu to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione adresy 1–4).
+Jeśli zamienisz kable dwóch napędów na dekoderze, w panelu zamienią się też ich przyciski.
 
-```
-/tile dodaj route-horizontal-off.png + signal-main-horizontal-top-right-red.png
-/tile dodaj route-diagonal-top-left-off.png + signal-shunting-diagonal-bottom-left-blue.png na tle tile-teal.png
-/tile dodaj kostki:
-- route-vertical.png
-- route-horizontal.png + button-horizontal-green-bottom-right.png
-```
+## Projektant pulpitu (w budowie)
 
-Tło to `tile-teal-real.png`, chyba że podasz inne. Podawaj podstawowy wariant każdej grafiki: przebieg jako `-off.png`
-(albo bez stanu), sygnał w dowolnym kolorze, przycisk bez `-pressed` i `-locked`. Skill dodaje presety, testuje je,
-sprawdza i pokazuje w galerii. Zatrzymuje się i pyta, gdy plik nie istnieje, dwie grafiki trafiają na tę
-samą warstwę albo kostka miałaby dwa przyciski (przycisk, tarcza manewrowa, przycisk zwolnienia, przycisk
-sygnału zastępczego).
+Projektant służy do narysowania pulpitu nastawczego z kostek, tak jak wygląda na prawdziwej nastawni.
 
-Bez asystenta AI dopisz wpis do `tile-presets.ts` ręcznie. Złą nazwę pliku, grafikę na złej warstwie albo dwa
-przyciski na jednej kostce zgłosi `npm run typecheck`.
+1. W oknie poleceń w folderze PulpiT wpisz `npm run dev:designer` i naciśnij Enter.
+2. Wejdź w przeglądarce na http://localhost:5174.
+3. Utwórz nowy pulpit (do 75 × 25 kostek) albo wczytaj zapisany.
+4. Przeciągaj kostki z panelu po prawej na siatkę. Kostkę przeciągniętą poza siatkę usuwasz, a klawisz Esc
+   przerywa przeciąganie. Przy krawędzi siatki pulpit sam się przewija.
+5. **+** za ostatnią kolumną i pod ostatnim wierszem dodaje kolumnę lub wiersz. Kliknięcie nagłówka kolumny
+   lub wiersza pozwala go usunąć.
+6. Pulpit jest pamiętany w przeglądarce. **Options → Save desk** zapisuje go do pliku `desk-layout.json`.
 
-### Dodawanie nowych grafik do warstwy
+Wszystkie dostępne kostki zobaczysz w menu **Options → Tile gallery**.
 
-Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz dodać ją w prawym górnym.
+Właściwy pulpit do sterowania (`npm run dev`, adres http://localhost:5173) jest dopiero przygotowywany.
 
-1. Przygotuj pliki PNG 125×125 px z przezroczystym tłem, wyrównane jak inne grafiki tej warstwy
-   (źródło: `resources/tiles.psd`). Utwórz wszystkie warianty, których warstwa potrzebuje:
-   - przebieg: `<nazwa>-off.png`, `-busy.png`, `-locked.png`, `-set.png` albo jeden plik `<nazwa>.png` bez stanów,
-   - sygnał: po jednym pliku na każdy kolor danego rodzaju (semafor: `red`, `green`, `white`, `white-red`;
-     powtarzacz: `orange`, `green`; tarcza manewrowa: `blue`, `white`), kolor na końcu nazwy,
-   - przycisk, tarcza manewrowa i przycisk sygnału zastępczego: każdy plik także jako `-pressed.png`,
-   - przycisk zwolnienia: `<nazwa>.png` i `<nazwa>-locked.png` (zapalona lampka),
-   - licznik: jeden plik `<nazwa>.png`,
-   - oznaczenie plus: jeden plik `plus-<orientacja>-<położenie>.png` w podkatalogu orientacji
-     (`plus/diagonal/`, `plus/horizontal/`, `plus/vertical/`).
+## Gdy coś nie działa
 
-   Dla przykładu: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
-   `…-white-pressed.png`. Nazwa musi zawierać położenie (`top-left`, `top-right`, `bottom-left`,
-   `bottom-right`).
-2. Włóż pliki do katalogu warstwy w `packages/layout/assets/tiles/` (dla przykładu: `signal-shunting/`).
-3. Dopisz ich nazwy do odpowiedniej sekcji `packages/layout/src/tile/resource-tile-files.ts`.
-4. Tylko grafiki z przyciskiem: dopisz środek i promień przycisku (w siatce 125×125) do
-   `packages/layout/src/tile/hit-areas.ts`, dla przykładu jako `'top-right'` w `'signal-shunting-diagonal'`.
-   Przycisk najłatwiej zmierzyć, porównując grafikę z jej wariantem `-pressed`: piksele, które się różnią,
-   to przycisk.
-5. Uruchom `npm run typecheck` i `npm test`. Testy sprawdzają, że lista zgadza się z plikami na dysku, że
-   istnieje każdy wariant stanu, koloru i wciśnięcia oraz że każdy przycisk ma obszar klikalny.
-6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w galerii.
+| Problem                                  | Co zrobić                                                                                           |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Zwrotnice nie reagują                    | Sprawdź, czy z21 jest włączona, a w pliku `.env` jest jej właściwy adres.                           |
+| Komputer nie łączy się z z21             | Połącz komputer z tą samą siecią co z21 (nie z siecią dla gości).                                   |
+| z21 Start zgłasza blokadę sterowania LAN | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                       |
+| Napęd tylko drgnie albo nie dochodzi     | Zwiększ `PULSE_MS` w pliku `.env`.                                                                  |
+| Napęd się grzeje                         | Zmniejsz `PULSE_MS` w pliku `.env`.                                                                 |
+| Semafory nie zmieniają sygnałów          | Uruchom program SemafoR przed PulpiT.                                                               |
+| Po wpisaniu `npm` pojawia się błąd       | Zainstaluj Node.js (patrz [Czego potrzebujesz](#czego-potrzebujesz)) i otwórz okno poleceń na nowo. |
 
-Nowy rodzaj warstwy (inny niż trzynaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
-komponencie `Tile`.
+Kliknięcie przycisku drugi raz, zanim zwrotnica skończy się przestawiać, nic nie zmienia. Zwrotnice
+przestawiają się po kolei, jedna po drugiej.
 
-## Wydawanie nowej wersji
+Panel pokazuje ostatnie polecenie wysłane do zwrotnicy i to, co zgłosiła centrala. Nie widzi, w jakim
+położeniu naprawdę jest zwrotnica na makiecie.
 
-1. Dopisz zmiany w [CHANGELOG.md](CHANGELOG.md) pod `## Unreleased` i zmerguj je do `main`.
-2. Uruchom `gh workflow run prepare-release.yml -f version=patch` (albo `minor` / `major`, albo konkretny numer,
-   np. `2.0.0`; można też z zakładki Actions). Workflow podbija wersję i otwiera Release PR.
-   (CI uruchomi się na tym PR tylko wtedy, gdy w repozytorium jest sekret `RELEASE_TOKEN`.)
-3. Zmerguj Release PR. Workflow `release.yml` utworzy wtedy tag `vX.Y.Z` i release na GitHubie.
+Polaryzację krzyżownicy podłącz przez styki napędu Tillig według instrukcji napędu.
 
-Jeśli automat po merge'u zawiódł, uruchom go ręcznie: `gh workflow run release.yml`.
+## Dla zaawansowanych
 
-## Uwagi techniczne
-
-- Mapowanie użyte w projekcie: numer zwrotnicy Roco 1 -> FAdr 0, 2 -> FAdr 1 itd.
-  (Sprawdź zgodność adresów LS100 z konfiguracją swojej centrali.)
-- Panel wysyła `LAN_X_SET_TURNOUT` i żąda `LAN_X_GET_TURNOUT_INFO`.
-- Stan „lokalny” to ostatnie polecenie wysłane przez panel.
-- Stan „z21” to informacja otrzymana z centrali. Nie jest to gwarantowany pomiar
-  fizycznego położenia iglic ani bezpośredni odczyt wejść R/S dekodera LS100.
-- Napęd Tillig i jego styki pomocnicze wymagają osobnego, poprawnego podłączenia
-  polaryzacji krzyżownicy zgodnie z instrukcją napędu.
-- Jedno kliknięcie wysyła jeden ciągły impuls: z21 podaje polecenie na tor bez przerwy
-  przez `PULSE_MS` (domyślnie 1000 ms), po czym panel je wyłącza (`LAN_X_SET_TURNOUT` z Q=0).
-  Tryb Q=0 jest celowy: w trybie z kolejką (Q=1) z21 wysyła polecenie na tor tylko 4 razy,
-  więc LS100 (fabrycznie impuls ok. 0,1 s) tylko szarpie napędem, a `PULSE_MS` nic nie zmienia.
-- Czas impulsu zmienisz zmienną `PULSE_MS` (np. `PULSE_MS=1500`).
-  Jeśli napęd nie dochodzi do końca, zwiększ wartość; jeśli się grzeje, zmniejsz.
-- Polecenia są wykonywane jedno po drugim (z21 w trybie Q=0 dopuszcza naraz tylko jedno
-  aktywne wyjście), z przerwą ok. 0,25 s. Powtórne kliknięcie tego samego przycisku w trakcie
-  impulsu jest ignorowane. Ctrl+C w trakcie impulsu najpierw wyłącza wyjście, potem kończy program.
-  Przy awaryjnym zabiciu procesu w trakcie impulsu (Menedżer zadań, utrata zasilania komputera)
-  z21 może trzymać wyjście włączone do kolejnego polecenia dla tej samej zwrotnicy.
-
-Jeśli z21 Start zgłasza blokadę sterowania LAN, odblokuj ją narzędziem Z21 Maintenance zgodnie z instrukcją Roco.
+Budowę projektu, wszystkie ustawienia, tworzenie nowych kostek, wydawanie wersji i szczegóły komunikacji
+z z21 opisuje [README_tech.md](README_tech.md).

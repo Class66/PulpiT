@@ -6,163 +6,105 @@
 
 <a href="https://github.com/Class66/PulpiT/blob/main/README_PL.md"><code>Wersja polska **TUTAJ**</code></a><br>
 
-PulpiT is an application for switching turnouts and setting signal aspects according to a chosen route. The signals are driven by a separate application, SemafoR.<br>
+PulpiT is a program that simulates a real railway control desk. It lets you set and lock routes, throw
+turnouts and show aspects on signals in a way you configure beforehand. The signals are driven by a separate
+program, SemafoR.
 
-Once a route is selected and confirmed, the program sends the appropriate commands to the Lenz decoder, which throws the selected turnouts into the requested positions. After the turnouts have been thrown, it sends a request to the SemafoR application to show the matching aspects on the signals.
+**Note**: for the signals to show aspects, the SemafoR program must be started first. Its server is enough;
+the page for setting signals by hand is not needed.
 
-**Note**: For the signal aspects to be set correctly, the SemafoR application must be started beforehand. Starting its server is enough - there is no need to run its web application (UI) used for setting the signals manually.
+## What you need
 
-## Requirements and hardware
+**Layout hardware**
 
-- Node.js 24.12 or newer
-- A computer and a Roco z21 on the same LAN
-  (z21 start: LAN control must be unlocked if it is blocked)
-  - the computer does not need a cable connection to the z21 - it only has to be in the same subnet,
-    e.g. connected over Wi-Fi to the same router the z21 is plugged into with a cable
-  - the computer's IP address and subnet mask must include the z21's address
-    (e.g. z21: 192.168.0.111, computer: 192.168.0.x, mask 255.255.255.0)
-  - the Wi-Fi network must not isolate devices from each other (guest networks often do)
-- Turnout decoder: one Lenz Digital plus Systembausteine LS100 (drives four turnouts, addresses 1–4)
-- An LA010 digital adapter for each individual Tillig 86112 motor
-- Tillig 86112 under-baseboard turnout motors
+- a Roco z21 command station,
+- a Lenz LS100 turnout decoder (one decoder handles four turnouts),
+- Tillig 86112 turnout motors, each with a Lenz LA010 adapter.
 
-## Installation and running
+**Computer**
 
-The project is an npm monorepo (workspaces) with three apps and one shared package:
+- a Windows computer (or any other that runs Node.js),
+- the free **Node.js** program, version 24.12 or newer: download the "LTS" version from
+  [nodejs.org](https://nodejs.org) and install it by clicking "Next",
+- the computer and the z21 on the same home network: the computer connects to the same router as the z21,
+  with a cable or over Wi-Fi. A guest Wi-Fi network usually will not work, because it keeps devices apart.
 
-| Folder             | What it is                                                                    |
-| ------------------ | ----------------------------------------------------------------------------- |
-| `apps/server`      | server: drives the turnouts through the z21, serves the API, WebSocket, old panel |
-| `apps/desk`        | control desk (React) - skeleton for now, no logic                             |
-| `apps/designer`    | desk designer (React): desk grid, saving and loading, tile gallery            |
-| `packages/layout`  | shared by the desk and the designer: tile graphics, `Tile`, desk format and grid, UI components |
+## First start
 
-1. In the root folder run: `npm install`
-2. Start the server: `npm start`. The old panel (turnouts only) is at http://localhost:3000
-3. Control desk (to be implemented): `npm run dev`, then http://localhost:5173
-4. Designer (in progress): `npm run dev:designer`, then http://localhost:5174. Create a desk of up to
-   75 x 25 tiles or load one from a JSON file; it is kept in the browser and **Options → Save desk**
-   downloads it as `desk-layout.json`. Drag tiles from the panel on the right onto the grid and drag a tile
-   off the grid to remove it. **+** after the last column and below the last row adds a column or row of
-   tiles with the default background of the desk; clicking a column or row header deletes it. Escape cancels a drag; near the edge of the grid the desk scrolls by itself.
+1. Download the program: on the [Releases](https://github.com/Class66/PulpiT/releases) page click the latest
+   version, download **Source code (zip)** and unpack it wherever you like.
+2. Open the unpacked PulpiT folder, click the address bar at the top of the window, type `cmd` and press Enter.
+   A black command window opens.
+3. Type `npm install` in it and press Enter. The program downloads the files it needs; this takes a few
+   minutes and is done only once (and again after downloading a new version).
+4. Set the address of your z21 (see [Settings](#settings)).
 
-## Configuration
+## Everyday start
 
-Settings are given as environment variables. The easiest way is to copy `apps/server/.env.example` to
-`apps/server/.env` and enter your own values there. Variables set in the terminal take precedence over `.env`.
+1. Switch on the z21 and (if you use signals) the SemafoR program.
+2. Open a command window in the PulpiT folder (as in step 2 above), type `npm start` and press Enter.
+3. Open a web browser and go to http://localhost:3000. You will see a panel with turnout buttons.
+4. To finish, click the black window and press **Ctrl+C**. The program first switches the motor off safely,
+   then closes.
 
-| Variable      | Meaning                                          | Default          |
-| ------------- | ------------------------------------------------ | ---------------- |
-| `Z21_IP`      | IP address of the z21 command station           | 192.168.0.111    |
-| `Z21_PORT`    | z21 LAN UDP port                                 | 21105            |
-| `PORT`        | HTTP port of the panel                           | 3000             |
-| `PULSE_MS`    | how long the motor is powered after a click [ms] | 1000             |
-| `GAP_MS`      | pause between consecutive turnouts [ms]          | 250              |
-| `LAYOUT_FILE` | desk layout file (relative to `apps/server`)     | data/desk-layout.json |
+The command window must stay open the whole time you use the panel.
 
-Default values are in `apps/server/src/config.ts`. The list of turnouts `TURNOUTS` (currently 1–4) is also
-hardcoded there. The server code is in `apps/server/src/` (entry point: `apps/server/src/index.ts`).
-Turnout numbering and DCC addresses are described in detail in [README_tech.md](README_tech.md) (in Polish).
+## Settings
 
-## Desk tiles
+Settings are kept in a text file:
 
-A desk is built from square tiles. Each tile is the `Tile` component from `packages/layout/src/tile/`:
-up to eight graphics stacked on top of each other (background, bumper, diagonal route, straight route,
-button, main signal, repeater signal, shunting signal). Route states, signal colours and pressing a button
-are props, so one tile shows every state. A tile with a straight route, a diagonal shunting signal, or a release or substitute button can also show a label (the `symbol` prop):
-the symbol of a signal, turnout, track or button. The tile places it clear of the graphics. The font is u_DIN 1451 Mittelschrift under the SIL Open Font License 1.1
-(`packages/layout/assets/fonts/`, licence in `OFL.txt` next to it). Ready-made tiles (presets) are entries in
-`packages/layout/src/tile-presets/tile-presets.ts`. The full specification is in
-[.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
+1. Go to the `apps\server` folder and copy the `.env.example` file. Name the copy `.env`.
+2. Open `.env` in Notepad.
+3. On the `Z21_IP=` line enter the address of your z21 (you will find it in the Z21 app or in your router's
+   settings), e.g. `Z21_IP=192.168.0.111`.
+4. Save the file and start the program again.
 
-To see all presets, run `npm run dev:designer`, open http://localhost:5174 and choose
-**Options → Tile gallery**. The gallery has controls
-for the background, route states, signal colours and clickability, and a symbol field for all tiles; a click on
-a button presses it.
+If a motor does not reach its end position, increase `PULSE_MS` (e.g. from `1000` to `1500`). If a motor gets
+hot, decrease it. It is the time in milliseconds for which the motor gets power after a click.
 
-### Adding a tile with an AI assistant
+## Turnout numbers
 
-The repository has an agent skill, `/tile` for creating new tiles. Give it the graphics of the new tile, joined with `+`:
+Turnouts 1–4 in the panel are the consecutive outputs of the LS100 decoder (the decoder must be set to
+addresses 1–4). If you swap the cables of two motors on the decoder, their buttons in the panel swap too.
 
-```
-/tile add route-horizontal-off.png + signal-main-horizontal-top-right-red.png
-/tile add route-diagonal-top-left-off.png + signal-shunting-diagonal-bottom-left-blue.png with background tile-teal.png
-/tile add tiles:
-- route-vertical.png
-- route-horizontal.png + button-horizontal-green-bottom-right.png
-```
+## Desk designer (in progress)
 
-The background is `tile-teal-real.png` unless you name another one. Use the base variant of each graphic: a route as
-`-off.png` (or without a state), a signal in any colour, a button without `-pressed` or `-locked`. The skill adds the
-presets, tests and checks them, and shows them in the gallery. It stops and asks when a file does not
-exist, two graphics fall on the same layer, or a tile would get two buttons (a button, shunting signal, release
-button or signal substitute button).
+The designer is for drawing the control desk from tiles, the way it looks in a real signal box.
 
-Without an AI assistant, add an entry to `tile-presets.ts` by hand. A wrong file name, a graphic on the wrong layer
-or two buttons on one tile are reported by `npm run typecheck`.
+1. In a command window in the PulpiT folder type `npm run dev:designer` and press Enter.
+2. Go to http://localhost:5174 in your browser.
+3. Create a new desk (up to 75 × 25 tiles) or load a saved one.
+4. Drag tiles from the panel on the right onto the grid. Drag a tile off the grid to remove it; Esc cancels
+   a drag. Near the edge of the grid the desk scrolls by itself.
+5. **+** after the last column and below the last row adds a column or row. Clicking a column or row header
+   lets you delete it.
+6. The desk is remembered in the browser. **Options → Save desk** saves it to a `desk-layout.json` file.
 
-### Adding new graphics to a layer
+You can see all available tiles under **Options → Tile gallery**.
 
-Example: a diagonal shunting signal exists only in the bottom-left corner, and you want one in the
-top-right corner.
+The actual control desk (`npm run dev`, address http://localhost:5173) is still being prepared.
 
-1. Prepare 125×125 px PNG files with a transparent background, aligned like the other graphics of the
-   layer (the source is `resources/tiles.psd`). Create every variant the layer needs:
-   - route: `<name>-off.png`, `-busy.png`, `-locked.png`, `-set.png`, or a single `<name>.png` without states,
-   - signal: one file for each colour of its kind (main: `red`, `green`, `white`, `white-red`;
-     repeater: `orange`, `green`; shunting: `blue`, `white`), the colour at the end of the name,
-   - button, shunting signal and signal substitute button: each file also as `-pressed.png`,
-   - release button: `<name>.png` and `<name>-locked.png` (lamp lit),
-   - counter: a single `<name>.png`,
-   - plus mark: a single `plus-<orientation>-<position>.png` in the subfolder of its orientation
-     (`plus/diagonal/`, `plus/horizontal/`, `plus/vertical/`).
+## When something does not work
 
-   For the example: `signal-shunting-diagonal-top-right-blue.png`, `…-blue-pressed.png`, `…-white.png`,
-   `…-white-pressed.png`. The name must contain the position (`top-left`, `top-right`, `bottom-left`,
-   `bottom-right`).
-2. Put the files in the layer's folder in `packages/layout/assets/tiles/` (for the example: `signal-shunting/`).
-3. Add their names to the matching section of `packages/layout/src/tile/resource-tile-files.ts`.
-4. Graphics with a button only: add the button's centre and radius (in the 125×125 grid) to
-   `packages/layout/src/tile/hit-areas.ts`, for the example as `'top-right'` under
-   `'signal-shunting-diagonal'`. To measure the button, compare a graphic with its `-pressed` variant:
-   the pixels that differ are the button.
-5. Run `npm run typecheck` and `npm test`. The tests check that the list matches the files on disk, that
-   every state, colour and pressed variant exists, and that every button has a hit area.
-6. Add a preset with the new graphic (`/tile add …`) and check it in the gallery.
+| Problem                                         | What to do                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Turnouts do not respond                         | Check that the z21 is on and that `.env` holds its correct address.                  |
+| The computer cannot reach the z21               | Connect the computer to the same network as the z21 (not a guest network).           |
+| z21 Start reports that LAN control is blocked   | Unlock it with the Z21 Maintenance tool according to Roco's instructions.            |
+| A motor only twitches or does not reach the end | Increase `PULSE_MS` in `.env`.                                                       |
+| A motor gets hot                                | Decrease `PULSE_MS` in `.env`.                                                       |
+| Signals do not change                           | Start the SemafoR program before PulpiT.                                             |
+| Typing `npm` gives an error                     | Install Node.js (see [What you need](#what-you-need)) and open a new command window. |
 
-A new kind of layer (other than the thirteen in [layers.md](.claude/skills/tile/layers.md)) needs a change in the
-`Tile` component itself.
+Clicking a button again before the turnout has finished moving changes nothing. Turnouts are thrown one
+after another.
 
-## Releasing a new version
+The panel shows the last command sent to a turnout and what the command station reported. It cannot see
+where the turnout on the layout really is.
 
-1. Add your changes to [CHANGELOG.md](CHANGELOG.md) under `## Unreleased` and merge them into `main`.
-2. Run `gh workflow run prepare-release.yml -f version=patch` (or `minor` / `major`, or an exact number such as `2.0.0`; the Actions tab works too).
-   The workflow bumps the version and opens a Release PR.
-   (CI runs on that PR only if the repository has a `RELEASE_TOKEN` secret.)
-3. Merge the Release PR. The `release.yml` workflow then creates the `vX.Y.Z` tag and the GitHub release.
+Wire the frog polarity through the Tillig motor's contacts according to the motor's manual.
 
-If the automatic run after the merge failed, start it by hand: `gh workflow run release.yml`.
+## For advanced users
 
-## Technical notes
-
-- Mapping used in the project: Roco turnout number 1 -> FAdr 0, 2 -> FAdr 1, and so on.
-  (Check that the LS100 addresses match your command station configuration.)
-- The panel sends `LAN_X_SET_TURNOUT` and requests `LAN_X_GET_TURNOUT_INFO`.
-- The "local" state is the last command sent by the panel.
-- The "z21" state is the information received from the command station. It is not a guaranteed
-  measurement of the physical blade position, nor a direct reading of the LS100 R/S inputs.
-- The Tillig motor and its auxiliary contacts need a separate, correct connection for
-  frog polarity, according to the motor's manual.
-- One click sends one continuous pulse: the z21 keeps sending the command to the track
-  for `PULSE_MS` (1000 ms by default), after which the panel switches it off (`LAN_X_SET_TURNOUT` with Q=0).
-  Q=0 mode is deliberate: in queue mode (Q=1) the z21 sends the command to the track only 4 times,
-  so the LS100 (factory pulse of about 0.1 s) only jerks the motor and `PULSE_MS` has no effect.
-- Change the pulse length with the `PULSE_MS` variable (e.g. `PULSE_MS=1500`).
-  If the motor does not reach its end position, increase the value; if it gets hot, decrease it.
-- Commands are executed one after another (in Q=0 mode the z21 allows only one active
-  output at a time), with a pause of about 0.25 s. Clicking the same button again during
-  a pulse is ignored. Ctrl+C during a pulse first switches the output off, then exits the program.
-  If the process is killed abruptly during a pulse (Task Manager, computer power loss),
-  the z21 may keep the output on until the next command for the same turnout.
-
-If z21 Start reports that LAN control is blocked, unlock it with the Z21 Maintenance tool according to Roco's instructions.
+The project structure, all settings, making new tiles, releasing versions and the details of talking to the
+z21 are described in [README_tech.md](README_tech.md) (in Polish).
