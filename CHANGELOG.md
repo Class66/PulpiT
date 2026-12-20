@@ -9,6 +9,7 @@ under the new version number, and they become the description of the GitHub rele
   the symbol takes at most 8 characters.
 - Tile symbol on the diagonal shunting signal tiles (route from the top left or to the bottom right corner), drawn in
   the free corner of the tile, and on the release button (below it) and signal substitute button (right of it) tiles.
+- Tile gallery: the arrow of the drop-down filters sits further from the right edge.
 
 ## 1.1.0 — 2026-12-18
 
