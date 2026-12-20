@@ -38,3 +38,12 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Inject dependencies (as in `createTurnouts({ z21, ... })`) so modules stay testable without hardware.
 - Run `npm run format` after edits.
 - Code comments are in English, short, only where intent is not obvious. User-facing docs are in Polish.
+
+## Task Complexity
+
+- Assess task complexity before starting.
+- Use minimal reasoning and tooling for simple tasks.
+- For complex tasks, break problems into smaller steps.
+- For critical changes, verify assumptions and test results.
+- Avoid unnecessary analysis, tool calls, and token consumption.
+- If something is not clear, ask me.
