@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import fieldStyles from '../field/field.module.css'
+import styles from './checkbox.module.css'
 
 type CheckboxProps = {
   label: string
@@ -16,6 +17,7 @@ export function Checkbox({
     <label className={fieldStyles.row}>
       <input
         type="checkbox"
+        className={styles.checkbox}
         checked={checked}
         onChange={event => onChange(event.target.checked)}
       />

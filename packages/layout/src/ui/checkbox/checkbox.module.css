@@ -1,0 +1,30 @@
+.checkbox {
+  appearance: none;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shine), var(--glass-drop);
+  cursor: pointer;
+}
+
+.checkbox:checked {
+  border-color: var(--color-primary);
+  background:
+    var(--checkbox-mark) center / contain,
+    var(--glass-primary);
+}
+
+.checkbox:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* The drawn box and mark would vanish there; the system ones do not. */
+@media (forced-colors: active) {
+  .checkbox {
+    appearance: auto;
+  }
+}

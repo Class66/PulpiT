@@ -2,14 +2,15 @@
   padding: var(--space-4) var(--space-6);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--glass-surface);
+  box-shadow: var(--glass-shine), var(--glass-drop);
   color: var(--color-text);
   font: inherit;
   cursor: pointer;
 }
 
 .button:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--glass-surface-hover);
 }
 
 .button:focus-visible {
@@ -29,10 +30,11 @@
 
 .primary {
   border-color: var(--color-primary);
-  background: var(--color-primary);
+  background: var(--glass-primary);
+  box-shadow: var(--glass-shine-soft), var(--glass-drop);
   color: var(--color-on-primary);
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  background: var(--glass-primary-hover);
 }

@@ -18,5 +18,7 @@
   padding: 0 var(--space-4);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
+  background-color: var(--glass-panel);
+  box-shadow: var(--glass-well);
   font: inherit;
 }

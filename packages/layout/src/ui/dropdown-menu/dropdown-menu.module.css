@@ -6,7 +6,8 @@
   padding: var(--space-2) var(--space-4);
   border: 0;
   border-radius: var(--radius-sm);
-  background: transparent;
+  background: var(--glass-overlay);
+  box-shadow: var(--glass-shine-soft);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -14,7 +15,7 @@
 
 .trigger:hover,
 .trigger[aria-expanded='true'] {
-  background: var(--color-overlay-hover);
+  background: var(--glass-overlay-hover);
 }
 
 /* Drawn inside the element, so the list does not clip it. */
@@ -35,8 +36,9 @@
   /* Keeps an edge in forced-colours mode, where shadows disappear. */
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-menu);
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shine), var(--shadow-menu);
   list-style: none;
 }
 
@@ -58,7 +60,7 @@
 }
 
 .item:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+  background: var(--glass-surface-hover);
 }
 
 .item:disabled {

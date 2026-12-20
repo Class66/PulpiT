@@ -10,9 +10,10 @@
   /* Keeps an edge in forced-colours mode, where shadows disappear. */
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-blur);
   color: var(--color-text);
-  box-shadow: var(--shadow-menu);
+  box-shadow: var(--glass-shine), var(--shadow-menu);
 }
 
 /* Focused only to take the keyboard there; the options inside keep their rings. */
