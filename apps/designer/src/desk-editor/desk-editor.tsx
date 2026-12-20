@@ -9,10 +9,18 @@ import {
 import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
 import { columnLabel } from '@pulpit/layout/desk-layout/column-label.ts'
 import {
+  addColumn,
+  addRow,
+  isValidDeskColumns,
+  isValidDeskRows,
+  removeColumn,
+  removeRow,
   setBackground,
   setSymbol,
   tileAt,
   tileLayers,
+  tilesInColumn,
+  tilesInRow,
   type Cell,
   type DeskLayout,
   type DeskTile
@@ -24,11 +32,24 @@ import { TileMenu } from '../tile-menu/tile-menu.tsx'
 import styles from './desk-editor.module.css'
 import { TileDrawer } from '../tile-drawer/tile-drawer.tsx'
 import { RETURN_MS, useTileDrag } from '../drag-drop/use-tile-drag.ts'
+import { HeaderMenu } from '../header-menu/header-menu.tsx'
 
 type DeskEditorProps = {
   layout: DeskLayout
   tilesOpen: boolean
   onChange: (layout: DeskLayout) => void
+}
+
+// A whole column or row of the desk.
+type Line = { axis: 'column' | 'row'; index: number }
+
+function lineName({ axis, index }: Line): string {
+  return axis === 'column' ? `column ${columnLabel(index)}` : `row ${index + 1}`
+}
+
+function deleteMessage(line: Line, tiles: number): string {
+  const content = tiles === 1 ? 'tile' : `${tiles} tiles`
+  return `The ${lineName(line)} and its ${content} will be deleted.`
 }
 
 export function DeskEditor({
@@ -72,6 +93,42 @@ export function DeskEditor({
     [startDrag]
   )
 
+  // The column or row whose header menu is open, and one waiting for a confirmed delete.
+  const [headerMenu, setHeaderMenu] = useState<Line & { anchor: HTMLElement }>()
+  const [deleting, setDeleting] = useState<Line & { tiles: number }>()
+  const closeHeaderMenu = useCallback(() => setHeaderMenu(undefined), [])
+
+  const deleteLine = (line: Line) => {
+    setDeleting(undefined)
+    // The open tile menu may belong to a cell that is gone.
+    setMenu(undefined)
+    onChange(
+      line.axis === 'column'
+        ? removeColumn(layout, line.index)
+        : removeRow(layout, line.index)
+    )
+  }
+
+  // Opened from the keyboard, it does not close the tile menu by a press outside it.
+  const openHeaderMenu = (line: Line, anchor: HTMLElement) => {
+    setMenu(undefined)
+    setHeaderMenu({ ...line, anchor })
+  }
+
+  // A line with tiles is deleted only after the user confirms it.
+  const requestDelete = (line: Line) => {
+    setHeaderMenu(undefined)
+    const tiles =
+      line.axis === 'column'
+        ? tilesInColumn(layout, line.index)
+        : tilesInRow(layout, line.index)
+    if (tiles > 0) {
+      setDeleting({ ...line, tiles })
+    } else {
+      deleteLine(line)
+    }
+  }
+
   const replaced = drag?.pending?.replaced
   const dragged =
     drag?.source.kind === 'grid' ? tileAt(layout, drag.source.from) : undefined
@@ -86,6 +143,14 @@ export function DeskEditor({
           lifted={drag?.source.kind === 'grid' ? drag.source.from : undefined}
           onTilePointerDown={startGridDrag}
           onEmptyCellClick={openMenu}
+          onAddColumn={() => onChange(addColumn(layout))}
+          onAddRow={() => onChange(addRow(layout))}
+          onColumnHeaderClick={(index, anchor) =>
+            openHeaderMenu({ axis: 'column', index }, anchor)
+          }
+          onRowHeaderClick={(index, anchor) =>
+            openHeaderMenu({ axis: 'row', index }, anchor)
+          }
         />
       </div>
       <TileDrawer open={tilesOpen} onTilePointerDown={startDrawerDrag} />
@@ -118,6 +183,29 @@ export function DeskEditor({
             onChange(setSymbol(layout, menu.cell, symbol))
           }
           onClose={closeMenu}
+        />
+      )}
+      {headerMenu && !drag && (
+        <HeaderMenu
+          key={`${headerMenu.axis}-${headerMenu.index}`}
+          anchor={headerMenu.anchor}
+          name={lineName(headerMenu)}
+          canDelete={
+            headerMenu.axis === 'column'
+              ? isValidDeskColumns(layout.columns - 1)
+              : isValidDeskRows(layout.rows - 1)
+          }
+          onDelete={() => requestDelete(headerMenu)}
+          onClose={closeHeaderMenu}
+        />
+      )}
+      {deleting && (
+        <ConfirmDialog
+          title={`Delete ${lineName(deleting)}?`}
+          message={deleteMessage(deleting, deleting.tiles)}
+          confirmLabel="Delete"
+          onConfirm={() => deleteLine(deleting)}
+          onCancel={() => setDeleting(undefined)}
         />
       )}
       {replaced && (
