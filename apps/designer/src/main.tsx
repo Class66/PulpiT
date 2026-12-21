@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@pulpit/layout/ui/tokens.css'
-import './main.module.css'
+import '@pulpit/layout/ui/page.css'
 import { App } from './app.tsx'
 import { downloadFile } from './desk-file/download-file.ts'
 

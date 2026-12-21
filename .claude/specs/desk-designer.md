@@ -149,17 +149,17 @@ count), not at preset names:
 ## Where the code goes
 
 - `packages/layout/src/desk-layout/` - pure TS shared with the desk app: types, validation, grid operations,
-  column labels, finding the cell under a point, the layout rules checked on Save desk (`desk-rules.ts`).
+  column labels, finding the cell under a point, the layout rules checked on Save desk (`desk-rules.ts`), reading and writing desk file text (`desk-file.ts`).
   Covered by vitest.
 - `packages/layout/src/desk-grid/` - grid that draws tiles at their cells, with optional headers, for the designer
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
   the designer passes them, the desk app will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
-  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `FileInput`.
+  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`.
   One folder per component (`button/button.tsx` + `button/button.module.css`). `field/field.module.css` is not
   a component: it holds the look the form fields share.
-- `apps/designer/src/` - screens, modals, top bar, drawer, drag and drop, persistence. Built from the UI kit.
-  One folder per feature (`start-screen/`, `new-desk-modal/`, `top-bar/`, `desk-editor/`, `tile-drawer/`,
+- `apps/designer/src/` - screens, modals, drawer, drag and drop, persistence. Built from the UI kit.
+  One folder per feature (`start-screen/`, `new-desk-modal/`, `desk-editor/`, `tile-drawer/`,
   `drag-drop/`, `desk-file/`), a component next to its CSS module; only `main.tsx` and `app.tsx` stay at the root.
 - Reusable components only: screens do not use raw interactive or repeated HTML (`button`, `input`, `select`,
   `textarea`, `dialog`, lists of messages). Use a component from `packages/layout/src/ui/`; if none fits, add or

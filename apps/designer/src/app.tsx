@@ -1,5 +1,11 @@
 import { useRef, useState, type ReactElement } from 'react'
 import {
+  DESK_FILE_ACCEPT,
+  DESK_FILE_NAME,
+  deskFromFile,
+  deskToText
+} from '@pulpit/layout/desk-layout/desk-file.ts'
+import {
   createDesk,
   type DeskLayout
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
@@ -8,16 +14,16 @@ import { TileGallery } from '@pulpit/layout/tile-gallery/tile-gallery.tsx'
 import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
 import { Dialog, DialogActions } from '@pulpit/layout/ui/dialog/dialog.tsx'
-import type { MenuItem } from '@pulpit/layout/ui/dropdown-menu/dropdown-menu.tsx'
+import {
+  DropdownMenu,
+  type MenuItem
+} from '@pulpit/layout/ui/dropdown-menu/dropdown-menu.tsx'
+import { ErrorDialog } from '@pulpit/layout/ui/error-dialog/error-dialog.tsx'
 import { ErrorList } from '@pulpit/layout/ui/error-list/error-list.tsx'
 import { FileInput } from '@pulpit/layout/ui/file-input/file-input.tsx'
+import { TopBar } from '@pulpit/layout/ui/top-bar/top-bar.tsx'
 import styles from './app.module.css'
 import { DeskEditor } from './desk-editor/desk-editor.tsx'
-import {
-  DESK_FILE_NAME,
-  deskFromText,
-  deskToText
-} from './desk-file/desk-file.ts'
 import {
   loadDesk,
   saveDesk,
@@ -25,7 +31,6 @@ import {
 } from './desk-file/desk-storage.ts'
 import { NewDeskModal } from './new-desk-modal/new-desk-modal.tsx'
 import { StartScreen } from './start-screen/start-screen.tsx'
-import { TopBar } from './top-bar/top-bar.tsx'
 
 type AppProps = {
   storage: DeskStorage
@@ -81,17 +86,7 @@ export function App({ storage, download }: AppProps): ReactElement {
   }
 
   const loadFile = async (file: File) => {
-    let text: string
-    try {
-      text = await file.text()
-    } catch {
-      setDialog({
-        kind: 'load-errors',
-        errors: ['The file could not be read.']
-      })
-      return
-    }
-    const result = deskFromText(text)
+    const result = await deskFromFile(file)
     if (result.ok) {
       showDesk(result.layout)
     } else {
@@ -153,7 +148,8 @@ export function App({ storage, download }: AppProps): ReactElement {
   return (
     <div className={styles.app}>
       <TopBar
-        items={menuItems}
+        title="PulpiT Designer"
+        menu={<DropdownMenu label="Options" items={menuItems} />}
         notice={
           autosaveFailed
             ? 'Autosave failed: this browser did not store the desk'
@@ -175,7 +171,7 @@ export function App({ storage, download }: AppProps): ReactElement {
       <main className={styles.main}>{content}</main>
       <FileInput
         ref={fileInputRef}
-        accept=".json,application/json"
+        accept={DESK_FILE_ACCEPT}
         onFile={file => void loadFile(file)}
       />
       {dialog?.kind === 'new-desk' && (
@@ -197,14 +193,11 @@ export function App({ storage, download }: AppProps): ReactElement {
         />
       )}
       {dialog?.kind === 'load-errors' && (
-        <Dialog title="The desk could not be loaded" onClose={closeDialog}>
-          <ErrorList errors={dialog.errors} />
-          <DialogActions>
-            <Button variant="primary" onClick={closeDialog}>
-              OK
-            </Button>
-          </DialogActions>
-        </Dialog>
+        <ErrorDialog
+          title="The desk could not be loaded"
+          errors={dialog.errors}
+          onClose={closeDialog}
+        />
       )}
       {dialog?.kind === 'rule-errors' && desk && (
         <Dialog title="The desk breaks the layout rules" onClose={closeDialog}>
