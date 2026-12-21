@@ -46,7 +46,7 @@ describe('checkDeskRules', () => {
       expect(
         checkDeskRules(
           desk([
-            [1, 1, SIGNAL],
+            [1, 1, SIGNAL, 'S1'],
             [0, 1, GREEN, 'A']
           ])
         )
@@ -54,7 +54,7 @@ describe('checkDeskRules', () => {
       expect(
         checkDeskRules(
           desk([
-            [1, 1, SIGNAL],
+            [1, 1, SIGNAL, 'S1'],
             [2, 1, GREEN, 'A']
           ])
         )
@@ -63,29 +63,29 @@ describe('checkDeskRules', () => {
 
     it('accepts the off variants of the routes', () => {
       const layout = desk([
-        [1, 1, 'horizontalOffSignalMainTopLeft'],
+        [1, 1, 'horizontalOffSignalMainTopLeft', 'S1'],
         [2, 1, 'horizontalOffButtonGreenTopRight', 'A']
       ])
       expect(checkDeskRules(layout)).toEqual([])
     })
 
     it('rejects a signal with no neighbour, and names the cell', () => {
-      expect(checkDeskRules(desk([[1, 1, SIGNAL]]))).toEqual([
+      expect(checkDeskRules(desk([[1, 1, SIGNAL, 'S1']]))).toEqual([
         'B2: a main signal needs a tile with a green button on the same route to its left or right'
       ])
     })
 
     it('rejects a signal at the edge of the desk', () => {
-      expect(checkDeskRules(desk([[0, 0, SIGNAL]]))).toHaveLength(1)
+      expect(checkDeskRules(desk([[0, 0, SIGNAL, 'S1']]))).toHaveLength(1)
     })
 
     it('rejects a green button on a vertical route beside it, or above it', () => {
       const beside = desk([
-        [1, 1, SIGNAL],
+        [1, 1, SIGNAL, 'S1'],
         [2, 1, 'verticalButtonGreenTopRight', 'A']
       ])
       const above = desk([
-        [1, 1, SIGNAL],
+        [1, 1, SIGNAL, 'S1'],
         [1, 0, GREEN, 'A']
       ])
       expect(checkDeskRules(beside)).toHaveLength(1)
@@ -94,7 +94,7 @@ describe('checkDeskRules', () => {
 
     it('rejects a white button beside it', () => {
       const layout = desk([
-        [1, 1, SIGNAL],
+        [1, 1, SIGNAL, 'S1'],
         [2, 1, 'horizontalButtonWhiteTopRight']
       ])
       expect(neighbourErrors(layout)).toHaveLength(2)
@@ -131,7 +131,7 @@ describe('checkDeskRules', () => {
     describe('symbol', () => {
       // Signal at B1 with its green button A1 (symbol A); the white button has a green one beside it.
       const base: Entry[] = [
-        [1, 0, SIGNAL],
+        [1, 0, SIGNAL, 'S1'],
         [0, 0, GREEN, 'A'],
         [0, 2, GREEN, 'W']
       ]
@@ -146,7 +146,7 @@ describe('checkDeskRules', () => {
 
       it('accepts any signal: Bm for B', () => {
         const layout = desk([
-          [1, 0, SIGNAL],
+          [1, 0, SIGNAL, 'S1'],
           [0, 0, GREEN, 'B'],
           [0, 2, GREEN, 'W'],
           [1, 2, 'horizontalButtonWhiteTopLeft', 'Bm']
@@ -192,7 +192,7 @@ describe('checkDeskRules', () => {
   describe('substitute signal buttons', () => {
     // Signal at B1 with its green button A1 (symbol A).
     const base: Entry[] = [
-      [1, 0, SIGNAL],
+      [1, 0, SIGNAL, 'S1'],
       [0, 0, GREEN, 'A']
     ]
     const withSubstitute = (symbol: string | undefined, entries = base) =>
@@ -234,7 +234,7 @@ describe('checkDeskRules', () => {
 
     it('does not take a white button', () => {
       const entries: Entry[] = [
-        [1, 0, SIGNAL],
+        [1, 0, SIGNAL, 'S1'],
         [0, 0, GREEN],
         [0, 2, 'horizontalButtonWhiteTopLeft', 'B'],
         [1, 2, GREEN]
@@ -295,7 +295,7 @@ describe('checkDeskRules', () => {
   describe('release buttons', () => {
     const SHUNTING: TilePresetName = 'horizontalSignalShuntingTopLeft'
     const base: Entry[] = [
-      [1, 0, SIGNAL],
+      [1, 0, SIGNAL, 'S1'],
       [0, 0, GREEN, 'A']
     ]
     const withRelease = (symbol: string | undefined, entries: Entry[] = base) =>
@@ -367,7 +367,7 @@ describe('checkDeskRules', () => {
   describe('repeater signals', () => {
     // Signal at B1 with its green button A1 (symbol A).
     const base: Entry[] = [
-      [1, 0, SIGNAL],
+      [1, 0, SIGNAL, 'S1'],
       [0, 0, GREEN, 'A']
     ]
     const withRepeater = (symbol: string | undefined, entries = base) =>
@@ -424,7 +424,7 @@ describe('checkDeskRules', () => {
 
   describe('required symbols', () => {
     const MESSAGE =
-      'this tile needs a symbol; turnouts, buttons and signals with a button have one'
+      'this tile needs a symbol; turnouts, buttons, main signals and signals with a button have one'
     const TURNOUT: TilePresetName =
       'horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusTopLeft'
 
@@ -438,6 +438,21 @@ describe('checkDeskRules', () => {
       expect(checkDeskRules(desk([[3, 2, preset]]))).toEqual([`D3: ${MESSAGE}`])
       expect(checkDeskRules(desk([[3, 2, preset, 'X1']]))).toEqual([])
     })
+
+    it.each([SIGNAL, 'horizontalOffSignalMainTopLeft'] as const)(
+      '%s (main signal) needs a symbol',
+      preset => {
+        const withSymbol = (symbol?: string) =>
+          checkDeskRules(
+            desk([
+              [3, 2, preset, symbol],
+              [4, 2, GREEN, 'A']
+            ])
+          )
+        expect(withSymbol()).toEqual([`D3: ${MESSAGE}`])
+        expect(withSymbol('A')).toEqual([])
+      }
+    )
 
     it.each([
       'buttonSignalSubstitute',
@@ -467,7 +482,7 @@ describe('checkDeskRules', () => {
         [1, 0, 'diagonalTopLeftOff'],
         [2, 0, 'counter'],
         [3, 0, 'blankGray'],
-        [5, 1, SIGNAL],
+        [5, 1, SIGNAL, 'S1'],
         [4, 1, GREEN, 'A']
       ])
       expect(checkDeskRules(layout)).toEqual([])
@@ -480,9 +495,9 @@ describe('checkDeskRules', () => {
 
     it('rejects two signal green buttons with the same symbol', () => {
       const layout = desk([
-        [1, 0, SIGNAL],
+        [1, 0, SIGNAL, 'S1'],
         [0, 0, GREEN, 'A'],
-        [1, 2, SIGNAL],
+        [1, 2, SIGNAL, 'S1'],
         [0, 2, GREEN, 'A']
       ])
       expect(checkDeskRules(layout)).toEqual([
@@ -492,7 +507,7 @@ describe('checkDeskRules', () => {
 
     it('rejects a shunting signal with the symbol of a signal green button', () => {
       const layout = desk([
-        [1, 0, SIGNAL],
+        [1, 0, SIGNAL, 'S1'],
         [0, 0, GREEN, 'A'],
         [4, 3, 'horizontalSignalShuntingTopLeft', 'A']
       ])
@@ -503,7 +518,7 @@ describe('checkDeskRules', () => {
 
     it('accepts different symbols, and repeats outside these tiles', () => {
       const layout = desk([
-        [1, 0, SIGNAL],
+        [1, 0, SIGNAL, 'S1'],
         [0, 0, GREEN, 'A'],
         [4, 3, 'horizontalSignalShuntingTopLeft', 'Tm1'],
         [5, 3, 'horizontalSignalShuntingTopLeft', 'Tm2'],
@@ -519,8 +534,8 @@ describe('checkDeskRules', () => {
   it('lists errors by row, then column', () => {
     const errors = checkDeskRules(
       desk([
-        [1, 2, SIGNAL],
-        [3, 0, SIGNAL]
+        [1, 2, SIGNAL, 'S1'],
+        [3, 0, SIGNAL, 'S1']
       ])
     )
     expect(errors.map(error => error.slice(0, 2))).toEqual(['D1', 'B3'])

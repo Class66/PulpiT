@@ -125,6 +125,12 @@ npm run dev:designer
 
 6. The desk is remembered in the browser. **Options → Save desk** saves it to a `desk-layout.json` file. If the layout breaks the rules (e.g. a main signal with no route button next to it, a missing counter for an `Sz` button), the designer lists the errors and asks whether to save anyway.
 
+7. Every main signal needs a symbol (click the tile and type it in the **Symbol** field). The symbol of a main
+   signal is shown in the designer only; the desk app does not show it.
+
+> **Note:** main signals can currently be placed on a horizontal or vertical route only. The application does not
+> let you define a main signal on a diagonal route.
+
 > You can see all available tiles under **Options → Tile gallery**.
 
 ## When something does not work

@@ -26,7 +26,8 @@ Change `Tile` itself only when a new preset cannot be expressed with it, and the
    - Background: `tile-teal-real.png`, unless the task says otherwise.
    - Check every file name in `resourceTileFiles`. Stop and ask when a file does not exist or belongs to no layer,
      when two graphics land on the same layer, or when a tile would have two buttons (`button`, `signalShunting`,
-     `buttonRelease`, `buttonSignalSubstitute`).
+     `buttonRelease`, `buttonSignalSubstitute`). Also stop when a main signal (`signal-main`) would stand on a
+     diagonal route: the application supports main signals on a horizontal or vertical route only.
      Do not substitute another file on your own.
    - Do not create a separate component per tile: a preset is data.
 2. **Tests.** Tests of presets are in `tile-presets/tile-presets.test.ts`; they already check every preset's graphics

@@ -34,6 +34,8 @@ type HeaderClickHandler = (index: number, element: HTMLElement) => void
 type DeskGridProps = {
   layout: DeskLayout
   showHeaders?: boolean
+  // The desk app hides them: they only help while designing.
+  showsMainSignalSymbols?: boolean
   // The rest serves editing; without it the grid is read-only.
   originRef?: Ref<HTMLDivElement>
   target?: Cell
@@ -51,6 +53,7 @@ type DeskCellProps = {
   row: number
   tile?: DeskTile
   cellRef?: Ref<HTMLDivElement>
+  showsMainSignalSymbols: boolean
   isTarget: boolean
   isLifted: boolean
   onTilePointerDown?: TilePointerHandler
@@ -129,12 +132,16 @@ const DeskCell = memo(function DeskCell({
   row,
   tile,
   cellRef,
+  showsMainSignalSymbols,
   isTarget,
   isLifted,
   onTilePointerDown,
   onEmptyCellClick
 }: DeskCellProps): ReactElement {
   const draggable = tile && onTilePointerDown
+  const layers = tile && tileLayers(tile)
+  const isSymbolHidden =
+    !showsMainSignalSymbols && layers?.signalMain !== undefined
 
   return (
     <div
@@ -155,7 +162,12 @@ const DeskCell = memo(function DeskCell({
           : undefined
       }
     >
-      {tile && <Tile layers={tileLayers(tile)} symbol={tile.symbol} />}
+      {tile && layers && (
+        <Tile
+          layers={layers}
+          symbol={isSymbolHidden ? undefined : tile.symbol}
+        />
+      )}
     </div>
   )
 })
@@ -165,6 +177,7 @@ const DeskCell = memo(function DeskCell({
 export function DeskGrid({
   layout,
   showHeaders = true,
+  showsMainSignalSymbols = true,
   originRef,
   target,
   lifted,
@@ -236,6 +249,7 @@ export function DeskGrid({
             row={row}
             tile={tiles.get(`${column},${row}`)}
             cellRef={column === 0 && row === 0 ? originRef : undefined}
+            showsMainSignalSymbols={showsMainSignalSymbols}
             isTarget={!!target && sameCell(target, { column, row })}
             isLifted={!!lifted && sameCell(lifted, { column, row })}
             onTilePointerDown={onTilePointerDown}
