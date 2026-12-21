@@ -97,6 +97,27 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
   Text that is not JSON (`JSON.parse` throws) or a desk that breaks the rules shows the errors
   and leaves the current desk unchanged.
 
+### Layout rules (Save desk only)
+
+**Save desk** first runs `checkDeskRules` (`desk-layout/desk-rules.ts`). Errors open a dialog with the list and
+**Cancel** / **Save anyway**: the desk may still be saved. Autosave and Load desk do not check these rules, so an
+unfinished desk can always be kept and loaded. The rules look at layers and the route direction (the `-off` routes
+count), not at preset names:
+
+- A tile with a main signal on a horizontal (vertical) route needs a neighbour on the left or right (above or below)
+  with a straight route in the same direction and a green button.
+- A tile with a white button needs the same, and has the symbol of a signal button + `m` (`Am` for `A`, case matters).
+- A signal button is a green-button tile with a main signal (`signal-main`) beside it on its route; its symbol
+  identifies the signal.
+- Every substitute signal button (`button-signal-substitute`) has the symbol `Sz` + the symbol of a signal button,
+  e.g. `SzA` for `A` (exact case).
+- Every release button (`button-release`) has the symbol `Z` + the symbol of a tile with a shunting signal
+  (`signal-shunting`, any route) or of a signal button, with its first letter in lower case, e.g. `Ztm1` for `Tm1`,
+  `Za` for `A`. The case matters: a symbol that does not start with a capital has no release symbol.
+- The symbols of signal buttons and of shunting signal tiles are unique among them (each is the target of `Sz` / `Z`
+  buttons). Other tiles may share symbols.
+- With at least one substitute signal button, the desk has exactly as many `counter` tiles as substitute buttons.
+
 ## File format, version 1
 
 ```json
@@ -128,7 +149,8 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 ## Where the code goes
 
 - `packages/layout/src/desk-layout/` - pure TS shared with the desk app: types, validation, grid operations,
-  column labels, finding the cell under a point. Covered by vitest.
+  column labels, finding the cell under a point, the layout rules checked on Save desk (`desk-rules.ts`).
+  Covered by vitest.
 - `packages/layout/src/desk-grid/` - grid that draws tiles at their cells, with optional headers, for the designer
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
   the designer passes them, the desk app will not.

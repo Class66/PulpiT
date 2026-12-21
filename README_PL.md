@@ -123,7 +123,7 @@ npm run dev:designer
 5. **+** za ostatnią kolumną i pod ostatnim wierszem dodaje kolumnę lub wiersz. Kliknięcie nagłówka kolumny
    lub wiersza pozwala go usunąć.
 
-6. Pulpit jest pamiętany w przeglądarce. **Options → Save desk** zapisuje go do pliku `desk-layout.json`.
+6. Pulpit jest pamiętany w przeglądarce. **Options → Save desk** zapisuje go do pliku `desk-layout.json`. Jeśli układ łamie reguły (np. semafor bez przycisku przebiegu obok, brak licznika dla przycisku `Sz`), program pokaże listę błędów i zapyta, czy zapisać mimo to.
 
 > Wszystkie dostępne kostki zobaczysz w menu **Options → Tile gallery**.
 

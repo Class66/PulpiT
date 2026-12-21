@@ -123,7 +123,7 @@ npm run dev:designer
 5. **+** after the last column and below the last row adds a column or row. Clicking a column or row header
    lets you delete it.
 
-6. The desk is remembered in the browser. **Options → Save desk** saves it to a `desk-layout.json` file.
+6. The desk is remembered in the browser. **Options → Save desk** saves it to a `desk-layout.json` file. If the layout breaks the rules (e.g. a main signal with no route button next to it, a missing counter for an `Sz` button), the designer lists the errors and asks whether to save anyway.
 
 > You can see all available tiles under **Options → Tile gallery**.
 
