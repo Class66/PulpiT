@@ -1,15 +1,12 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import styles from './top-bar.module.css'
 
 type TopBarProps = {
   title: string
-  // Next to the title: a dropdown menu or a TopBarButton.
-  menu: ReactNode
+  menu?: ReactNode
   notice?: string
   actions?: ReactNode
 }
-
-type TopBarButtonProps = Omit<ComponentProps<'button'>, 'className' | 'type'>
 
 export function TopBar({
   title,
@@ -33,9 +30,4 @@ export function TopBar({
       </div>
     </header>
   )
-}
-
-// Looks like the DropdownMenu trigger, for a bar that needs one action instead of a menu.
-export function TopBarButton(props: TopBarButtonProps): ReactElement {
-  return <button type="button" className={styles.button} {...props} />
 }

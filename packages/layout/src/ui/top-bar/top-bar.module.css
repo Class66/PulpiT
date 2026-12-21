@@ -29,24 +29,3 @@
   color: var(--color-warning-on-inverse);
   font-size: var(--font-size-sm);
 }
-
-/* Same look as the DropdownMenu trigger. */
-.button {
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--glass-overlay);
-  box-shadow: var(--glass-shine-soft);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.button:hover {
-  background: var(--glass-overlay-hover);
-}
-
-.button:focus-visible {
-  outline: var(--focus-width) solid var(--color-focus);
-  outline-offset: calc(-1 * var(--focus-width));
-}

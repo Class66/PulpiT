@@ -155,7 +155,7 @@ count), not at preset names:
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
   the designer passes them, the desk app will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
-  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar` (+ `TopBarButton`).
+  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`.
   One folder per component (`button/button.tsx` + `button/button.module.css`). `field/field.module.css` is not
   a component: it holds the look the form fields share.
 - `apps/designer/src/` - screens, modals, drawer, drag and drop, persistence. Built from the UI kit.
