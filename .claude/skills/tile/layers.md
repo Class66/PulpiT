@@ -29,6 +29,9 @@
 | 13 | symbol | – (prop `symbol`, not in `layers`) | text, no file (below) | the text |
 
 - Every layer is optional and holds at most one graphic. No layer may use a file from outside its column.
+- **A main signal (`signalMain`) goes only on a tile with a horizontal or vertical straight route and no diagonal
+  route.** Main signals on a diagonal route are not supported yet (the desk rules know two axes only); a test in
+  `tile-presets.test.ts` rejects such a preset.
 - A tile configuration (`layers`) takes the base variant of a file: a route as `-off.png` or without a state,
   never `-busy`, `-locked`, `-set` or `-pressed`. The layer types must exclude those variants.
 - Layers combine freely, except for buttons (below). `counter.png` is opaque, so it hides the layers under it.

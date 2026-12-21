@@ -119,8 +119,14 @@ count), not at preset names:
 - The symbols of signal buttons and of shunting signal tiles are unique among them (each is the target of `Sz` / `Z`
   buttons). Other tiles may share symbols.
 - Every tile with a button layer (turnouts, green and white buttons, shunting signals, release and substitute
-  buttons) or a repeater signal has a symbol. Tiles with a symbol rule above report a missing symbol by that rule.
+  buttons), a main signal (`signal-main`) or a repeater signal has a symbol. Tiles with a symbol rule above report a
+  missing symbol by that rule. The symbol of a main signal is shown in the designer only: the desk app does not draw
+  it (`DeskGrid` with `showsMainSignalSymbols={false}`).
 - With at least one substitute signal button, the desk has exactly as many `counter` tiles as substitute buttons.
+
+> **Main signals stand on a horizontal or vertical route only.** The application does not support main signals on a
+> diagonal route yet: there are no such presets (a test in `tile-presets.test.ts` guards this) and the rules above
+> know only the two straight axes. Do not add one without changing the rules first.
 
 ## File format, version 1
 

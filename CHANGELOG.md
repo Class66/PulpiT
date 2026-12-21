@@ -17,6 +17,8 @@ under the new version number, and they become the description of the GitHub rele
 - Tile gallery: the arrow of the drop-down filters sits further from the right edge.
 - Desk designer: Save desk also checks symbols: a repeater signal has `Sp` + the symbol of a signal's green button
   (`SpA` for `A`), and every turnout, button, shunting signal and repeater signal tile has a symbol.
+- Desk designer: Save desk also requires a symbol on every main signal tile. The desk app does not draw the symbols
+  of main signals; the designer does. Main signals stand on a horizontal or vertical route only, not a diagonal one.
 
 ## 1.1.0 — 2026-12-18
 

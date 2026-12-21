@@ -271,6 +271,17 @@ describe('tilePresets', () => {
     ).map(([name]) => name)
     expect(wrong).toEqual([])
   })
+
+  // Main signals on a diagonal route are not supported yet (the desk rules know two axes only).
+  it('put main signals on a horizontal or vertical route only', () => {
+    const wrong = PRESETS.filter(
+      ([, layers]) =>
+        layers.signalMain !== undefined &&
+        (layers.routeStraight === undefined ||
+          layers.routeDiagonal !== undefined)
+    ).map(([name]) => name)
+    expect(wrong).toEqual([])
+  })
 })
 
 // Checked by `npm run typecheck`: props of each preset are narrowed to its layers.

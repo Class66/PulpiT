@@ -356,7 +356,8 @@
       "column": 2,
       "row": 3,
       "preset": "horizontalOffSignalMainBottomLeft",
-      "background": "blankDeepTealReal"
+      "background": "blankDeepTealReal",
+      "symbol": "A"
     },
     {
       "column": 3,
@@ -374,7 +375,8 @@
       "column": 5,
       "row": 3,
       "preset": "horizontalOffSignalMainTopRight",
-      "background": "blankGreenReal"
+      "background": "blankGreenReal",
+      "symbol": "B"
     },
     {
       "column": 6,
@@ -423,7 +425,8 @@
       "column": 13,
       "row": 3,
       "preset": "horizontalOffSignalMainBottomLeft",
-      "background": "blankGreenReal"
+      "background": "blankGreenReal",
+      "symbol": "D"
     },
     {
       "column": 14,
@@ -439,7 +442,8 @@
     {
       "column": 16,
       "row": 3,
-      "preset": "horizontalOffSignalMainTopRight"
+      "preset": "horizontalOffSignalMainTopRight",
+      "symbol": "F"
     },
     {
       "column": 17,
@@ -492,7 +496,8 @@
     {
       "column": 5,
       "row": 4,
-      "preset": "horizontalOffSignalMainTopRight"
+      "preset": "horizontalOffSignalMainTopRight",
+      "symbol": "C"
     },
     {
       "column": 6,
@@ -536,7 +541,8 @@
     {
       "column": 12,
       "row": 4,
-      "preset": "horizontalOffSignalMainBottomLeft"
+      "preset": "horizontalOffSignalMainBottomLeft",
+      "symbol": "E"
     },
     {
       "column": 13,

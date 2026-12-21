@@ -125,6 +125,12 @@ npm run dev:designer
 
 6. Pulpit jest pamiętany w przeglądarce. **Options → Save desk** zapisuje go do pliku `desk-layout.json`. Jeśli układ łamie reguły (np. semafor bez przycisku przebiegu obok, brak licznika dla przycisku `Sz`), program pokaże listę błędów i zapyta, czy zapisać mimo to.
 
+7. Każdy semafor musi mieć symbol (kliknij kostkę i wpisz go w polu **Symbol**). Symbol semafora widać tylko w
+   projektancie; pulpit (aplikacja `desk`) go nie pokazuje.
+
+> **Uwaga:** obecnie semafory można ustawiać tylko na przebiegu poziomym lub pionowym. Aplikacja nie pozwala
+> zdefiniować semafora na przebiegu skośnym.
+
 > Wszystkie dostępne kostki zobaczysz w menu **Options → Tile gallery**.
 
 ## Gdy coś nie działa

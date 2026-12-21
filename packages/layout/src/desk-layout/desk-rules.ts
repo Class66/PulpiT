@@ -195,9 +195,10 @@ export function checkDeskRules(layout: DeskLayout): string[] {
     const hasButtonLayer = BUTTON_LAYERS.some(
       layer => layers[layer] !== undefined
     )
-    if (hasButtonLayer && !hasSymbolRule && tile.symbol === undefined) {
+    const needsSymbol = hasButtonLayer || layers.signalMain !== undefined
+    if (needsSymbol && !hasSymbolRule && tile.symbol === undefined) {
       errors.push(
-        `${at}: this tile needs a symbol; turnouts, buttons and signals with a button have one`
+        `${at}: this tile needs a symbol; turnouts, buttons, main signals and signals with a button have one`
       )
     }
 

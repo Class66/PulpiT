@@ -41,7 +41,13 @@ export function App({ loadServerDesk }: AppProps): ReactElement {
 
   let content: ReactElement
   if (desk.kind === 'shown') {
-    content = <DeskGrid layout={desk.layout} showHeaders />
+    content = (
+      <DeskGrid
+        layout={desk.layout}
+        showHeaders
+        showsMainSignalSymbols={false}
+      />
+    )
   } else if (desk.kind === 'server-errors') {
     content = (
       <div className={styles.message}>
