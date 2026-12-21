@@ -1,3 +1,4 @@
+/* Page base shared by the apps; import once in main.tsx. */
 body {
   margin: 0;
   color: var(--color-text);

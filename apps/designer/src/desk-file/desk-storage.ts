@@ -2,7 +2,10 @@ import type {
   DeskLayout,
   ParseResult
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
-import { deskFromText, deskToText } from './desk-file.ts'
+import {
+  deskFromText,
+  deskToText
+} from '@pulpit/layout/desk-layout/desk-file.ts'
 
 export const DESK_STORAGE_KEY = 'pulpit.designer.desk'
 

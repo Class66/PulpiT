@@ -3,9 +3,11 @@ import {
   type DeskLayout,
   type DeskLayoutFile,
   type ParseResult
-} from '@pulpit/layout/desk-layout/desk-layout.ts'
+} from './desk-layout.ts'
 
 export const DESK_FILE_NAME = 'desk-layout.json'
+// For the file picker.
+export const DESK_FILE_ACCEPT = '.json,application/json'
 
 export function deskToText(layout: DeskLayout): string {
   return `${JSON.stringify(layout, null, 2)}\n`
@@ -30,4 +32,17 @@ export function deskFromText(text: string): ParseResult {
       ]
     }
   }
+}
+
+// A desk file picked from disk; a file that cannot be read becomes an error too.
+export async function deskFromFile(
+  file: Pick<Blob, 'text'>
+): Promise<ParseResult> {
+  let text: string
+  try {
+    text = await file.text()
+  } catch {
+    return { ok: false, errors: ['The file could not be read.'] }
+  }
+  return deskFromText(text)
 }

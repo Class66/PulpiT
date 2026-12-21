@@ -1,8 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@pulpit/layout/ui/tokens.css'
-import './main.module.css'
-import App from './app'
+import '@pulpit/layout/ui/page.css'
+import { App } from './app.tsx'
+import { fetchServerDesk } from './server-desk.ts'
 
 const rootElement = document.getElementById('root')
 
@@ -12,6 +13,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <App loadServerDesk={fetchServerDesk} />
   </StrictMode>
 )

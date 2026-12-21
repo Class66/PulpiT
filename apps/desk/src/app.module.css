@@ -1,0 +1,20 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* The desk scrolls here in both directions. */
+.main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}
+
+.message {
+  max-width: var(--content-width-narrow);
+  margin: var(--page-offset-top) auto 0;
+  padding: 0 var(--space-6);
+}

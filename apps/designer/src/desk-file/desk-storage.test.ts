@@ -3,7 +3,7 @@ import {
   createDesk,
   placeTile
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
-import { deskToText } from './desk-file.ts'
+import { deskToText } from '@pulpit/layout/desk-layout/desk-file.ts'
 import {
   DESK_STORAGE_KEY,
   loadDesk,
