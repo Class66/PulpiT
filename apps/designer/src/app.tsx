@@ -3,6 +3,7 @@ import {
   createDesk,
   type DeskLayout
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import { checkDeskRules } from '@pulpit/layout/desk-layout/desk-rules.ts'
 import { TileGallery } from '@pulpit/layout/tile-gallery/tile-gallery.tsx'
 import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
@@ -35,6 +36,7 @@ type Dialog =
   | { kind: 'new-desk' }
   | { kind: 'confirm'; then: 'new-desk' | 'load-desk' }
   | { kind: 'load-errors'; errors: readonly string[] }
+  | { kind: 'rule-errors'; errors: readonly string[] }
 
 export function App({ storage, download }: AppProps): ReactElement {
   const [stored] = useState(() => loadDesk(storage))
@@ -97,11 +99,24 @@ export function App({ storage, download }: AppProps): ReactElement {
     }
   }
 
+  const saveFile = (layout: DeskLayout) =>
+    download(DESK_FILE_NAME, deskToText(layout))
+
+  // A desk that breaks the layout rules can still be saved, after a warning.
+  const requestSaveDesk = (layout: DeskLayout) => {
+    const errors = checkDeskRules(layout)
+    if (errors.length === 0) {
+      saveFile(layout)
+    } else {
+      setDialog({ kind: 'rule-errors', errors })
+    }
+  }
+
   const menuItems: MenuItem[] = [
     { label: 'New desk', onSelect: requestNewDesk },
     {
       label: 'Save desk',
-      onSelect: () => desk && download(DESK_FILE_NAME, deskToText(desk)),
+      onSelect: () => desk && requestSaveDesk(desk),
       disabled: !desk
     },
     { label: 'Load desk', onSelect: requestLoadDesk },
@@ -187,6 +202,23 @@ export function App({ storage, download }: AppProps): ReactElement {
           <DialogActions>
             <Button variant="primary" onClick={closeDialog}>
               OK
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+      {dialog?.kind === 'rule-errors' && desk && (
+        <Dialog title="The desk breaks the layout rules" onClose={closeDialog}>
+          <ErrorList errors={dialog.errors} />
+          <DialogActions>
+            <Button onClick={closeDialog}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                closeDialog()
+                saveFile(desk)
+              }}
+            >
+              Save anyway
             </Button>
           </DialogActions>
         </Dialog>
