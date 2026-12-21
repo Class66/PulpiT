@@ -456,7 +456,8 @@
     {
       "column": 19,
       "row": 3,
-      "preset": "horizontalSignalRepeaterTopRight"
+      "preset": "horizontalSignalRepeaterTopRight",
+      "symbol": "SpF"
     },
     {
       "column": 20,
