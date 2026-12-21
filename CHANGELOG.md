@@ -15,6 +15,8 @@ under the new version number, and they become the description of the GitHub rele
 - Tile symbol on the diagonal shunting signal tiles (route from the top left or to the bottom right corner), drawn in
   the free corner of the tile, and on the release button (below it) and signal substitute button (right of it) tiles.
 - Tile gallery: the arrow of the drop-down filters sits further from the right edge.
+- Desk designer: Save desk also checks symbols: a repeater signal has `Sp` + the symbol of a signal's green button
+  (`SpA` for `A`), and every turnout, button, shunting signal and repeater signal tile has a symbol.
 
 ## 1.1.0 — 2026-12-18
 

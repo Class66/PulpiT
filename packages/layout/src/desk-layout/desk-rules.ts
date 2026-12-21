@@ -1,3 +1,4 @@
+import { BUTTON_LAYERS } from '../tile/layers.ts'
 import { columnLabel } from './column-label.ts'
 import {
   tileAt,
@@ -10,6 +11,7 @@ import {
 type Axis = 'horizontal' | 'vertical'
 
 const SUBSTITUTE_PREFIX = 'Sz'
+const REPEATER_PREFIX = 'Sp'
 const RELEASE_PREFIX = 'Z'
 const WHITE_SUFFIX = 'm'
 
@@ -129,8 +131,13 @@ function releaseSymbolFor(symbol: string): string | undefined {
   return `${RELEASE_PREFIX}${firstLetter.toLowerCase()}${symbol.slice(1)}`
 }
 
-// A substitute or white button names the green button of a main signal; '' means its symbol has
-// no signal part. Returns the error text without the cell, or undefined.
+// The part of the symbol after the prefix; '' without the prefix.
+function afterPrefix(symbol: string, prefix: string): string {
+  return symbol.startsWith(prefix) ? symbol.slice(prefix.length) : ''
+}
+
+// A substitute or white button, or a repeater signal, names the green button of a main signal;
+// '' means its symbol has no signal part. Returns the error text without the cell, or undefined.
 function signalButtonError(
   symbol: string,
   signalSymbol: string,
@@ -149,8 +156,9 @@ function signalButtonError(
 // Layout rules of a control desk. The desk may still be saved with errors, so they are texts to show.
 export function checkDeskRules(layout: DeskLayout): string[] {
   const errors: string[] = []
-  // A substitute signal button and a white button belong to the green button of a main signal; a
-  // release button to a shunting signal tile or, as well, to the green button of a main signal.
+  // A substitute signal button, a white button and a repeater signal belong to the green button of
+  // a main signal; a release button to a shunting signal tile or, as well, to the green button of a
+  // main signal.
   const signalButtons = mainSignalButtons(layout)
   const shuntingTiles = shuntingSignals(layout)
   const signalButtonSymbols = new Set(signalButtons.map(tile => tile.symbol))
@@ -178,15 +186,40 @@ export function checkDeskRules(layout: DeskLayout): string[] {
       }
     }
 
+    // These tiles report a missing symbol themselves, with the symbol they expect.
+    const hasSymbolRule =
+      layers.buttonSignalSubstitute !== undefined ||
+      layers.buttonRelease !== undefined ||
+      layers.signalRepeater !== undefined ||
+      isWhiteButton
+    const hasButtonLayer = BUTTON_LAYERS.some(
+      layer => layers[layer] !== undefined
+    )
+    if (hasButtonLayer && !hasSymbolRule && tile.symbol === undefined) {
+      errors.push(
+        `${at}: this tile needs a symbol; turnouts, buttons and signals with a button have one`
+      )
+    }
+
     if (layers.buttonSignalSubstitute) {
       substituteCount += 1
       const error = signalButtonError(
         symbol,
-        symbol.startsWith(SUBSTITUTE_PREFIX)
-          ? symbol.slice(SUBSTITUTE_PREFIX.length)
-          : '',
+        afterPrefix(symbol, SUBSTITUTE_PREFIX),
         signalButtonSymbols,
         `a substitute signal button needs the symbol ${SUBSTITUTE_PREFIX} + the symbol of a signal's green button, e.g. ${SUBSTITUTE_PREFIX}A`
+      )
+      if (error) {
+        errors.push(`${at}: ${error}`)
+      }
+    }
+
+    if (layers.signalRepeater) {
+      const error = signalButtonError(
+        symbol,
+        afterPrefix(symbol, REPEATER_PREFIX),
+        signalButtonSymbols,
+        `a repeater signal needs the symbol ${REPEATER_PREFIX} + the symbol of a signal's green button, e.g. ${REPEATER_PREFIX}A`
       )
       if (error) {
         errors.push(`${at}: ${error}`)

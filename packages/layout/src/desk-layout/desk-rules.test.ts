@@ -47,7 +47,7 @@ describe('checkDeskRules', () => {
         checkDeskRules(
           desk([
             [1, 1, SIGNAL],
-            [0, 1, GREEN]
+            [0, 1, GREEN, 'A']
           ])
         )
       ).toEqual([])
@@ -55,7 +55,7 @@ describe('checkDeskRules', () => {
         checkDeskRules(
           desk([
             [1, 1, SIGNAL],
-            [2, 1, GREEN]
+            [2, 1, GREEN, 'A']
           ])
         )
       ).toEqual([])
@@ -64,7 +64,7 @@ describe('checkDeskRules', () => {
     it('accepts the off variants of the routes', () => {
       const layout = desk([
         [1, 1, 'horizontalOffSignalMainTopLeft'],
-        [2, 1, 'horizontalOffButtonGreenTopRight']
+        [2, 1, 'horizontalOffButtonGreenTopRight', 'A']
       ])
       expect(checkDeskRules(layout)).toEqual([])
     })
@@ -82,11 +82,11 @@ describe('checkDeskRules', () => {
     it('rejects a green button on a vertical route beside it, or above it', () => {
       const beside = desk([
         [1, 1, SIGNAL],
-        [2, 1, 'verticalButtonGreenTopRight']
+        [2, 1, 'verticalButtonGreenTopRight', 'A']
       ])
       const above = desk([
         [1, 1, SIGNAL],
-        [1, 0, GREEN]
+        [1, 0, GREEN, 'A']
       ])
       expect(checkDeskRules(beside)).toHaveLength(1)
       expect(checkDeskRules(above)).toHaveLength(1)
@@ -133,7 +133,7 @@ describe('checkDeskRules', () => {
       const base: Entry[] = [
         [1, 0, SIGNAL],
         [0, 0, GREEN, 'A'],
-        [0, 2, GREEN]
+        [0, 2, GREEN, 'W']
       ]
       const withWhite = (symbol: string | undefined) =>
         checkDeskRules(
@@ -148,7 +148,7 @@ describe('checkDeskRules', () => {
         const layout = desk([
           [1, 0, SIGNAL],
           [0, 0, GREEN, 'B'],
-          [0, 2, GREEN],
+          [0, 2, GREEN, 'W'],
           [1, 2, 'horizontalButtonWhiteTopLeft', 'Bm']
         ])
         expect(checkDeskRules(layout)).toEqual([])
@@ -176,9 +176,9 @@ describe('checkDeskRules', () => {
         const layout = desk([
           [0, 0, GREEN, 'A'],
           [4, 3, 'horizontalSignalShuntingTopLeft', 'Tm1'],
-          [0, 2, GREEN],
+          [0, 2, GREEN, 'W1'],
           [1, 2, 'horizontalButtonWhiteTopLeft', 'Am'],
-          [0, 3, GREEN],
+          [0, 3, GREEN, 'W2'],
           [1, 3, 'horizontalButtonWhiteTopLeft', 'Tm1m']
         ])
         expect(checkDeskRules(layout)).toEqual([
@@ -361,6 +361,116 @@ describe('checkDeskRules', () => {
         )
       expect(releaseErrors('Za')).toHaveLength(1)
       expect(releaseErrors('Zb')).toHaveLength(1)
+    })
+  })
+
+  describe('repeater signals', () => {
+    // Signal at B1 with its green button A1 (symbol A).
+    const base: Entry[] = [
+      [1, 0, SIGNAL],
+      [0, 0, GREEN, 'A']
+    ]
+    const withRepeater = (symbol: string | undefined, entries = base) =>
+      checkDeskRules(
+        desk([...entries, [3, 2, 'horizontalSignalRepeaterTopLeft', symbol]])
+      )
+
+    it('is Sp + the symbol of the green button of a signal, SpA for A', () => {
+      expect(withRepeater('SpA')).toEqual([])
+    })
+
+    it('accepts the off variant', () => {
+      const layout = desk([
+        ...base,
+        [3, 2, 'horizontalOffSignalRepeaterBottomRight', 'SpA']
+      ])
+      expect(checkDeskRules(layout)).toEqual([])
+    })
+
+    it('rejects a repeater without a symbol, Sp alone, or no Sp prefix', () => {
+      expect(withRepeater(undefined)).toEqual([
+        "D3: a repeater signal needs the symbol Sp + the symbol of a signal's green button, e.g. SpA"
+      ])
+      for (const symbol of ['Sp', 'A', 'SzA']) {
+        expect(withRepeater(symbol)).toHaveLength(1)
+      }
+    })
+
+    it('rejects a symbol that no signal green button has', () => {
+      expect(withRepeater('SpB')).toEqual([
+        'D3: SpB has no green button with the symbol B next to a main signal'
+      ])
+    })
+
+    it('matches the case exactly', () => {
+      for (const symbol of ['spA', 'SPA', 'Spa']) {
+        expect(withRepeater(symbol)).toHaveLength(1)
+      }
+    })
+
+    it('does not take a shunting signal or a green button without a signal', () => {
+      const entries: Entry[] = [
+        [0, 0, GREEN, 'A'],
+        [4, 3, 'horizontalSignalShuntingTopLeft', 'Tm1']
+      ]
+      expect(withRepeater('SpA', entries)).toEqual([
+        'D3: SpA has no green button with the symbol A next to a main signal'
+      ])
+      expect(withRepeater('SpTm1', entries)).toEqual([
+        'D3: SpTm1 has no green button with the symbol Tm1 next to a main signal'
+      ])
+    })
+  })
+
+  describe('required symbols', () => {
+    const MESSAGE =
+      'this tile needs a symbol; turnouts, buttons and signals with a button have one'
+    const TURNOUT: TilePresetName =
+      'horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusTopLeft'
+
+    it.each([
+      TURNOUT,
+      'verticalOffDiagonalVerticalTopLeftOffButtonBlackTopRightPlusVerticalBottomRight',
+      GREEN,
+      'horizontalSignalShuntingTopLeft',
+      'diagonalTopLeftSignalShuntingBottomLeft'
+    ] as const)('%s needs a symbol', preset => {
+      expect(checkDeskRules(desk([[3, 2, preset]]))).toEqual([`D3: ${MESSAGE}`])
+      expect(checkDeskRules(desk([[3, 2, preset, 'X1']]))).toEqual([])
+    })
+
+    it.each([
+      'buttonSignalSubstitute',
+      'buttonRelease',
+      'horizontalSignalRepeaterTopLeft'
+    ] as const)('%s reports a missing symbol once, by its own rule', preset => {
+      const errors = checkDeskRules(desk([[3, 2, preset]])).filter(error =>
+        error.startsWith('D3')
+      )
+      expect(errors).toHaveLength(1)
+      expect(errors[0]).not.toContain(MESSAGE)
+    })
+
+    it('a white button reports a missing symbol once, by its own rule', () => {
+      const layout = desk([
+        [0, 2, GREEN, 'W'],
+        [1, 2, 'horizontalButtonWhiteTopLeft']
+      ])
+      expect(checkDeskRules(layout)).toEqual([
+        "B3: a white button needs the symbol of a signal's green button + m, e.g. Am for A"
+      ])
+    })
+
+    it('does not ask for a symbol on routes, main signals, counters or backgrounds', () => {
+      const layout = desk([
+        [0, 0, 'horizontal'],
+        [1, 0, 'diagonalTopLeftOff'],
+        [2, 0, 'counter'],
+        [3, 0, 'blankGray'],
+        [5, 1, SIGNAL],
+        [4, 1, GREEN, 'A']
+      ])
+      expect(checkDeskRules(layout)).toEqual([])
     })
   })
 

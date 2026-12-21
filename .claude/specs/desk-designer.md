@@ -111,11 +111,15 @@ count), not at preset names:
   identifies the signal.
 - Every substitute signal button (`button-signal-substitute`) has the symbol `Sz` + the symbol of a signal button,
   e.g. `SzA` for `A` (exact case).
+- Every repeater signal (`signal-repeater`) has the symbol `Sp` + the symbol of a signal button, e.g. `SpA` for `A`
+  (exact case).
 - Every release button (`button-release`) has the symbol `Z` + the symbol of a tile with a shunting signal
   (`signal-shunting`, any route) or of a signal button, with its first letter in lower case, e.g. `Ztm1` for `Tm1`,
   `Za` for `A`. The case matters: a symbol that does not start with a capital has no release symbol.
 - The symbols of signal buttons and of shunting signal tiles are unique among them (each is the target of `Sz` / `Z`
   buttons). Other tiles may share symbols.
+- Every tile with a button layer (turnouts, green and white buttons, shunting signals, release and substitute
+  buttons) or a repeater signal has a symbol. Tiles with a symbol rule above report a missing symbol by that rule.
 - With at least one substitute signal button, the desk has exactly as many `counter` tiles as substitute buttons.
 
 ## File format, version 1
