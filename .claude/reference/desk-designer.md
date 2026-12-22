@@ -1,8 +1,8 @@
-# Desk designer specification
+# Desk designer reference
 
 The editor in `apps/designer` where the user arranges ready-made tiles (presets from
 `packages/layout/src/tile-presets/tile-presets.ts`) on a grid and saves the desk as JSON.
-It is built once, in three stages (see the end). Read the whole file before working on any stage.
+It is built and in use; this file is its reference. Read the whole file before changing the designer.
 
 The UI is in English.
 
@@ -183,37 +183,3 @@ count), not at preset names:
   components use the semantic ones. Need a new value? Add a token. Plain layout values (`0`, `100%`, `auto`) are fine.
 - Follow `.claude/rules/pulpit-frontend.md` (CSS modules, kebab-case files, `type`, no barrel files, no new deps).
 - Inject browser dependencies (storage, file download) so the logic can be tested without a browser.
-
-## Stages
-
-Each stage is its own branch from an up-to-date `main` and its own PR.
-
-### Stage 1 - `feat/desk-layout-format`
-
-In `packages/layout/src/desk-layout/`, with tests:
-
-- `desk-layout.ts`: `DeskLayout`, `DeskTile` and `DeskLayoutFile` types; `parseDeskLayout(file: DeskLayoutFile)` returning the layout
-  or a list of errors; `isValidDeskColumns`, `isValidDeskRows` (for the New desk modal); `createDesk(columns, rows)`;
-  `placeTile`, `moveTile`, `removeTile`, all returning a new layout.
-- `column-label.ts`: `columnLabel(index)` (0 → `A`, 25 → `Z`, 26 → `AA`, 701 → `ZZ`, 702 → `AAA`).
-- `cell-at.ts`: `cellAt(point, grid)` returning `{ column, row }` or `null`.
-
-### Stage 2 - `feat/designer-shell`
-
-Start screen, New desk modal, confirmation modal, top bar with Options, `desk-grid` (headers, tiles at their cells),
-localStorage autosave and auto-load, Save desk / Load desk, Tile gallery. No dragging yet.
-
-### Stage 3 - `feat/designer-drag-drop`
-
-Tile drawer, dragging from the drawer and within the grid, the target cell, highlighting, return animation, removing.
-
-## Verification
-
-- Every stage: `npm run typecheck`, `npm test`, `npm run lint`, `npm run stylelint`, `npm run format`.
-- Stage 1: tests for labels at Z/AA/BW/ZZ/AAA, the size limits (75 and 76 columns, 25 and 26 rows), each rejection
-  case of `parseDeskLayout`, and `cellAt` at cell edges and outside the grid.
-- Stages 2 and 3, in a browser with `npm run dev:designer`: New desk refuses 76 columns and 26 rows;
-  start screen → New desk 30 x 10 → scroll to column `AD`
-  with headers still visible; drag with the mouse and with touch emulation; drop near a cell edge;
-  move and remove a tile; reload the page and get the same desk; Save desk downloads the file; Load desk with
-  a broken file shows errors and keeps the desk; the tile gallery still opens.

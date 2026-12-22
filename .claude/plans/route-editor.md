@@ -1,4 +1,4 @@
-# Route editor specification (train and shunting routes)
+# Route editor plan (train and shunting routes)
 
 A sub-editor in `apps/desk` that records the routes of the desk loaded from the server. It is built in stages
 (see the end). Read the whole file before working on any stage. The UI is in English.
