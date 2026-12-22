@@ -368,7 +368,7 @@
     {
       "column": 4,
       "row": 3,
-      "preset": "horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft",
+      "preset": "horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusHorizontalTopRight",
       "symbol": "1"
     },
     {
@@ -431,7 +431,7 @@
     {
       "column": 14,
       "row": 3,
-      "preset": "horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusBottomRight",
+      "preset": "horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusHorizontalTopLeft",
       "symbol": "2"
     },
     {
@@ -522,7 +522,7 @@
       "row": 4,
       "preset": "horizontalOff",
       "background": "blankDeepTealReal",
-      "symbol": "3"
+      "symbol": "2"
     },
     {
       "column": 10,
@@ -547,13 +547,13 @@
     {
       "column": 13,
       "row": 4,
-      "preset": "horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusBottomRight",
+      "preset": "horizontalOffDiagonalHorizontalBottomRightOffButtonBlackTopRightPlusHorizontalTopLeft",
       "symbol": "3"
     },
     {
       "column": 14,
       "row": 4,
-      "preset": "horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusTopLeft",
+      "preset": "horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusHorizontalBottomRight",
       "symbol": "4"
     },
     {
@@ -658,7 +658,7 @@
     {
       "column": 13,
       "row": 5,
-      "preset": "horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusTopLeft",
+      "preset": "horizontalOffDiagonalHorizontalTopLeftOffButtonBlackBottomLeftPlusHorizontalBottomRight",
       "symbol": "5"
     },
     {
