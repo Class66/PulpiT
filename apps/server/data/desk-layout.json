@@ -761,7 +761,7 @@
     {
       "column": 12,
       "row": 6,
-      "preset": "diagonalTopLeftOffSignalShuntingBottomLeftTeal",
+      "preset": "diagonalTopLeftOffSignalShuntingBottomLeft",
       "background": "blankDeepTealReal",
       "symbol": "Tm1"
     },

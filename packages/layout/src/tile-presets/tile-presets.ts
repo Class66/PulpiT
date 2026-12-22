@@ -338,7 +338,7 @@ export const tilePresets = {
     routeDiagonal: 'route-diagonal-bottom-right.png',
     signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
   },
-  diagonalTopLeftOffSignalShuntingBottomLeftTeal: {
+  diagonalTopLeftOffSignalShuntingBottomLeft: {
     background: 'tile-teal-real.png',
     routeDiagonal: 'route-diagonal-top-left-off.png',
     signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
