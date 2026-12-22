@@ -348,6 +348,66 @@ export const tilePresets = {
     routeDiagonal: 'route-diagonal-bottom-right-off.png',
     signalShunting: 'signal-shunting-diagonal-bottom-left-blue.png'
   },
+  diagonalTopLeftSignalShuntingTopRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-left.png',
+    signalShunting: 'signal-shunting-diagonal-top-right-blue.png'
+  },
+  diagonalBottomRightSignalShuntingTopRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-right.png',
+    signalShunting: 'signal-shunting-diagonal-top-right-blue.png'
+  },
+  diagonalTopRightSignalShuntingTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-right.png',
+    signalShunting: 'signal-shunting-diagonal-top-left-blue.png'
+  },
+  diagonalTopRightSignalShuntingBottomRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-right.png',
+    signalShunting: 'signal-shunting-diagonal-bottom-right-blue.png'
+  },
+  diagonalBottomLeftSignalShuntingTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-left.png',
+    signalShunting: 'signal-shunting-diagonal-top-left-blue.png'
+  },
+  diagonalBottomLeftSignalShuntingBottomRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-left.png',
+    signalShunting: 'signal-shunting-diagonal-bottom-right-blue.png'
+  },
+  diagonalTopLeftOffSignalShuntingTopRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-left-off.png',
+    signalShunting: 'signal-shunting-diagonal-top-right-blue.png'
+  },
+  diagonalBottomRightOffSignalShuntingTopRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-right-off.png',
+    signalShunting: 'signal-shunting-diagonal-top-right-blue.png'
+  },
+  diagonalTopRightOffSignalShuntingTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-right-off.png',
+    signalShunting: 'signal-shunting-diagonal-top-left-blue.png'
+  },
+  diagonalTopRightOffSignalShuntingBottomRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-top-right-off.png',
+    signalShunting: 'signal-shunting-diagonal-bottom-right-blue.png'
+  },
+  diagonalBottomLeftOffSignalShuntingTopLeft: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-left-off.png',
+    signalShunting: 'signal-shunting-diagonal-top-left-blue.png'
+  },
+  diagonalBottomLeftOffSignalShuntingBottomRight: {
+    background: 'tile-teal-real.png',
+    routeDiagonal: 'route-diagonal-bottom-left-off.png',
+    signalShunting: 'signal-shunting-diagonal-bottom-right-blue.png'
+  },
   // Routes with a green or white button.
   horizontalButtonGreenTopLeft: {
     background: 'tile-teal-real.png',

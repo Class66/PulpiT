@@ -100,8 +100,9 @@ function byRoute(layers: TileLayers, horizontal: boolean): SymbolPlacement {
 const CORNER_INSET = 12
 
 // A diagonal route from a corner with a shunting signal leaves the opposite corner free
-// (measured on route-diagonal-top-left*.png, route-diagonal-bottom-right*.png and
-// signal-shunting-diagonal-bottom-left*.png).
+// (measured on route-diagonal-top-left*.png, route-diagonal-bottom-right*.png,
+// signal-shunting-diagonal-bottom-left*.png and signal-shunting-diagonal-top-right*.png).
+// Routes from the top-right and bottom-left corners have no free corner, so no symbol.
 function inCorner(layers: TileLayers): SymbolPlacement | undefined {
   const route = layers.routeDiagonal
   if (!route || !layers.signalShunting) {

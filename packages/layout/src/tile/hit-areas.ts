@@ -33,7 +33,10 @@ const HIT_AREAS: Record<ButtonKind, Partial<Record<Corner, HitArea>>> = {
     'bottom-right': { cx: 96, cy: 89, r: 14 }
   },
   'signal-shunting-diagonal': {
-    'bottom-left': { cx: 40, cy: 85, r: 15 }
+    'top-left': { cx: 38, cy: 38, r: 15 },
+    'top-right': { cx: 83, cy: 38, r: 15 },
+    'bottom-left': { cx: 40, cy: 85, r: 15 },
+    'bottom-right': { cx: 83, cy: 85, r: 15 }
   }
 }
 

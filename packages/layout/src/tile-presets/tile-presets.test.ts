@@ -260,6 +260,10 @@ describe('tilePresets', () => {
       'diagonalBottomRightSignalShuntingBottomLeft',
       'diagonalTopLeftOffSignalShuntingBottomLeft',
       'diagonalBottomRightOffSignalShuntingBottomLeft',
+      'diagonalTopLeftSignalShuntingTopRight',
+      'diagonalBottomRightSignalShuntingTopRight',
+      'diagonalTopLeftOffSignalShuntingTopRight',
+      'diagonalBottomRightOffSignalShuntingTopRight',
       'buttonRelease',
       'buttonSignalSubstitute'
     ]
