@@ -147,8 +147,8 @@ describe('tilePresets', () => {
     )
   })
 
-  it('diagonalTopLeftOffSignalShuntingBottomLeftTeal draws the real teal background, diagonal route and signal', () => {
-    const layers = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeftTeal
+  it('diagonalTopLeftOffSignalShuntingBottomLeft draws the real teal background, diagonal route and signal', () => {
+    const layers = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeft
     expect(
       resolveTileFiles({
         layers,
@@ -258,7 +258,7 @@ describe('tilePresets', () => {
     const withoutStraightRoute: string[] = [
       'diagonalTopLeftSignalShuntingBottomLeft',
       'diagonalBottomRightSignalShuntingBottomLeft',
-      'diagonalTopLeftOffSignalShuntingBottomLeftTeal',
+      'diagonalTopLeftOffSignalShuntingBottomLeft',
       'diagonalBottomRightOffSignalShuntingBottomLeft',
       'buttonRelease',
       'buttonSignalSubstitute'
@@ -286,7 +286,7 @@ describe('tilePresets', () => {
 
 // Checked by `npm run typecheck`: props of each preset are narrowed to its layers.
 const horizontal = tilePresets.horizontalOffSignalShuntingTopRight
-const diagonal = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeftTeal
+const diagonal = tilePresets.diagonalTopLeftOffSignalShuntingBottomLeft
 const blank = tilePresets.blankGray
 const turnout =
   tilePresets.horizontalOffDiagonalHorizontalBottomLeftOffButtonBlackTopLeftPlusBottomLeft
