@@ -117,6 +117,8 @@ export function App({ storage, download }: AppProps): ReactElement {
   const routePreview = useRoutePreview(desk, routes)
   const { isRecording } = routeEditing
   const isShowingRoute = routePreview.name !== undefined
+  // Recording shows the desk without the drawer; tilesOpen is kept for after it.
+  const isTileDrawerShown = tilesOpen && !isRecording
   // The shown route wins over `Route "name" recorded`, which lasts until the next recording.
   const routeNotice = isShowingRoute
     ? `Route: ${routePreview.name}`
@@ -280,13 +282,14 @@ export function App({ storage, download }: AppProps): ReactElement {
                 }}
                 onHideRoute={routePreview.hide}
               />
-              {!isRecording && !isShowingRoute && (
+              {!isShowingRoute && (
                 <Button
                   size="small"
-                  aria-expanded={tilesOpen}
+                  disabled={isRecording}
+                  aria-expanded={isTileDrawerShown}
                   onClick={() => setTilesOpen(current => !current)}
                 >
-                  {tilesOpen ? 'Hide tiles' : 'Tiles'}
+                  {isTileDrawerShown ? 'Hide tiles' : 'Tiles'}
                 </Button>
               )}
             </>
