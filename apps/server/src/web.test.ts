@@ -34,15 +34,22 @@ describe('createWebServer', () => {
   let server: Server
   let dir: string
   let layoutFile: string
+  let routesFile: string
   let host: string
   let sockets: WebSocket[]
 
   beforeEach(async () => {
     dir = await mkdtemp(path.join(os.tmpdir(), 'pulpit-'))
     layoutFile = path.join(dir, 'layout.json')
+    routesFile = path.join(dir, 'routes.json')
     turnouts = createFakeTurnouts()
     sockets = []
-    server = createWebServer({ turnouts, config: CONFIG, layoutFile })
+    server = createWebServer({
+      turnouts,
+      config: CONFIG,
+      layoutFile,
+      routesFile
+    })
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
     host = `127.0.0.1:${(server.address() as AddressInfo).port}`
@@ -74,27 +81,60 @@ describe('createWebServer', () => {
       expect(await res.json()).toEqual(CONFIG)
     })
 
-    it('reads the layout file on every request', async () => {
-      await writeFile(layoutFile, '{"version":1}')
-      expect(await (await get('/api/layout')).json()).toEqual({ version: 1 })
+    describe.each([
+      {
+        url: '/api/layout',
+        label: 'layout',
+        title: 'Layout',
+        file: () => layoutFile
+      },
+      {
+        url: '/api/routes',
+        label: 'routes',
+        title: 'Routes',
+        file: () => routesFile
+      }
+    ])('$url', ({ url, label, title, file }) => {
+      it(`reads the ${label} file on every request`, async () => {
+        await writeFile(file(), '{"version":1}')
+        expect(await (await get(url)).json()).toEqual({ version: 1 })
 
-      await writeFile(layoutFile, '{"version":2}')
-      expect(await (await get('/api/layout')).json()).toEqual({ version: 2 })
+        await writeFile(file(), '{"version":2}')
+        expect(await (await get(url)).json()).toEqual({ version: 2 })
+      })
+
+      it(`answers 404 when the ${label} file is missing`, async () => {
+        const res = await get(url)
+
+        expect(res.status).toBe(404)
+        expect(await res.json()).toEqual({
+          error: `${title} file not found: ${file()}`
+        })
+      })
+
+      it(`answers 500 when the ${label} file is not JSON`, async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        await writeFile(file(), '{broken')
+
+        const res = await get(url)
+
+        expect(res.status).toBe(500)
+        expect(await res.json()).toEqual({
+          error: expect.stringMatching(new RegExp(`^Invalid ${label} file: `))
+        })
+      })
     })
 
-    it('answers 404 when the layout file is missing', async () => {
-      const res = await get('/api/layout')
+    it('serves each file at its own address', async () => {
+      await writeFile(layoutFile, '{"file":"layout"}')
+      await writeFile(routesFile, '{"file":"routes"}')
 
-      expect(res.status).toBe(404)
-    })
-
-    it('answers 500 when the layout file is not JSON', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => {})
-      await writeFile(layoutFile, '{broken')
-
-      const res = await get('/api/layout')
-
-      expect(res.status).toBe(500)
+      expect(await (await get('/api/layout')).json()).toEqual({
+        file: 'layout'
+      })
+      expect(await (await get('/api/routes')).json()).toEqual({
+        file: 'routes'
+      })
     })
   })
 

@@ -186,14 +186,17 @@ Deviations from the first draft:
 - A diagonal shunting signal is matched against `route-diagonal-<corner>` only, so on a turnout's diagonal
   (`route-diagonal-horizontal-…`) it never changes; no such preset exists.
 
-### Stage 3 – `feat/server-routes-endpoint`
+### Stage 3 – `feat/server-routes-endpoint` – done
 
 - `apps/server/src/config.ts`: `ROUTES_FILE` (env, default `data/desk-routes.json`); `.env.example`.
 - `apps/server/src/web.ts`: `GET /api/routes` like `/api/layout` (read on every request, JSON syntax only, 404 when
   the file is missing); one helper for both files; tests in `web.test.ts`.
 - `apps/desk/src/server-routes.ts`: `fetchServerRoutes(layout, fetchFn)`; 404 → empty list, other failures → a list
   of errors (model and tests: `apps/desk/src/server-desk.ts`).
-- Docs: "Planned flow" in `CLAUDE.md`, a user-facing description of the file in Polish (README).
+- Docs: "Planned flow" in `CLAUDE.md`, a user-facing description of the file in Polish (`README_tech.md`, next to the layout file; the same file lists `ROUTES_FILE`).
+
+Deviations: `fetchServerRoutes` and `fetchServerDesk` share `apps/desk/src/server-fetch.ts` (`Fetch`, `readServerError`);
+the web server builds both file routes with one `jsonFileHandler`.
 
 ### Stage 4 – `feat/route-recording` (recording mode)
 
