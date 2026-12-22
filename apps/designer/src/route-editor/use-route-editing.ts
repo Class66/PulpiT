@@ -8,14 +8,23 @@ import {
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import {
   addRoute,
-  emptyRoutes,
   type DeskRoutes,
   type RouteKind
 } from '@pulpit/layout/desk-routes/desk-routes.ts'
 import { routeTileInfo } from '@pulpit/layout/desk-routes/route-recording.ts'
 import { positionOf, useTurnouts } from '@pulpit/layout/tile/use-turnouts.ts'
-import { recordingTileStates } from './desk-tile-states.ts'
-import { useRouteRecorder } from './use-route-recorder.ts'
+import { recordingTileStates } from './recording/desk-tile-states.ts'
+import { useRouteRecorder } from './recording/use-route-recorder.ts'
+
+// Only while the route is still in the list (a new desk or a deleted route takes it away).
+function savedNotice(
+  routes: DeskRoutes,
+  name: string | undefined
+): string | undefined {
+  return name !== undefined && routes.routes.some(route => route.name === name)
+    ? `Route "${name}" recorded`
+    : undefined
+}
 
 export type RouteEditing = {
   // The kind of the route being recorded; undefined when nothing is.
@@ -23,7 +32,6 @@ export type RouteEditing = {
   isRecording: boolean
   // The name dialog is open.
   isNaming: boolean
-  routes: DeskRoutes
   hasStartSignal: boolean
   // What the desk shows while recording. Only the tiles of the route and the turnouts have an entry.
   tileStates: ReadonlyMap<string, GridTileState> | undefined
@@ -36,19 +44,22 @@ export type RouteEditing = {
   discard: () => void
   // Back from the name dialog to recording.
   cancelNaming: () => void
-  // A new desk makes the recorded routes meaningless.
-  clearRoutes: () => void
   onTileClick: (tile: DeskTile) => void
   onTileButtonPress: (tile: DeskTile) => void
 }
 
-// Recording routes on the desk. Routes are kept in memory only (stored in a later stage).
-export function useRouteEditing(layout: DeskLayout | undefined): RouteEditing {
+// Recording routes on the desk. The routes themselves (and their storage) belong to the caller:
+// a recorded route is added with `onRoutesChange`.
+export function useRouteEditing(
+  layout: DeskLayout | undefined,
+  routes: DeskRoutes,
+  onRoutesChange: (routes: DeskRoutes) => void
+): RouteEditing {
   const recorder = useRouteRecorder(layout)
   const turnouts = useTurnouts()
-  const [routes, setRoutes] = useState<DeskRoutes>(emptyRoutes)
   const [isNaming, setIsNaming] = useState(false)
-  const [savedNotice, setSavedNotice] = useState<string>()
+  // The name of the route recorded last.
+  const [savedName, setSavedName] = useState<string>()
   const isRecording = recorder.kind !== undefined
 
   // The handlers read the turnouts through a ref, so they keep their identity and the cells are not redrawn.
@@ -99,7 +110,7 @@ export function useRouteEditing(layout: DeskLayout | undefined): RouteEditing {
   }
 
   const start = (kind: RouteKind) => {
-    setSavedNotice(undefined)
+    setSavedName(undefined)
     recorder.start(kind)
   }
 
@@ -114,8 +125,8 @@ export function useRouteEditing(layout: DeskLayout | undefined): RouteEditing {
   const save = (name: string) => {
     const { kind, tiles } = recorder
     if (kind) {
-      setRoutes(current => addRoute(current, { name, kind, tiles }))
-      setSavedNotice(`Route "${name}" recorded`)
+      onRoutesChange(addRoute(routes, { name, kind, tiles }))
+      setSavedName(name)
     }
     discard()
   }
@@ -124,19 +135,14 @@ export function useRouteEditing(layout: DeskLayout | undefined): RouteEditing {
     kind: recorder.kind,
     isRecording,
     isNaming,
-    routes,
     hasStartSignal: recorder.hasStartSignal,
     tileStates,
-    notice: recorder.notice ?? savedNotice,
+    notice: recorder.notice ?? savedNotice(routes, savedName),
     start,
     stop,
     save,
     discard,
     cancelNaming: () => setIsNaming(false),
-    clearRoutes: () => {
-      setRoutes(emptyRoutes())
-      setSavedNotice(undefined)
-    },
     onTileClick,
     onTileButtonPress
   }
