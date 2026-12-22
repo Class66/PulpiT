@@ -49,3 +49,12 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - For critical changes, verify assumptions and test results.
 - Avoid unnecessary analysis, tool calls, and token consumption.
 - If something is not clear, ask me.
+
+## Implementation Specifications
+
+- Implementation specifications are stored in `.claude/spec/`.
+- Before implementing a feature based on a specification, read the entire specification.
+- Follow implementation steps and acceptance criteria.
+- Update implementation progress in the specification.
+- Document deviations and reasons.
+- Never silently skip specification requirements.
