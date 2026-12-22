@@ -32,7 +32,7 @@ A narrow black bar across the top with the name **PulpiT Designer** and a dropdo
 - **Tile gallery** - shows `TileGallery`. The `tile` skill checks new presets there, so it must stay reachable.
 
 **Add route** and **Add shunting route** (right side of the bar) start the route editor, a recording mode with its own
-rules: see `.claude/plans/route-editor.md`. The recorded routes are saved and loaded with the desk: **Save desk** adds
+rules, and **All routes** lists the recorded routes (Show, Rename, Delete): see `.claude/reference/route-editor.md`. The recorded routes are saved and loaded with the desk: **Save desk** adds
 them to `desk-layout.json` as an optional `routes` list, **Load desk** reads them back (see "File format").
 
 When a desk exists, New desk and Load desk first ask for confirmation in a modal
@@ -167,7 +167,7 @@ count), not at preset names:
   blank, without control characters, e.g. `{ "column": 0, "row": 2, "preset": "horizontalOff", "symbol": "Zw12" }`.
   Rejected: any other value, and a symbol on a preset without a place for it (`canHaveSymbol`).
 - A desk may have `routes`, the list of the routes recorded on it (the route editor; format and rules in
-  `.claude/plans/route-editor.md`, code in `packages/layout/src/desk-routes/`). Without the field there are no routes.
+  `.claude/reference/route-editor.md`, code in `packages/layout/src/desk-routes/`). Without the field there are no routes.
   The desk parser (`parseDeskLayout`, also used by the desk app) drops it; `deskWithRoutesFromText` reads it against
   the desk, and routes that break the rules reject the whole file.
 - Later versions (e.g. turnout addresses for the desk app) add a new `version`; out of scope now.
@@ -181,13 +181,13 @@ count), not at preset names:
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
   the designer passes them, the desk app will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
-  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`.
+  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`, `ActionList`.
   One folder per component (`button/button.tsx` + `button/button.module.css`). `field/field.module.css` is not
   a component: it holds the look the form fields share.
 - `apps/designer/src/` - screens, modals, drawer, drag and drop, persistence. Built from the UI kit.
   One folder per feature (`start-screen/`, `new-desk-modal/`, `desk-editor/`, `tile-drawer/`,
   `drag-drop/`, `desk-file/`, `route-storage/`, `route-editor/`), a component next to its CSS module; only `main.tsx` and `app.tsx` stay at the root.
-  `route-editor/` has a folder per component (`route-actions/`, `route-desk/`, `route-name-dialog/`) and `recording/` (the recorder reducer and hook, the tile states of the recording desk); `use-route-editing.ts`, which joins them, stays in `route-editor/`.
+  `route-editor/` has a folder per component (`route-actions/`, `route-desk/`, `route-name-dialog/`, `all-routes-dialog/`), `route-name/` (the name rules shown under the field) and `recording/` (the recorder reducer and hook, the tile states of the recording desk); `use-route-editing.ts` (recording) and `use-route-preview.ts` (Show), which join them, stay in `route-editor/`.
 - Reusable components only: screens do not use raw interactive or repeated HTML (`button`, `input`, `select`,
   `textarea`, `dialog`, lists of messages). Use a component from `packages/layout/src/ui/`; if none fits, add or
   extend one there first. Layout elements (`div`, `section`, `header`, `main`, `form`, `p`) and their CSS stay in
