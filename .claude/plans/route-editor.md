@@ -37,11 +37,12 @@ these routes to set routes on the layout.
 - The only interactive areas are the black turnout buttons (as in the Tile gallery). A click on a tile outside them
   toggles the tile between `locked` and its default state.
 - Locking adds the tile and its desk position to the route being recorded; unlocking removes it.
+- **Only the last tile of the route can be unlocked** (a click on it); a click on a locked tile elsewhere in the
+  route changes nothing, so the route never has a gap. To change the middle, unlock tile by tile from the end.
 - **Tiles are clicked in order.** A click on a tile that is not a neighbour of the last tile of the route does not
   lock it: the click is transparent and changes nothing (no state, no message). Tiles are always chosen at a right
   angle: a neighbour is only the cell to the left, right, above or below (at most 4 candidates); a diagonal cell is
-  never a neighbour. The first tile of a route has no such condition; unlocking a tile that is already locked works
-  as before.
+  never a neighbour. The first tile of a route has no such condition.
 - A turnout tile also stores which route was `set` when it was clicked: `horizontal`, `vertical` or `diagonal`.
 
 ### Train routes
@@ -158,22 +159,32 @@ Each stage is its own branch from an up-to-date `main` and its own PR. After imp
   (model: `packages/layout/src/desk-layout/desk-file.ts`).
 - Tests: every rejection case, dropping unknown fields, the list operations.
 
-### Stage 2 – `feat/route-recording-rules` (pure TS)
+### Stage 2 – `feat/route-recording-rules` (pure TS) – done
 
 `packages/layout/src/desk-routes/route-recording.ts` (+ tests):
 
-- `routeTileInfo(layers)`: whether the tile can be recorded, whether it is a turnout, its axis, its signals.
+- `routeTileInfo(layers)`: whether the tile can be recorded, whether it is a turnout, its axis, its signal layers.
 - `canStartRoute(kind, layers)`; `isNeighbour(a, b)` (left, right, above or below; never diagonal);
-  `toggleRouteTile(tiles, tile, points)` – removes a locked tile, appends a neighbour of the last tile, otherwise
-  returns `tiles` unchanged.
-- `tileDirections(tiles)` – the direction of each tile, per step (decision above).
-- `facesDirection(direction, layers)` – the rule tables; corners parsed from file names.
-- `routeSignals(layout, tiles, kind)` – the start signal + those facing their tile's direction, colour by `kind`.
-- `routeTileStates(layout, route)` – `Tile` props for a route: route `locked` (on a turnout the layer named by
-  `points`, `pressed` for `diagonal`), signal colours; shared by recording and preview.
+  `toggleRouteTile(tiles, tile, points)` – removes the last tile when it is clicked again (a locked tile elsewhere in the route is left alone, so there is no gap), appends a neighbour of
+  the last tile (or any tile to an empty route), otherwise returns `tiles` itself.
+- `tileDirections(tiles)` – the direction of each tile, per step (decision above); `undefined` for a one-tile route.
+- `facesDirection(direction, layers, layer)` – the rule tables; corners parsed from file names.
+- `routeSignals(layout, tiles, kind)` – per tile the signal that changes (the start signal + those facing their
+  tile's direction), colour by `kind`; `withRouteSignals` puts them into `RouteTile`s (what the recorder saves).
+- `routeTileStates(layout, route)` – `Map` cellKey → `Tile` props for a route: route `locked` (on a turnout the layer
+  named by `points`, `pressed` for `diagonal`), signal colours; shared by recording and preview.
 - Tests: every row of both tables, horizontal and vertical turnouts, a start without a signal, recomputing after an
   unlock, a tile without states, a non-neighbour click and a diagonal cell (nothing changes), each of the 4
   neighbours (appended), a route that turns (direction per tile), a one-tile route (no direction yet).
+
+Deviations from the first draft:
+
+- `facesDirection` takes the signal layer (`signalMain` | `signalShunting`) as a third argument.
+- Added `withRouteSignals` and `cellKey` (`desk-layout.ts`, next to `sameCell`: the key of `routeTileStates` and of the
+  grid's `tileStates` in stage 4). `hasRoute` and `straightAxis` are exported from `desk-routes.ts` and shared.
+- A turnout without `points` is shown set straight.
+- A diagonal shunting signal is matched against `route-diagonal-<corner>` only, so on a turnout's diagonal
+  (`route-diagonal-horizontal-…`) it never changes; no such preset exists.
 
 ### Stage 3 – `feat/server-routes-endpoint`
 
