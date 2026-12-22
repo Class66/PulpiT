@@ -9,9 +9,9 @@ The route editor is a mode of the designer (`apps/designer`), not of the desk ap
 desk (localStorage, files) and has no connection to the server. The desk app (`apps/desk`) shows the server's desk
 read-only, without turnout logic, and stays unchanged until it uses the routes. The route editor records the routes of
 a desk: which tiles are locked (`locked`), the position of each turnout, and which signals show a proceed aspect.
-Recorded routes go to `desk-routes.json`, the same way as `desk-layout.json`: the designer downloads the file, the
-user copies it by hand to `apps/server/data/`, and the server serves it (`GET /api/routes`, stage 3). Later the desk
-app will read these routes from the server to set routes on the layout.
+Recorded routes go into the same file as the desk, `desk-layout.json`, as an optional `routes` list: Save desk writes
+them, Load desk reads them, the user copies the file by hand to `apps/server/data/` and the server serves it at
+`GET /api/layout`. Later the desk app will read the routes from that response to set routes on the layout.
 
 ## Terminology
 
@@ -73,9 +73,9 @@ app will read these routes from the server to set routes on the layout.
 
 | Topic | Decision |
 |---|---|
-| Storage | `desk-routes.json`, written by the designer; the server serves `GET /api/routes` (file `ROUTES_FILE`, default `data/desk-routes.json`) for the future desk app |
-| Working copy | in localStorage (key `pulpit.designer.routes`), like the desk; every change is stored at once; **Load routes** reads a file from disk. The designer never talks to the server |
-| Save routes / Load routes | buttons in the top bar (download `desk-routes.json` / read one, like Save desk / Load desk) |
+| Storage | the optional `routes` list of `desk-layout.json`, written by the designer; the server serves the file as it is (`GET /api/layout`), no separate routes file or endpoint |
+| Working copy | in localStorage (key `pulpit.designer.routes`, next to the desk key); every change is stored at once. The designer never talks to the server |
+| Save / Load | **Save desk** and **Load desk** carry the routes; there are no Save routes / Load routes buttons. A file whose routes break the rules is rejected as a whole |
 | Main signal in a shunting route | steady white (`white`); shunting signal white (`white`) |
 | Main signal in a train route | green (`green`) |
 | Which signals change | the start signal + every signal on the route's tiles standing in the direction of travel (the last tile too) |
@@ -101,7 +101,7 @@ app will read these routes from the server to set routes on the layout.
   route), **Cancel** (back to recording), **Save** (enabled with a valid name and a start signal).
   Name: 1–40 characters, not blank, no control characters, unique ignoring case.
 - After Save or Discard the desk returns to its default state (routes `off`, turnouts straight, file colours).
-- While recording, the other top bar buttons (the other Add button, All routes, Save routes, Load routes) are disabled.
+- While recording, the other top bar buttons (the other Add button, All routes) are disabled.
 
 ## Signal rules
 
@@ -117,11 +117,18 @@ Shunting signal on a diagonal route (key = the corner of the tile's `route-diago
 | T→B | `top-left` → `diagonal-top-right`; `top-right` → `diagonal-top-left` |
 | B→T | `bottom-left` → `diagonal-bottom-right`; `bottom-right` → `diagonal-bottom-left` |
 
-## File format `desk-routes.json`, version 1
+## File format: the `routes` list of `desk-layout.json`, version 1
+
+The desk file (`.claude/reference/desk-designer.md`) gets one optional field. A file without it has no routes; the
+desk file `version` stays 1. The desk app drops fields it does not know, so it ignores `routes`.
 
 ```json
 {
   "version": 1,
+  "columns": 8,
+  "rows": 6,
+  "fill": "blankGray",
+  "tiles": [ ... ],
   "routes": [
     {
       "name": "A - Tm1",
@@ -140,11 +147,11 @@ Shunting signal on a diagonal route (key = the corner of the tile's `route-diago
 - `points` on turnouts only: `horizontal` | `vertical` | `diagonal` (the route `set` when the tile was clicked).
 - `signal` only on tiles whose signal changes: `signalMain` (`green` in train, `white` in shunting) or
   `signalShunting` (`white`, shunting only).
-- Validated against the current desk (the file and localStorage are untrusted): version, unique names, the tile
+- Validated against the desk of the same file (the file and localStorage are untrusted): unique names, the tile
   exists and has a route, no tile twice in a route, `points` only on a turnout and matching its axis, `signal` only on
   a tile with that layer and with a colour allowed for `kind`. Unknown fields are dropped.
-  An error rejects the whole file: the errors are listed (`ErrorDialog` for a file, `Alert` for a stored copy) and the
-  designer keeps the routes it had.
+  An error rejects the whole file: the errors are listed (`ErrorDialog`) and the designer keeps the desk and routes
+  it had. A stored copy with errors (localStorage) is not deleted: an empty list is used and the errors are shown.
 
 ## Stages
 
@@ -159,8 +166,9 @@ Each stage is its own branch from an up-to-date `main` and its own PR. After imp
   `addRoute`, `renameRoute`, `removeRoute` (not mutating). Model: `parseDeskLayout` and `deskTile` in
   `packages/layout/src/desk-layout/desk-layout.ts`; colours from `SignalMainColor` / `SignalShuntingColor` in
   `packages/layout/src/tile/layers.ts`; reuse `isTurnout`, `tileAt`, `tileLayers`.
-- `packages/layout/src/desk-routes/routes-file.ts`: `ROUTES_FILE_NAME`, `routesToText`, `routesFromText(text, layout)`
-  (model: `packages/layout/src/desk-layout/desk-file.ts`).
+- `packages/layout/src/desk-routes/routes-file.ts`: `routesToText`, `routesFromText(text, layout)`, used for the
+  localStorage copy (model: `packages/layout/src/desk-layout/desk-file.ts`). Originally also `ROUTES_FILE_NAME`; the
+  separate `desk-routes.json` was dropped in stage 5.
 - Tests: every rejection case, dropping unknown fields, the list operations.
 
 ### Stage 2 – `feat/route-recording-rules` (pure TS) – done
@@ -190,17 +198,12 @@ Deviations from the first draft:
 - A diagonal shunting signal is matched against `route-diagonal-<corner>` only, so on a turnout's diagonal
   (`route-diagonal-horizontal-…`) it never changes; no such preset exists.
 
-### Stage 3 – `feat/server-routes-endpoint` – done
+### Stage 3 – `feat/server-routes-endpoint` – done, then reverted in stage 5
 
-- `apps/server/src/config.ts`: `ROUTES_FILE` (env, default `data/desk-routes.json`); `.env.example`.
-- `apps/server/src/web.ts`: `GET /api/routes` like `/api/layout` (read on every request, JSON syntax only, 404 when
-  the file is missing); one helper for both files; tests in `web.test.ts`.
-- `apps/desk/src/server-routes.ts`: `fetchServerRoutes(layout, fetchFn)`; 404 → empty list, other failures → a list
-  of errors (model and tests: `apps/desk/src/server-desk.ts`).
-- Docs: "Planned flow" in `CLAUDE.md`, a user-facing description of the file in Polish (`README_tech.md`, next to the layout file; the same file lists `ROUTES_FILE`).
-
-Deviations: `fetchServerRoutes` and `fetchServerDesk` share `apps/desk/src/server-fetch.ts` (`Fetch`, `readServerError`);
-the web server builds both file routes with one `jsonFileHandler`.
+Stage 3 added a separate routes file: `ROUTES_FILE`, `GET /api/routes` and `fetchServerRoutes` for the desk app.
+Stage 5 removed all of it, because the routes now travel inside `desk-layout.json` and `GET /api/layout` already
+serves them. `apps/server` and `apps/desk` are as before stage 3; the desk app reads the routes later from the layout
+response.
 
 ### Stage 4 – `feat/route-recording` (recording mode) – done
 
@@ -233,18 +236,24 @@ Details:
 - Checked in a browser (`npm run dev:designer`): train and shunting routes, turnout thrown and locked, name dialog with
   an empty, blank and duplicate name, Cancel, Discard, Options disabled while recording.
 
-### Stage 5 – `feat/route-storage`
+### Stage 5 – `feat/route-storage` – done
 
 - `apps/designer/src/route-storage/routes-storage.ts`: the working copy in localStorage (key
   `pulpit.designer.routes`), injected storage (model: `apps/designer/src/desk-file/desk-storage.ts`); an invalid copy is
   not deleted, an empty list is used and a message is shown. The copy is validated against the stored desk.
-- **Save routes** in the top bar: downloads `desk-routes.json` (`routesToText`, `downloadFile` is already in the
-  designer). **Load routes**: picks a file, `routesFromText`; errors in an `ErrorDialog`; asks for confirmation when
-  routes exist ("The current routes will be replaced. Use Save routes first to keep them.").
-- **Open question (decide in this stage): routes and desk edits.** A desk edit (a tile moved, replaced or deleted, a
-  column removed) can break a route. Proposal: every desk change re-validates the routes against the new desk; when
-  some no longer fit, the top bar shows a notice and Save routes is blocked until those routes are deleted (stage 6).
-  New desk and Load desk drop the routes (done in stage 4).
+- **Routes in the desk file (changed during the stage; there are no Save routes / Load routes buttons).**
+  `packages/layout/src/desk-routes/desk-with-routes.ts`: `deskWithRoutesToText(layout, routes)` (the `routes` field is
+  written only when there are routes), `deskWithRoutesFromText`, `deskWithRoutesFromFile`. **Save desk** writes the
+  routes after the desk fields; **Load desk** reads the desk first (`deskFromText`) and then the routes against it; any
+  error rejects the whole file. The old confirmation of Load desk now says the desk and its routes will be replaced.
+- **Routes and desk edits (decided): warn before the edit.** Every desk change goes through `routesAfterDeskChange`
+  (`packages/layout/src/desk-routes/routes-after-desk-change.ts`). A route fits when `parseDeskRoutes` accepts it on the
+  new desk and its stored signals equal what recording it there would give. When some routes no longer fit, a
+  `ConfirmDialog` "Delete routes?" lists them; confirm → the change is applied and those routes are deleted, cancel →
+  nothing changes. Removing a column or row that holds a tile of any route deletes **all** the routes of the desk (same
+  warning); removing one without route tiles shifts the routes' coordinates with their tiles. New desk and Load desk
+  drop the routes. `DeskEditor.onChange(layout, removed?)` passes the removed line.
+- The routes state lives in `App` (`useRouteEditing(layout, routes, onRoutesChange)`).
 
 ### Stage 6 – `feat/all-routes`
 
@@ -258,7 +267,6 @@ Details:
 
 - Every stage: typecheck, test, lint, stylelint, format; `code-critic` before reporting or committing.
 - Stages 1–2: vitest (formats, every table rule, turnouts, direction).
-- Stage 3: `web.test.ts` (200, 404, invalid JSON) and `server-routes.test.ts`; `curl localhost:3000/api/routes`.
 - Stages 4–6 in a browser (`npm run dev:designer`; no server needed):
   - Add route → red Stop recording + dot; click a `-bottom-left` main signal → green, tile `locked`; next tiles to
     the right `locked`; a `-top-right` main signal on the route unchanged; turnout: throw it with the black button,
@@ -266,7 +274,7 @@ Details:
   - A click on a tile that is not a neighbour of the last tile of the route, or on a diagonal cell → nothing changes.
   - Add shunting route from a diagonal shunting signal → white; a main signal at the start → steady white.
   - Stop recording → name modal (empty or duplicate name blocks Save), Discard, Cancel.
-  - Reloading the page keeps the routes; Save routes downloads the file; Load routes reads it back (a broken file →
-    `ErrorDialog` with errors, the routes stay as they were).
+  - Reloading the page keeps the routes; Save desk downloads `desk-layout.json` with a `routes` list; Load desk reads
+    it back with the routes (a file with broken routes → `ErrorDialog`, the desk and routes stay as they were).
   - All routes: Show / Hide, Rename, Delete with confirmation.
   - Outside recording the designer works as before (grid, dragging, gallery); the desk app (`npm run dev`) is unchanged.

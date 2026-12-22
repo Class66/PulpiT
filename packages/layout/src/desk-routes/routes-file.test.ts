@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDesk, placeTile } from '../desk-layout/desk-layout.ts'
 import { addRoute, emptyRoutes } from './desk-routes.ts'
-import {
-  ROUTES_FILE_NAME,
-  routesFromText,
-  routesToText
-} from './routes-file.ts'
+import { routesFromText, routesToText } from './routes-file.ts'
 
 const DESK = placeTile(
   createDesk(3, 2),
@@ -25,10 +21,6 @@ describe('routesToText', () => {
     const text = routesToText(ROUTES)
     expect(text).toContain('\n  "version": 1,\n')
     expect(text.endsWith('}\n')).toBe(true)
-  })
-
-  it('names the file desk-routes.json', () => {
-    expect(ROUTES_FILE_NAME).toBe('desk-routes.json')
   })
 })
 
@@ -58,12 +50,10 @@ describe('routesFromText', () => {
     '{"version":1,"routes":{}}',
     '{"version":1,"routes":[null]}',
     '{"version":1,"routes":[{"name":"A","kind":"train"}]}'
-  ])('rejects JSON that is not a routes file: %s', text => {
+  ])('rejects JSON that is not routes: %s', text => {
     expect(routesFromText(text, DESK)).toEqual({
       ok: false,
-      errors: [
-        'This is not a routes file: fields are missing or of the wrong type.'
-      ]
+      errors: ['These are not routes: fields are missing or of the wrong type.']
     })
   })
 

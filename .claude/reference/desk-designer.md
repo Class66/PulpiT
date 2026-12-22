@@ -32,10 +32,12 @@ A narrow black bar across the top with the name **PulpiT Designer** and a dropdo
 - **Tile gallery** - shows `TileGallery`. The `tile` skill checks new presets there, so it must stay reachable.
 
 **Add route** and **Add shunting route** (right side of the bar) start the route editor, a recording mode with its own
-rules: see `.claude/plans/route-editor.md`.
+rules: see `.claude/plans/route-editor.md`. The recorded routes are saved and loaded with the desk: **Save desk** adds
+them to `desk-layout.json` as an optional `routes` list, **Load desk** reads them back (see "File format").
 
 When a desk exists, New desk and Load desk first ask for confirmation in a modal
-("The current desk will be replaced. Use Save desk first to keep it."). Esc and a click outside close menus and modals.
+("The current desk will be replaced. Use Save desk first to keep it."; with recorded routes: "The current desk and
+its routes will be replaced. Use Save desk first to keep them."). Esc and a click outside close menus and modals.
 
 ## Grid
 
@@ -99,6 +101,13 @@ Built on Pointer Events (mouse, pen and touch alike), with no new dependency.
 - A file from disk and the localStorage value go through `JSON.parse` and then `parseDeskLayout`.
   Text that is not JSON (`JSON.parse` throws) or a desk that breaks the rules shows the errors
   and leaves the current desk unchanged.
+- The routes are saved the same way, under their own localStorage key (`pulpit.designer.routes`), and checked against
+  the stored desk; an invalid copy is not deleted, an empty list is used and a message is shown.
+- Editing the desk checks the routes again. A change that makes some routes no longer fit (a route tile moved, removed
+  or replaced so that its points, signal or layer are gone) first asks "Delete routes?"; confirming applies the change
+  and deletes those routes, cancelling leaves the desk as it was. Taking out a column or row that holds tiles of any
+  route deletes all the routes of the desk (same warning). A column or row without route tiles only moves the routes
+  along with their tiles. New desk drops the routes; Load desk replaces them with those of the file.
 
 ### Layout rules (Save desk only)
 
@@ -157,6 +166,10 @@ count), not at preset names:
 - A tile may have `symbol`, a label of 1 to 8 characters (UTF-16 units, as an input's `maxLength` counts them), not
   blank, without control characters, e.g. `{ "column": 0, "row": 2, "preset": "horizontalOff", "symbol": "Zw12" }`.
   Rejected: any other value, and a symbol on a preset without a place for it (`canHaveSymbol`).
+- A desk may have `routes`, the list of the routes recorded on it (the route editor; format and rules in
+  `.claude/plans/route-editor.md`, code in `packages/layout/src/desk-routes/`). Without the field there are no routes.
+  The desk parser (`parseDeskLayout`, also used by the desk app) drops it; `deskWithRoutesFromText` reads it against
+  the desk, and routes that break the rules reject the whole file.
 - Later versions (e.g. turnout addresses for the desk app) add a new `version`; out of scope now.
 
 ## Where the code goes

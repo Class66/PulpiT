@@ -25,6 +25,7 @@ import {
   type DeskLayout,
   type DeskTile
 } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import type { DeskLine } from '@pulpit/layout/desk-routes/routes-after-desk-change.ts'
 import type { TilePresetName } from '@pulpit/layout/tile-presets/tile-presets.ts'
 import { Tile } from '@pulpit/layout/tile/tile.tsx'
 import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
@@ -37,17 +38,15 @@ import { HeaderMenu } from '../header-menu/header-menu.tsx'
 type DeskEditorProps = {
   layout: DeskLayout
   tilesOpen: boolean
-  onChange: (layout: DeskLayout) => void
+  // `removed` is the column or row the change took out of the desk.
+  onChange: (layout: DeskLayout, removed?: DeskLine) => void
 }
 
-// A whole column or row of the desk.
-type Line = { axis: 'column' | 'row'; index: number }
-
-function lineName({ axis, index }: Line): string {
+function lineName({ axis, index }: DeskLine): string {
   return axis === 'column' ? `column ${columnLabel(index)}` : `row ${index + 1}`
 }
 
-function deleteMessage(line: Line, tiles: number): string {
+function deleteMessage(line: DeskLine, tiles: number): string {
   const content = tiles === 1 ? 'tile' : `${tiles} tiles`
   return `The ${lineName(line)} and its ${content} will be deleted.`
 }
@@ -94,29 +93,32 @@ export function DeskEditor({
   )
 
   // The column or row whose header menu is open, and one waiting for a confirmed delete.
-  const [headerMenu, setHeaderMenu] = useState<Line & { anchor: HTMLElement }>()
-  const [deleting, setDeleting] = useState<Line & { tiles: number }>()
+  const [headerMenu, setHeaderMenu] = useState<
+    DeskLine & { anchor: HTMLElement }
+  >()
+  const [deleting, setDeleting] = useState<DeskLine & { tiles: number }>()
   const closeHeaderMenu = useCallback(() => setHeaderMenu(undefined), [])
 
-  const deleteLine = (line: Line) => {
+  const deleteLine = (line: DeskLine) => {
     setDeleting(undefined)
     // The open tile menu may belong to a cell that is gone.
     setMenu(undefined)
     onChange(
       line.axis === 'column'
         ? removeColumn(layout, line.index)
-        : removeRow(layout, line.index)
+        : removeRow(layout, line.index),
+      { axis: line.axis, index: line.index }
     )
   }
 
   // Opened from the keyboard, it does not close the tile menu by a press outside it.
-  const openHeaderMenu = (line: Line, anchor: HTMLElement) => {
+  const openHeaderMenu = (line: DeskLine, anchor: HTMLElement) => {
     setMenu(undefined)
     setHeaderMenu({ ...line, anchor })
   }
 
   // A line with tiles is deleted only after the user confirms it.
-  const requestDelete = (line: Line) => {
+  const requestDelete = (line: DeskLine) => {
     setHeaderMenu(undefined)
     const tiles =
       line.axis === 'column'

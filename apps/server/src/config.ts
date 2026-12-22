@@ -18,10 +18,3 @@ export const LAYOUT_FILE = path.resolve(
   '..',
   process.env.LAYOUT_FILE || 'data/desk-layout.json'
 )
-
-// Desk routes JSON saved from the route editor; relative paths are resolved against apps/server.
-export const ROUTES_FILE = path.resolve(
-  import.meta.dirname,
-  '..',
-  process.env.ROUTES_FILE || 'data/desk-routes.json'
-)
