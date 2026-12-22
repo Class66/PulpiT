@@ -30,10 +30,10 @@ Projektant zapisuje pulpit do pliku `desk-layout.json` (**Options → Save desk*
 `apps/server/data/desk-layout.json` (zmienna `LAYOUT_FILE`). Pulpit pobiera układ z serwera przez `GET /api/layout`,
 a polecenia przestawienia wysyła przez WebSocket.
 
-Przebiegi (trasy pociągowe i manewrowe) zapisane w pulpicie trafiają do pliku `desk-routes.json` (edytor przebiegów jest w przygotowaniu). Plik trzeba skopiować
-ręcznie do `apps/server/data/desk-routes.json` (zmienna `ROUTES_FILE`). Serwer wystawia go pod `GET /api/routes`
-(brak pliku oznacza, że nie zapisano jeszcze żadnych przebiegów) i czyta go przy każdym zapytaniu, więc nowy plik działa
-bez restartu. Plik ma postać:
+Przebiegi (trasy pociągowe i manewrowe) nagrane w projektancie trafiają do pliku `desk-routes.json` (edytor przebiegów
+jest w przygotowaniu). Plik trzeba skopiować ręcznie do `apps/server/data/desk-routes.json` (zmienna `ROUTES_FILE`).
+Serwer wystawia go pod `GET /api/routes` (brak pliku oznacza, że nie zapisano jeszcze żadnych przebiegów) i czyta go
+przy każdym zapytaniu, więc nowy plik działa bez restartu. Pulpit nie korzysta jeszcze z przebiegów. Plik ma postać:
 
 ```json
 {
@@ -58,7 +58,7 @@ bez restartu. Plik ma postać:
 - `signal` (tylko na kaflach, na których zmienia się sygnał): `signalMain` (`green` w pociągowym, `white` w manewrowym)
   albo `signalShunting` (`white`, tylko w manewrowym).
 - Nazwy przebiegów są unikalne (bez względu na wielkość liter), mają 1-40 znaków. Plik musi pasować do układu pulpitu na
-  serwerze; błędny plik jest odrzucany w całości, a pulpit pokazuje listę błędów.
+  serwerze; błędny plik jest odrzucany w całości, a program pokazuje listę błędów.
 
 ## Konfiguracja
 
