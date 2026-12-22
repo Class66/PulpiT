@@ -1,0 +1,5 @@
+/* The scroll container of the desk: the grid headers stick to its edges. */
+.area {
+  height: 100%;
+  overflow: auto;
+}

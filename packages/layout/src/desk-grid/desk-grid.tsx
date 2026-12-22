@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import {
   memo,
+  type MouseEvent,
   type PointerEvent,
   type ReactElement,
   type ReactNode,
@@ -8,6 +9,7 @@ import {
 } from 'react'
 import { columnLabel } from '../desk-layout/column-label.ts'
 import {
+  cellKey,
   isValidDeskColumns,
   isValidDeskRows,
   MAX_DESK_COLUMNS,
@@ -18,6 +20,7 @@ import {
   type DeskLayout,
   type DeskTile
 } from '../desk-layout/desk-layout.ts'
+import type { TileOptions } from '../tile/layers.ts'
 import { Tile } from '../tile/tile.tsx'
 import { HeaderButton } from '../ui/header-button/header-button.tsx'
 import styles from './desk-grid.module.css'
@@ -26,6 +29,20 @@ type TilePointerHandler = (
   tile: DeskTile,
   event: PointerEvent<HTMLElement>
 ) => void
+
+type TileHandler = (tile: DeskTile) => void
+
+// What the parent sets on a tile at runtime; what is not set stays as in the preset.
+export type GridTileState = Pick<
+  TileOptions,
+  | 'routeStraightState'
+  | 'routeDiagonalState'
+  | 'signalMainColor'
+  | 'signalRepeaterColor'
+  | 'signalShuntingColor'
+  | 'pressed'
+  | 'clickable'
+>
 
 type CellClickHandler = (cell: Cell, element: HTMLElement) => void
 
@@ -42,6 +59,12 @@ type DeskGridProps = {
   lifted?: Cell
   onTilePointerDown?: TilePointerHandler
   onEmptyCellClick?: CellClickHandler
+  // Running tiles (route recording): states by cellKey, a click on a tile, a press of its button.
+  // A cell with no entry is not drawn again when the others change; one with an entry is, whenever the parent
+  // builds a new object for it.
+  tileStates?: ReadonlyMap<string, GridTileState>
+  onTileClick?: TileHandler
+  onTileButtonPress?: TileHandler
   onAddColumn?: () => void
   onAddRow?: () => void
   onColumnHeaderClick?: HeaderClickHandler
@@ -58,6 +81,9 @@ type DeskCellProps = {
   isLifted: boolean
   onTilePointerDown?: TilePointerHandler
   onEmptyCellClick?: CellClickHandler
+  state?: GridTileState
+  onTileClick?: TileHandler
+  onTileButtonPress?: TileHandler
 }
 
 function indexes(count: number): number[] {
@@ -136,12 +162,28 @@ const DeskCell = memo(function DeskCell({
   isTarget,
   isLifted,
   onTilePointerDown,
-  onEmptyCellClick
+  onEmptyCellClick,
+  state,
+  onTileClick,
+  onTileButtonPress
 }: DeskCellProps): ReactElement {
   const draggable = tile && onTilePointerDown
   const layers = tile && tileLayers(tile)
   const isSymbolHidden =
     !showsMainSignalSymbols && layers?.signalMain !== undefined
+  const cellLabel = `${columnLabel(column)}${row + 1}`
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    if (!tile) {
+      onEmptyCellClick?.({ column, row }, event.currentTarget)
+      return
+    }
+    // A press of the tile's own button is not a click on the tile.
+    const isOnButton =
+      event.target instanceof Element && event.target.closest('button') !== null
+    if (!isOnButton) {
+      onTileClick?.(tile)
+    }
+  }
 
   return (
     <div
@@ -149,23 +191,27 @@ const DeskCell = memo(function DeskCell({
       className={clsx(
         styles.cell,
         draggable && styles.draggable,
+        tile && onTileClick && styles.clickable,
         isTarget && styles.target,
         isLifted && styles.lifted
       )}
-      title={`${columnLabel(column)}${row + 1}`}
+      title={cellLabel}
       onPointerDown={
         draggable ? event => onTilePointerDown(tile, event) : undefined
       }
       onClick={
-        !tile && onEmptyCellClick
-          ? event => onEmptyCellClick({ column, row }, event.currentTarget)
-          : undefined
+        (tile ? onTileClick : onEmptyCellClick) ? handleClick : undefined
       }
     >
       {tile && layers && (
         <Tile
+          {...state}
           layers={layers}
           symbol={isSymbolHidden ? undefined : tile.symbol}
+          buttonLabel={`Button ${cellLabel}`}
+          onPress={
+            onTileButtonPress ? () => onTileButtonPress(tile) : undefined
+          }
         />
       )}
     </div>
@@ -183,14 +229,15 @@ export function DeskGrid({
   lifted,
   onTilePointerDown,
   onEmptyCellClick,
+  tileStates,
+  onTileClick,
+  onTileButtonPress,
   onAddColumn,
   onAddRow,
   onColumnHeaderClick,
   onRowHeaderClick
 }: DeskGridProps): ReactElement {
-  const tiles = new Map(
-    layout.tiles.map(tile => [`${tile.column},${tile.row}`, tile])
-  )
+  const tiles = new Map(layout.tiles.map(tile => [cellKey(tile), tile]))
   const columns = indexes(layout.columns)
   const rows = indexes(layout.rows)
   const hasAddColumn = showHeaders && !!onAddColumn
@@ -247,13 +294,16 @@ export function DeskGrid({
             key={`${column},${row}`}
             column={column}
             row={row}
-            tile={tiles.get(`${column},${row}`)}
+            tile={tiles.get(cellKey({ column, row }))}
             cellRef={column === 0 && row === 0 ? originRef : undefined}
             showsMainSignalSymbols={showsMainSignalSymbols}
             isTarget={!!target && sameCell(target, { column, row })}
             isLifted={!!lifted && sameCell(lifted, { column, row })}
             onTilePointerDown={onTilePointerDown}
             onEmptyCellClick={onEmptyCellClick}
+            state={tileStates?.get(cellKey({ column, row }))}
+            onTileClick={onTileClick}
+            onTileButtonPress={onTileButtonPress}
           />
         )),
         // Keeps the next row from flowing into the + column.

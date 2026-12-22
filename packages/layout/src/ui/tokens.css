@@ -37,6 +37,7 @@
   --color-primary-hover: var(--gray-800);
   --color-on-primary: var(--gray-0);
   --color-danger: var(--red-700);
+  --color-on-danger: var(--gray-0);
   --color-warning-surface: var(--amber-50);
   --color-warning-border: var(--amber-600);
   --color-warning-on-inverse: var(--amber-300);
@@ -64,6 +65,11 @@
   --glass-primary-hover: linear-gradient(
     rgb(106 110 110 / 92%),
     rgb(40 40 40 / 92%)
+  );
+  --glass-danger: linear-gradient(rgb(229 57 53 / 92%), rgb(142 27 27 / 92%));
+  --glass-danger-hover: linear-gradient(
+    rgb(239 83 80 / 92%),
+    rgb(165 36 36 / 92%)
   );
   /* Over dark or coloured ground: the top bar and the desk headers. */
   --glass-overlay: linear-gradient(
@@ -119,6 +125,7 @@
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 30%);
   --shadow-dialog: 0 12px 40px rgb(0 0 0 / 35%);
   --opacity-disabled: 0.5;
+  --recording-dot-size: 12px;
   --z-sticky: 1;
   --z-sticky-corner: 2;
   --z-menu: 10;
@@ -170,6 +177,8 @@
     --glass-surface-hover: none;
     --glass-primary: none;
     --glass-primary-hover: none;
+    --glass-danger: none;
+    --glass-danger-hover: none;
     --glass-overlay: none;
     --glass-overlay-hover: none;
   }
