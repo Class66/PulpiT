@@ -8,7 +8,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
 - `apps/desk` (control desk) - shows the server's desk (`GET /api/layout`) read-only, without the symbols of main signals (designer only). No turnout logic yet. `apps/designer` (layout designer) - desk editor, described
   per `.claude/reference/desk-designer.md`; the tile gallery is under Options → Tile gallery. It also records routes
-  (route editor, plan in `.claude/plans/route-editor.md`).
+  (route editor, described in `.claude/reference/route-editor.md`).
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
@@ -21,7 +21,7 @@ the file is copied by hand to `apps/server/data/desk-layout.json` (`LAYOUT_FILE`
 cannot read the disk, so it gets the layout from the server: `GET /api/layout` → desk → WebSocket `set` → z21.
 The desk file format (version 1) is in `.claude/reference/desk-designer.md` and `packages/layout/src/desk-layout`.
 
-Routes (route editor, plan in `.claude/plans/route-editor.md`) travel in the same file: Save desk writes them into
+Routes (route editor, `.claude/reference/route-editor.md`) travel in the same file: Save desk writes them into
 `desk-layout.json` as an optional `routes` list and Load desk reads them back, so the server serves them with the layout
 at `GET /api/layout`. The desk app does not use them yet and ignores the field. Format: `packages/layout/src/desk-routes`.
 

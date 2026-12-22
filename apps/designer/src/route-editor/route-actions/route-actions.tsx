@@ -12,18 +12,33 @@ const ADD_BUTTONS: readonly { kind: RouteKind; label: string }[] = [
 type RouteActionsProps = {
   // The kind being recorded; undefined when nothing is.
   recordingKind: RouteKind | undefined
+  // A recorded route is on show on the desk.
+  isShowingRoute: boolean
+  hasRoutes: boolean
   onStart: (kind: RouteKind) => void
   onStop: () => void
+  onAllRoutes: () => void
+  onHideRoute: () => void
 }
 
-// Top bar buttons: Add route and Add shunting route; the one being recorded turns into Stop recording.
+// Top bar buttons: Add route and Add shunting route (the one being recorded turns into Stop recording),
+// All routes, and Hide route while a route is on show.
 export function RouteActions({
   recordingKind,
+  isShowingRoute,
+  hasRoutes,
   onStart,
-  onStop
+  onStop,
+  onAllRoutes,
+  onHideRoute
 }: RouteActionsProps): ReactElement {
   return (
     <>
+      {isShowingRoute && (
+        <Button size="small" onClick={onHideRoute}>
+          Hide route
+        </Button>
+      )}
       {ADD_BUTTONS.map(({ kind, label }) =>
         recordingKind === kind ? (
           <div key={kind} className={styles.recording}>
@@ -43,6 +58,13 @@ export function RouteActions({
           </Button>
         )
       )}
+      <Button
+        size="small"
+        disabled={recordingKind !== undefined || !hasRoutes}
+        onClick={onAllRoutes}
+      >
+        All routes
+      </Button>
     </>
   )
 }

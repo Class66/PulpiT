@@ -40,10 +40,12 @@ import {
   type DeskStorage
 } from './desk-file/desk-storage.ts'
 import { NewDeskModal } from './new-desk-modal/new-desk-modal.tsx'
+import { AllRoutesDialog } from './route-editor/all-routes-dialog/all-routes-dialog.tsx'
 import { RouteActions } from './route-editor/route-actions/route-actions.tsx'
 import { RouteDesk } from './route-editor/route-desk/route-desk.tsx'
 import { RouteNameDialog } from './route-editor/route-name-dialog/route-name-dialog.tsx'
 import { useRouteEditing } from './route-editor/use-route-editing.ts'
+import { useRoutePreview } from './route-editor/use-route-preview.ts'
 import { loadRoutes, saveRoutes } from './route-storage/routes-storage.ts'
 import { StartScreen } from './start-screen/start-screen.tsx'
 
@@ -58,6 +60,7 @@ type Dialog =
   | { kind: 'load-errors'; errors: readonly string[] }
   | { kind: 'rule-errors'; errors: readonly string[] }
   | { kind: 'stored-routes-errors'; errors: readonly string[] }
+  | { kind: 'all-routes' }
   // A desk change that breaks routes, waiting for the user to accept deleting them.
   | {
       kind: 'routes-break'
@@ -111,12 +114,19 @@ export function App({ storage, download }: AppProps): ReactElement {
   }
 
   const routeEditing = useRouteEditing(desk, routes, showRoutes)
+  const routePreview = useRoutePreview(desk, routes)
   const { isRecording } = routeEditing
+  const isShowingRoute = routePreview.name !== undefined
+  // The shown route wins over `Route "name" recorded`, which lasts until the next recording.
+  const routeNotice = isShowingRoute
+    ? `Route: ${routePreview.name}`
+    : routeEditing.notice
 
   // Every change of the desk ends here with the routes that go with it, so each one is saved at once.
   const applyDesk = (next: DeskLayout, nextRoutes: DeskRoutes) => {
     setDesk(next)
     setRoutes(nextRoutes)
+    routePreview.hide()
     setIsDeskSaveFailed(!saveDesk(storage, next))
     if (nextRoutes !== routes) {
       setIsRoutesSaveFailed(!saveRoutes(storage, nextRoutes))
@@ -221,6 +231,8 @@ export function App({ storage, download }: AppProps): ReactElement {
         onTileButtonPress={routeEditing.onTileButtonPress}
       />
     )
+  } else if (desk && isShowingRoute) {
+    content = <RouteDesk layout={desk} tileStates={routePreview.tileStates} />
   } else if (desk) {
     content = (
       <DeskEditor
@@ -247,7 +259,7 @@ export function App({ storage, download }: AppProps): ReactElement {
         notice={
           isDeskSaveFailed || isRoutesSaveFailed
             ? 'Autosave failed: this browser did not store the desk or its routes'
-            : routeEditing.notice
+            : routeNotice
         }
         actions={
           desk &&
@@ -255,10 +267,20 @@ export function App({ storage, download }: AppProps): ReactElement {
             <>
               <RouteActions
                 recordingKind={routeEditing.kind}
-                onStart={routeEditing.start}
+                isShowingRoute={isShowingRoute}
+                hasRoutes={routes.routes.length > 0}
+                onStart={kind => {
+                  routePreview.hide()
+                  routeEditing.start(kind)
+                }}
                 onStop={routeEditing.stop}
+                onAllRoutes={() => {
+                  routePreview.hide()
+                  setDialog({ kind: 'all-routes' })
+                }}
+                onHideRoute={routePreview.hide}
               />
-              {!isRecording && (
+              {!isRecording && !isShowingRoute && (
                 <Button
                   size="small"
                   aria-expanded={tilesOpen}
@@ -288,11 +310,27 @@ export function App({ storage, download }: AppProps): ReactElement {
       )}
       {routeEditing.isNaming && (
         <RouteNameDialog
+          title="Name the route"
           routes={routes}
-          hasStartSignal={routeEditing.hasStartSignal}
+          blockedReason={
+            routeEditing.hasStartSignal
+              ? undefined
+              : 'The route does not start at a signal'
+          }
           onSave={routeEditing.save}
           onDiscard={routeEditing.discard}
           onCancel={routeEditing.cancelNaming}
+        />
+      )}
+      {dialog?.kind === 'all-routes' && (
+        <AllRoutesDialog
+          routes={routes}
+          onShow={name => {
+            closeDialog()
+            routePreview.show(name)
+          }}
+          onRoutesChange={showRoutes}
+          onClose={closeDialog}
         />
       )}
       {dialog?.kind === 'confirm' && (
