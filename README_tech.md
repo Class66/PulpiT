@@ -30,6 +30,36 @@ Projektant zapisuje pulpit do pliku `desk-layout.json` (**Options → Save desk*
 `apps/server/data/desk-layout.json` (zmienna `LAYOUT_FILE`). Pulpit pobiera układ z serwera przez `GET /api/layout`,
 a polecenia przestawienia wysyła przez WebSocket.
 
+Przebiegi (trasy pociągowe i manewrowe) zapisane w pulpicie trafiają do pliku `desk-routes.json` (edytor przebiegów jest w przygotowaniu). Plik trzeba skopiować
+ręcznie do `apps/server/data/desk-routes.json` (zmienna `ROUTES_FILE`). Serwer wystawia go pod `GET /api/routes`
+(brak pliku oznacza, że nie zapisano jeszcze żadnych przebiegów) i czyta go przy każdym zapytaniu, więc nowy plik działa
+bez restartu. Plik ma postać:
+
+```json
+{
+  "version": 1,
+  "routes": [
+    {
+      "name": "A - Tm1",
+      "kind": "train",
+      "tiles": [
+        { "column": 3, "row": 5, "signal": { "layer": "signalMain", "aspect": "green" } },
+        { "column": 4, "row": 5 },
+        { "column": 5, "row": 5, "points": "diagonal" }
+      ]
+    }
+  ]
+}
+```
+
+- `kind`: `train` (przebieg pociągowy) lub `shunting` (manewrowy); `tiles` są w kolejności klikania, od sygnału startowego.
+- `column` i `row` liczone są od 0 (kolumna 0 to `A`, wiersz 0 to `1`).
+- `points` (tylko na zwrotnicach): `horizontal`, `vertical` lub `diagonal` - ustawienie zwrotnicy w przebiegu.
+- `signal` (tylko na kaflach, na których zmienia się sygnał): `signalMain` (`green` w pociągowym, `white` w manewrowym)
+  albo `signalShunting` (`white`, tylko w manewrowym).
+- Nazwy przebiegów są unikalne (bez względu na wielkość liter), mają 1-40 znaków. Plik musi pasować do układu pulpitu na
+  serwerze; błędny plik jest odrzucany w całości, a pulpit pokazuje listę błędów.
+
 ## Konfiguracja
 
 Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik `apps/server/.env.example` jako
@@ -43,6 +73,7 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | `PULSE_MS`    | czas zasilania napędu po kliknięciu [ms]     | 1000                  |
 | `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                   |
 | `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json |
+| `ROUTES_FILE` | plik przebiegów (względem `apps/server`)     | data/desk-routes.json |
 
 Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
 wpisana w kodzie.

@@ -3,6 +3,7 @@ import {
   HTTP_PORT,
   LAYOUT_FILE,
   PULSE_MS,
+  ROUTES_FILE,
   TURNOUTS,
   Z21_IP,
   Z21_PORT
@@ -23,7 +24,8 @@ const turnouts = createTurnouts({
 const server = createWebServer({
   turnouts,
   config: { z21Ip: Z21_IP, turnouts: TURNOUTS },
-  layoutFile: LAYOUT_FILE
+  layoutFile: LAYOUT_FILE,
+  routesFile: ROUTES_FILE
 })
 
 // Fill in z21State at startup instead of leaving it 'unknown'.
