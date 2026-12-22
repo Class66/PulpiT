@@ -38,3 +38,14 @@
 .primary:hover:not(:disabled) {
   background: var(--glass-primary-hover);
 }
+
+.danger {
+  border-color: var(--color-danger);
+  background: var(--glass-danger);
+  box-shadow: var(--glass-shine-soft), var(--glass-drop);
+  color: var(--color-on-danger);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--glass-danger-hover);
+}
