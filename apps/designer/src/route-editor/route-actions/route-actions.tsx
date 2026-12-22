@@ -21,8 +21,8 @@ type RouteActionsProps = {
   onHideRoute: () => void
 }
 
-// Top bar buttons: Add route and Add shunting route (the one being recorded turns into Stop recording),
-// All routes, and Hide route while a route is on show.
+// Top bar buttons: Add route and Add shunting route (while recording, only Stop recording of that kind shows),
+// All routes (hidden while recording), and Hide route while a route is on show.
 export function RouteActions({
   recordingKind,
   isShowingRoute,
@@ -48,23 +48,18 @@ export function RouteActions({
             </Button>
           </div>
         ) : (
-          <Button
-            key={kind}
-            size="small"
-            disabled={recordingKind !== undefined}
-            onClick={() => onStart(kind)}
-          >
-            {label}
-          </Button>
+          recordingKind === undefined && (
+            <Button key={kind} size="small" onClick={() => onStart(kind)}>
+              {label}
+            </Button>
+          )
         )
       )}
-      <Button
-        size="small"
-        disabled={recordingKind !== undefined || !hasRoutes}
-        onClick={onAllRoutes}
-      >
-        All routes
-      </Button>
+      {recordingKind === undefined && (
+        <Button size="small" disabled={!hasRoutes} onClick={onAllRoutes}>
+          All routes
+        </Button>
+      )}
     </>
   )
 }
