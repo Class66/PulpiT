@@ -4,6 +4,7 @@ import {
   addRow,
   backgroundOf,
   canHaveSymbol,
+  cellKey,
   removeColumn,
   removeRow,
   tilesInColumn,
@@ -583,5 +584,17 @@ describe('adding and removing columns and rows', () => {
     expect(() => removeRow(createDesk(3, 1), 0)).toThrow(RangeError)
     expect(() => removeColumn(desk, 3)).toThrow(RangeError)
     expect(() => removeRow(desk, -1)).toThrow(RangeError)
+  })
+})
+
+describe('cellKey', () => {
+  it('is the same for the same cell and differs between cells', () => {
+    expect(cellKey({ column: 1, row: 2 })).toBe(cellKey({ column: 1, row: 2 }))
+    expect(cellKey({ column: 1, row: 2 })).not.toBe(
+      cellKey({ column: 2, row: 1 })
+    )
+    expect(cellKey({ column: 1, row: 12 })).not.toBe(
+      cellKey({ column: 11, row: 2 })
+    )
   })
 })
