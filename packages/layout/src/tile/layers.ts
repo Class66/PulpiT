@@ -256,6 +256,19 @@ export function isTurnout(layers: TileLayers): boolean {
   )
 }
 
+export type RouteAxis = 'horizontal' | 'vertical'
+
+// The direction of the straight route; the "off" variants count too.
+export function routeStraightAxis(layers: TileLayers): RouteAxis | undefined {
+  if (layers.routeStraight?.startsWith('route-horizontal')) {
+    return 'horizontal'
+  }
+  if (layers.routeStraight?.startsWith('route-vertical')) {
+    return 'vertical'
+  }
+  return undefined
+}
+
 export type TurnoutRouteStates = {
   routeStraightState: RouteState
   routeDiagonalState: RouteState

@@ -17,6 +17,25 @@ describe('deskFromText', () => {
     expect(deskFromText(deskToText(DESK))).toEqual({ ok: true, layout: DESK })
   })
 
+  it('reads back routes', () => {
+    const routed = {
+      ...DESK,
+      routes: [
+        {
+          name: 'A - Tm1',
+          tiles: [
+            { column: 1, row: 2, signal: 'green' as const },
+            { column: 0, row: 0, route: 'diagonal' as const }
+          ]
+        }
+      ]
+    }
+    expect(deskFromText(deskToText(routed))).toEqual({
+      ok: true,
+      layout: routed
+    })
+  })
+
   it('reads back a tile symbol', () => {
     const labelled = setSymbol(DESK, { column: 1, row: 2 }, 'Zw12')
     const text = deskToText(labelled)

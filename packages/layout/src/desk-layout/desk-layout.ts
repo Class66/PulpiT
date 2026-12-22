@@ -5,6 +5,13 @@ import {
   tilePresets,
   type TilePresetName
 } from '../tile-presets/tile-presets.ts'
+import {
+  moveRouteTiles,
+  parseRoutes,
+  type DeskRoute,
+  type DeskRouteFile
+} from './desk-routes.ts'
+import { isValidLabel } from './label.ts'
 
 export const DESK_LAYOUT_VERSION = 1
 export const MIN_DESK_SIZE = 1
@@ -32,6 +39,8 @@ export type DeskLayout = {
   fill?: TilePresetName | null
   // Sorted by row, then column; at most one tile per cell.
   tiles: readonly DeskTile[]
+  // Recorded routes (desk-routes.ts); absent when there are none.
+  routes?: readonly DeskRoute[]
 }
 
 // A layout as read from a file or localStorage, before its rules are checked.
@@ -45,6 +54,7 @@ export type DeskLayoutFile = {
     background?: string
     symbol?: string
   })[]
+  routes?: readonly DeskRouteFile[]
 }
 
 export type ParseResult =
@@ -77,14 +87,8 @@ export function canHaveSymbol(preset: TilePresetName): boolean {
   return symbolPlacement(tilePresets[preset]) !== undefined
 }
 
-// 1 to MAX_SYMBOL_LENGTH characters (as counted by an input's maxLength), not blank, no control characters.
 export function isValidSymbol(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.length <= MAX_SYMBOL_LENGTH &&
-    value.trim() !== '' &&
-    !/\p{Cc}/u.test(value)
-  )
+  return isValidLabel(value, MAX_SYMBOL_LENGTH)
 }
 
 // Optional fields only when set, so a tile never holds `undefined`.
@@ -215,6 +219,11 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
     tiles.push(deskTile({ column, row, preset, background, symbol }))
   }
 
+  const { routes, errors: routeErrors } = parseRoutes(file.routes ?? [], cell =>
+    isInGrid(file, cell)
+  )
+  errors.push(...routeErrors)
+
   // !fillValid already added an error; testing it here narrows the type of fill.
   if (!fillValid || errors.length > 0) {
     return { ok: false, errors }
@@ -227,7 +236,8 @@ export function parseDeskLayout(file: DeskLayoutFile): ParseResult {
       columns: file.columns,
       rows: file.rows,
       ...(fill !== undefined && { fill }),
-      tiles: sortTiles(tiles)
+      tiles: sortTiles(tiles),
+      ...(routes.length > 0 && { routes })
     }
   }
 }
@@ -413,7 +423,20 @@ export function removeColumn(layout: DeskLayout, column: number): DeskLayout {
     .map(tile =>
       tile.column > column ? { ...tile, column: tile.column - 1 } : tile
     )
-  return { ...layout, columns, tiles: sortTiles(tiles) }
+  const routes =
+    layout.routes &&
+    moveRouteTiles(layout.routes, cell => {
+      if (cell.column === column) {
+        return undefined
+      }
+      return cell.column > column ? { ...cell, column: cell.column - 1 } : cell
+    })
+  return {
+    ...layout,
+    columns,
+    tiles: sortTiles(tiles),
+    ...(routes && { routes })
+  }
 }
 
 // Its tiles are dropped; the tiles below move one row up.
@@ -426,7 +449,15 @@ export function removeRow(layout: DeskLayout, row: number): DeskLayout {
   const tiles = layout.tiles
     .filter(tile => tile.row !== row)
     .map(tile => (tile.row > row ? { ...tile, row: tile.row - 1 } : tile))
-  return { ...layout, rows, tiles: sortTiles(tiles) }
+  const routes =
+    layout.routes &&
+    moveRouteTiles(layout.routes, cell => {
+      if (cell.row === row) {
+        return undefined
+      }
+      return cell.row > row ? { ...cell, row: cell.row - 1 } : cell
+    })
+  return { ...layout, rows, tiles: sortTiles(tiles), ...(routes && { routes }) }
 }
 
 // Removing from an empty cell changes nothing.

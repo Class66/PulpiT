@@ -154,12 +154,14 @@ count), not at preset names:
 - A tile may have `symbol`, a label of 1 to 8 characters (UTF-16 units, as an input's `maxLength` counts them), not
   blank, without control characters, e.g. `{ "column": 0, "row": 2, "preset": "horizontalOff", "symbol": "Zw12" }`.
   Rejected: any other value, and a symbol on a preset without a place for it (`canHaveSymbol`).
+- A desk may have `routes`, the routes recorded in the route editor; format and rules in `route-editor.md`.
 - Later versions (e.g. turnout addresses for the desk app) add a new `version`; out of scope now.
 
 ## Where the code goes
 
 - `packages/layout/src/desk-layout/` - pure TS shared with the desk app: types, validation, grid operations,
-  column labels, finding the cell under a point, the layout rules checked on Save desk (`desk-rules.ts`), reading and writing desk file text (`desk-file.ts`).
+  column labels, finding the cell under a point, the layout rules checked on Save desk (`desk-rules.ts`), reading and writing desk file text (`desk-file.ts`),
+  routes (`desk-routes.ts`, `route-rules.ts`; see `route-editor.md`).
   Covered by vitest.
 - `packages/layout/src/desk-grid/` - grid that draws tiles at their cells, with optional headers, for the designer
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);

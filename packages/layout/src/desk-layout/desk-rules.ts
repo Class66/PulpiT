@@ -1,34 +1,24 @@
-import { BUTTON_LAYERS } from '../tile/layers.ts'
-import { columnLabel } from './column-label.ts'
+import {
+  BUTTON_LAYERS,
+  routeStraightAxis,
+  type RouteAxis as Axis
+} from '../tile/layers.ts'
+import { cellLabel } from './column-label.ts'
 import {
   tileAt,
   tileLayers,
-  type Cell,
   type DeskLayout,
   type DeskTile
 } from './desk-layout.ts'
-
-type Axis = 'horizontal' | 'vertical'
+import { checkRouteRules } from './route-rules.ts'
 
 const SUBSTITUTE_PREFIX = 'Sz'
 const REPEATER_PREFIX = 'Sp'
 const RELEASE_PREFIX = 'Z'
 const WHITE_SUFFIX = 'm'
 
-function cellLabel({ column, row }: Cell): string {
-  return `${columnLabel(column)}${row + 1}`
-}
-
-// The direction of the straight route; the "off" variants count too.
 function routeAxis(tile: DeskTile): Axis | undefined {
-  const route = tileLayers(tile).routeStraight
-  if (route?.startsWith('route-horizontal')) {
-    return 'horizontal'
-  }
-  if (route?.startsWith('route-vertical')) {
-    return 'vertical'
-  }
-  return undefined
+  return routeStraightAxis(tileLayers(tile))
 }
 
 // The colour is in the file name; the black buttons of turnouts have none of these.
@@ -259,5 +249,7 @@ export function checkDeskRules(layout: DeskLayout): string[] {
       `There are ${substituteCount} substitute signal button(s) and ${counterCount} counter(s): each substitute signal button needs exactly one counter`
     )
   }
+
+  errors.push(...checkRouteRules(layout))
   return errors
 }

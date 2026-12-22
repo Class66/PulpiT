@@ -584,4 +584,80 @@ describe('adding and removing columns and rows', () => {
     expect(() => removeColumn(desk, 3)).toThrow(RangeError)
     expect(() => removeRow(desk, -1)).toThrow(RangeError)
   })
+
+  describe('with routes', () => {
+    const routed: DeskLayout = {
+      ...createDesk(3, 3),
+      routes: [
+        {
+          name: 'A',
+          tiles: [
+            { column: 2, row: 2, signal: 'green' },
+            { column: 1, row: 1 },
+            { column: 0, row: 0, route: 'diagonal' }
+          ]
+        },
+        { name: 'B', tiles: [{ column: 1, row: 0 }] }
+      ]
+    }
+
+    it('drops the route tiles of a removed column and moves the later ones left', () => {
+      expect(removeColumn(routed, 1).routes).toEqual([
+        {
+          name: 'A',
+          tiles: [
+            { column: 1, row: 2, signal: 'green' },
+            { column: 0, row: 0, route: 'diagonal' }
+          ]
+        },
+        // Emptied, not removed: Save desk reports it.
+        { name: 'B', tiles: [] }
+      ])
+    })
+
+    it('drops the route tiles of a removed row and moves the later ones up', () => {
+      expect(removeRow(routed, 0).routes).toEqual([
+        {
+          name: 'A',
+          tiles: [
+            { column: 2, row: 1, signal: 'green' },
+            { column: 1, row: 0 }
+          ]
+        },
+        { name: 'B', tiles: [] }
+      ])
+    })
+
+    it('leaves a desk without routes without the field', () => {
+      expect(removeColumn(desk, 1)).not.toHaveProperty('routes')
+      expect(removeRow(desk, 1)).not.toHaveProperty('routes')
+    })
+  })
+})
+
+describe('parseDeskLayout with routes', () => {
+  const route = { name: 'A', tiles: [{ column: 2, row: 1 }] }
+
+  it('keeps valid routes', () => {
+    const result = parseDeskLayout({ ...VALID, routes: [route] })
+    expect(result.ok && result.layout.routes).toEqual([route])
+  })
+
+  it('leaves out an empty list, as a file without routes', () => {
+    const result = parseDeskLayout({ ...VALID, routes: [] })
+    expect(result.ok).toBe(true)
+    expect(result.ok && result.layout).not.toHaveProperty('routes')
+  })
+
+  it('rejects a desk with a broken route', () => {
+    expect(
+      errorsOf({
+        ...VALID,
+        routes: [route, { name: 'A', tiles: [{ column: 4, row: 0 }] }]
+      })
+    ).toEqual([
+      'routes[1]: another route is already named "A"',
+      'routes[1].tiles[0]: (4, 0) is outside the grid'
+    ])
+  })
 })

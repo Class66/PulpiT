@@ -7,7 +7,8 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
 - `apps/desk` (control desk) - shows the server's desk (`GET /api/layout`) read-only, without the symbols of main signals (designer only). No turnout logic yet. `apps/designer` (layout designer) - desk editor, built in stages
-  per `.claude/specs/desk-designer.md`; the tile gallery is under Options → Tile gallery.
+  per `.claude/specs/desk-designer.md`; the tile gallery is under Options → Tile gallery. Its route editor
+  (recording routes into the desk file) is built in stages per `.claude/specs/route-editor.md`.
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),

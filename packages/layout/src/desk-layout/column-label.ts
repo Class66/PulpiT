@@ -1,3 +1,5 @@
+import type { Cell } from './desk-layout.ts'
+
 // Spreadsheet-style label of a 0-based column: 0 → A, 25 → Z, 26 → AA, 702 → AAA.
 export function columnLabel(index: number): string {
   let label = ''
@@ -8,4 +10,9 @@ export function columnLabel(index: number): string {
     rest = Math.floor((rest - 1) / 26)
   }
   return label
+}
+
+// The cell as the headers name it: column 1, row 2 → B3.
+export function cellLabel({ column, row }: Cell): string {
+  return `${columnLabel(column)}${row + 1}`
 }
