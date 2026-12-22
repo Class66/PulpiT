@@ -1,15 +1,17 @@
 # Route editor plan (train and shunting routes)
 
-A sub-editor in `apps/desk` that records the routes of the desk loaded from the server. It is built in stages
+A sub-editor in `apps/designer` that records the routes of the desk being designed. It is built in stages
 (see the end). Read the whole file before working on any stage. The UI is in English.
 
 ## Context
 
-Today the desk app shows the server's desk (`GET /api/layout`) read-only, without turnout logic. The route editor
-records the routes of a desk: which tiles are locked (`locked`), the position of each turnout, and which signals show
-a proceed aspect. Recorded routes go to `desk-routes.json`, the same way as `desk-layout.json`: the browser downloads
-the file, the user copies it by hand to `apps/server/data/`, and the server serves it. Later the desk app will use
-these routes to set routes on the layout.
+The route editor is a mode of the designer (`apps/designer`), not of the desk app: the designer already holds the
+desk (localStorage, files) and has no connection to the server. The desk app (`apps/desk`) shows the server's desk
+read-only, without turnout logic, and stays unchanged until it uses the routes. The route editor records the routes of
+a desk: which tiles are locked (`locked`), the position of each turnout, and which signals show a proceed aspect.
+Recorded routes go to `desk-routes.json`, the same way as `desk-layout.json`: the designer downloads the file, the
+user copies it by hand to `apps/server/data/`, and the server serves it (`GET /api/routes`, stage 3). Later the desk
+app will read these routes from the server to set routes on the layout.
 
 ## Terminology
 
@@ -32,8 +34,9 @@ these routes to set routes on the layout.
 
 ### Route editor mode (common)
 
-- No tile can be added, removed, moved or given a symbol; the tile menu is off. Every button except the black
-  buttons of turnout tiles is blocked.
+- While a route is recorded the designer does not edit: no tile can be added, removed, moved or given a symbol; the
+  tile drawer, the tile menu, the column and row menus and the + buttons are gone, and New desk, Load desk and Tile
+  gallery in **Options** are disabled. Every button except the black buttons of turnout tiles is blocked.
 - The only interactive areas are the black turnout buttons (as in the Tile gallery). A click on a tile outside them
   toggles the tile between `locked` and its default state.
 - Locking adds the tile and its desk position to the route being recorded; unlocking removes it.
@@ -70,9 +73,9 @@ these routes to set routes on the layout.
 
 | Topic | Decision |
 |---|---|
-| Storage | `desk-routes.json`; the server serves `GET /api/routes` (file `ROUTES_FILE`, default `data/desk-routes.json`) |
-| Working copy | at start the routes come from the server; every change goes to localStorage at once; when the copy differs from the server file, the top bar shows a notice |
-| Save routes | a separate button in the top bar (downloads `desk-routes.json`) |
+| Storage | `desk-routes.json`, written by the designer; the server serves `GET /api/routes` (file `ROUTES_FILE`, default `data/desk-routes.json`) for the future desk app |
+| Working copy | in localStorage (key `pulpit.designer.routes`), like the desk; every change is stored at once; **Load routes** reads a file from disk. The designer never talks to the server |
+| Save routes / Load routes | buttons in the top bar (download `desk-routes.json` / read one, like Save desk / Load desk) |
 | Main signal in a shunting route | steady white (`white`); shunting signal white (`white`) |
 | Main signal in a train route | green (`green`) |
 | Which signals change | the start signal + every signal on the route's tiles standing in the direction of travel (the last tile too) |
@@ -89,8 +92,8 @@ these routes to set routes on the layout.
   change of graphic. Tiles without a route (background, counter, release and substitute buttons): click ignored.
 - **A locked turnout** has its black button blocked (unlock the tile first to throw it). A click on the tile while
   the points move (1 s) is ignored.
-- **Turnouts are simulated while recording** (1 s timer, as in the gallery), with no commands to the z21: the desk
-  app has no turnout logic yet.
+- **Turnouts are simulated while recording** (1 s timer, as in the gallery), with no commands to the z21: the
+  designer never talks to the z21.
 - Signals `-top-left` / `-bottom-right` on a straight route match no direction, so they never change.
   The T→B (`-left-top`) and B→T (`-right-bottom`) rules are in the table, but without graphics nothing matches them.
 - Repeater signals (`signal-repeater`) never change; in a train route shunting signals do not change either.
@@ -98,7 +101,7 @@ these routes to set routes on the layout.
   route), **Cancel** (back to recording), **Save** (enabled with a valid name and a start signal).
   Name: 1–40 characters, not blank, no control characters, unique ignoring case.
 - After Save or Discard the desk returns to its default state (routes `off`, turnouts straight, file colours).
-- While recording, the other top bar buttons (the other Add button, All routes, Save routes) are disabled.
+- While recording, the other top bar buttons (the other Add button, All routes, Save routes, Load routes) are disabled.
 
 ## Signal rules
 
@@ -140,7 +143,8 @@ Shunting signal on a diagonal route (key = the corner of the tile's `route-diago
 - Validated against the current desk (the file and localStorage are untrusted): version, unique names, the tile
   exists and has a route, no tile twice in a route, `points` only on a turnout and matching its axis, `signal` only on
   a tile with that layer and with a colour allowed for `kind`. Unknown fields are dropped.
-  An error rejects the whole file: the errors are listed in an `Alert` and the desk works with an empty list.
+  An error rejects the whole file: the errors are listed (`ErrorDialog` for a file, `Alert` for a stored copy) and the
+  designer keeps the routes it had.
 
 ## Stages
 
@@ -198,40 +202,56 @@ Deviations from the first draft:
 Deviations: `fetchServerRoutes` and `fetchServerDesk` share `apps/desk/src/server-fetch.ts` (`Fetch`, `readServerError`);
 the web server builds both file routes with one `jsonFileHandler`.
 
-### Stage 4 – `feat/route-recording` (recording mode)
+### Stage 4 – `feat/route-recording` (recording mode) – done
 
 - `packages/layout/src/desk-grid/desk-grid.tsx`: optional `tileStates` (map cell → `Tile` props),
   `onTileClick(tile)`, `onTileButtonPress(tile)`. A click on the button area does not call `onTileClick`.
-  Without these props the grid stays read-only (the designer is unchanged). `DeskCell` stays `memo`: stable objects.
+  Without these props the grid stays read-only (the designer's editor is unchanged). `DeskCell` stays `memo`: cells without a state (most of the desk) are not drawn again; the route's tiles and the
+  turnouts get new state objects on every change (cheap at desk sizes; reuse the old objects if it ever matters).
 - `packages/layout/src/tile/use-turnouts.ts`: many turnouts at once (map cell → `pressed` / `moving`, timer
   `TURNOUT_MOVE_MS`, cleanup), built on `useTurnout` / `turnoutRouteStates`; described in
   `.claude/skills/tile/layers.md` → Turnout.
 - UI kit: `Button` with `variant="danger"` (`--color-danger`), `ui/recording-indicator/` (red dot, `role="status"`,
   text for screen readers); tokens in `tokens.css`.
-- `apps/desk/src/route-editor/`: `use-route-recorder.ts` (kind, tiles, toggle, derived signals),
+- `apps/designer/src/route-editor/`: `route-recorder.ts` (the rules of recording as a reducer), `desk-tile-states.ts`
+  (`recordingTileStates`), `use-route-recorder.ts`, `use-route-editing.ts` (recorder + turnouts + the routes recorded so
+  far), `route-actions.tsx` (the top bar buttons), `route-desk.tsx` (the desk while recording),
   `route-name-dialog.tsx` (`Dialog`, `TextField`, Discard / Cancel / Save).
-- `apps/desk/src/app.tsx`: **Add route** / **Add shunting route** in the `TopBar`; while recording the button turns
-  into a red **Stop recording** + dot; routes kept in app state (not saved yet). Active only: a click on a tile with a
-  route (toggles `locked`) and the black turnout buttons; shunting signals and other buttons blocked
-  (`clickable=false`). Messages (e.g. "Start at a main signal") in the top bar `notice`.
+- `apps/designer/src/app.tsx`: **Add route** / **Add shunting route** in the `TopBar`; while recording the button turns
+  into a red **Stop recording** + dot and `RouteDesk` replaces `DeskEditor`; routes are kept in app state (not
+  stored yet) and dropped with the desk (New desk, Load desk). Active only: a click on a tile with a route (toggles
+  `locked`) and the black turnout buttons; shunting signals and other buttons blocked (`clickable=false`). Messages
+  (e.g. "Start at a main signal") in the top bar `notice`.
+
+Details:
+
+- A click on a turnout tile while its points move is ignored. The handlers read the turnout positions through a ref,
+  so they keep their identity (the memoised cells are not redrawn).
+- A first click on a tile that cannot start the route puts "Start at a main signal" (train) or "Start at a main or
+  shunting signal" (shunting) in the top bar; a tile without a route is ignored without a message. After **Save** the
+  top bar shows `Route "name" recorded` until the next recording starts.
+- Checked in a browser (`npm run dev:designer`): train and shunting routes, turnout thrown and locked, name dialog with
+  an empty, blank and duplicate name, Cancel, Discard, Options disabled while recording.
 
 ### Stage 5 – `feat/route-storage`
 
-- Move `downloadFile` from `apps/designer/src/desk-file/download-file.ts` to `packages/layout/src/download-file/`
-  (the designer and the desk import it from there).
-- `apps/desk/src/route-storage/routes-storage.ts`: the working copy in localStorage (key `pulpit.desk.routes`),
-  injected storage (model: `apps/designer/src/desk-file/desk-storage.ts`); an invalid copy is not deleted, the server
-  file is used and a message is shown.
-- Start: desk + routes from the server; a valid working copy that differs from the file wins and shows the notice
-  "Routes differ from the server file – use Save routes". The notice goes away after **Save routes**.
-- **Save routes** in the top bar: downloads `desk-routes.json` (`routesToText`).
+- `apps/designer/src/route-storage/routes-storage.ts`: the working copy in localStorage (key
+  `pulpit.designer.routes`), injected storage (model: `apps/designer/src/desk-file/desk-storage.ts`); an invalid copy is
+  not deleted, an empty list is used and a message is shown. The copy is validated against the stored desk.
+- **Save routes** in the top bar: downloads `desk-routes.json` (`routesToText`, `downloadFile` is already in the
+  designer). **Load routes**: picks a file, `routesFromText`; errors in an `ErrorDialog`; asks for confirmation when
+  routes exist ("The current routes will be replaced. Use Save routes first to keep them.").
+- **Open question (decide in this stage): routes and desk edits.** A desk edit (a tile moved, replaced or deleted, a
+  column removed) can break a route. Proposal: every desk change re-validates the routes against the new desk; when
+  some no longer fit, the top bar shows a notice and Save routes is blocked until those routes are deleted (stage 6).
+  New desk and Load desk drop the routes (done in stage 4).
 
 ### Stage 6 – `feat/all-routes`
 
-- **All routes** → `apps/desk/src/all-routes/all-routes-dialog.tsx`: a list (name, kind) with **Show**, **Rename**,
+- **All routes** → `apps/designer/src/all-routes/all-routes-dialog.tsx`: a list (name, kind) with **Show**, **Rename**,
   **Delete**. No list component in `ui/` yet → a new `ui/action-list/` (row: label + actions).
-- **Show**: closes the dialog, the desk shows the route (`routeTileStates`), notice "Route: name" + a **Hide route**
-  button; the desk is not clickable. **Rename**: a dialog with the name rules. **Delete**: `ConfirmDialog`.
+- **Show**: closes the dialog, the designer shows the route on `RouteDesk` (`routeTileStates`), notice "Route: name" + a
+  **Hide route** button; the desk is not clickable. **Rename**: a dialog with the name rules. **Delete**: `ConfirmDialog`.
   Every change → localStorage.
 
 ## Verification
@@ -239,14 +259,14 @@ the web server builds both file routes with one `jsonFileHandler`.
 - Every stage: typecheck, test, lint, stylelint, format; `code-critic` before reporting or committing.
 - Stages 1–2: vitest (formats, every table rule, turnouts, direction).
 - Stage 3: `web.test.ts` (200, 404, invalid JSON) and `server-routes.test.ts`; `curl localhost:3000/api/routes`.
-- Stages 4–6 in a browser (`npm start` + `npm run dev`):
+- Stages 4–6 in a browser (`npm run dev:designer`; no server needed):
   - Add route → red Stop recording + dot; click a `-bottom-left` main signal → green, tile `locked`; next tiles to
     the right `locked`; a `-top-right` main signal on the route unchanged; turnout: throw it with the black button,
     then click the tile → the `set` branch is `locked`, button blocked; a second click → default state.
   - A click on a tile that is not a neighbour of the last tile of the route, or on a diagonal cell → nothing changes.
   - Add shunting route from a diagonal shunting signal → white; a main signal at the start → steady white.
   - Stop recording → name modal (empty or duplicate name blocks Save), Discard, Cancel.
-  - Reloading the page keeps the routes and shows the notice; Save routes downloads the file; after copying it to
-    `apps/server/data/` and reloading, the notice is gone.
-  - All routes: Show / Hide, Rename, Delete with confirmation; a broken `desk-routes.json` → `Alert` with errors.
-  - The designer (`npm run dev:designer`) works as before (grid, dragging, gallery).
+  - Reloading the page keeps the routes; Save routes downloads the file; Load routes reads it back (a broken file →
+    `ErrorDialog` with errors, the routes stay as they were).
+  - All routes: Show / Hide, Rename, Delete with confirmation.
+  - Outside recording the designer works as before (grid, dragging, gallery); the desk app (`npm run dev`) is unchanged.

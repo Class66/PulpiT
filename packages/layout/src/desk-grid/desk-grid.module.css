@@ -46,6 +46,11 @@
   touch-action: none;
 }
 
+/* A click on the tile does something (route recording). */
+.clickable {
+  cursor: pointer;
+}
+
 /* The tile is being dragged: its ghost is shown instead. */
 .lifted > * {
   visibility: hidden;

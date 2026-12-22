@@ -3,7 +3,7 @@ import type { ComponentProps, ReactElement } from 'react'
 import styles from './button.module.css'
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'danger'
   size?: 'small' | 'medium'
 }
 
@@ -20,7 +20,8 @@ export function Button({
       className={clsx(
         styles.button,
         size === 'small' && styles.small,
-        variant === 'primary' && styles.primary
+        variant === 'primary' && styles.primary,
+        variant === 'danger' && styles.danger
       )}
       {...props}
     />

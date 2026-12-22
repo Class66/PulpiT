@@ -1,0 +1,6 @@
+/* The red dot beside Stop recording. */
+.recording {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}

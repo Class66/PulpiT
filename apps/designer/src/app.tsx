@@ -30,6 +30,10 @@ import {
   type DeskStorage
 } from './desk-file/desk-storage.ts'
 import { NewDeskModal } from './new-desk-modal/new-desk-modal.tsx'
+import { RouteActions } from './route-editor/route-actions.tsx'
+import { RouteDesk } from './route-editor/route-desk.tsx'
+import { RouteNameDialog } from './route-editor/route-name-dialog.tsx'
+import { useRouteEditing } from './route-editor/use-route-editing.ts'
 import { StartScreen } from './start-screen/start-screen.tsx'
 
 type AppProps = {
@@ -53,6 +57,8 @@ export function App({ storage, download }: AppProps): ReactElement {
   const [tilesOpen, setTilesOpen] = useState(true)
   const [autosaveFailed, setAutosaveFailed] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const routeEditing = useRouteEditing(desk)
+  const { isRecording } = routeEditing
 
   // Every change of the desk goes through here, so each one is saved at once.
   const showDesk = (next: DeskLayout) => {
@@ -62,6 +68,12 @@ export function App({ storage, download }: AppProps): ReactElement {
   }
 
   const pickFile = () => fileInputRef.current?.click()
+
+  // A new desk makes the recorded routes meaningless.
+  const showNewDesk = (next: DeskLayout) => {
+    routeEditing.clearRoutes()
+    showDesk(next)
+  }
 
   const requestNewDesk = () =>
     setDialog(
@@ -88,7 +100,7 @@ export function App({ storage, download }: AppProps): ReactElement {
   const loadFile = async (file: File) => {
     const result = await deskFromFile(file)
     if (result.ok) {
-      showDesk(result.layout)
+      showNewDesk(result.layout)
     } else {
       setDialog({ kind: 'load-errors', errors: result.errors })
     }
@@ -108,16 +120,17 @@ export function App({ storage, download }: AppProps): ReactElement {
   }
 
   const menuItems: MenuItem[] = [
-    { label: 'New desk', onSelect: requestNewDesk },
+    { label: 'New desk', onSelect: requestNewDesk, disabled: isRecording },
     {
       label: 'Save desk',
       onSelect: () => desk && requestSaveDesk(desk),
       disabled: !desk
     },
-    { label: 'Load desk', onSelect: requestLoadDesk },
+    { label: 'Load desk', onSelect: requestLoadDesk, disabled: isRecording },
     {
       label: galleryOpen ? 'Close tile gallery' : 'Tile gallery',
       separatorBefore: true,
+      disabled: isRecording,
       onSelect: () => setGalleryOpen(open => !open)
     }
   ]
@@ -130,6 +143,15 @@ export function App({ storage, download }: AppProps): ReactElement {
       <div className={styles.gallery}>
         <TileGallery />
       </div>
+    )
+  } else if (desk && isRecording) {
+    content = (
+      <RouteDesk
+        layout={desk}
+        tileStates={routeEditing.tileStates}
+        onTileClick={routeEditing.onTileClick}
+        onTileButtonPress={routeEditing.onTileButtonPress}
+      />
     )
   } else if (desk) {
     content = (
@@ -153,18 +175,27 @@ export function App({ storage, download }: AppProps): ReactElement {
         notice={
           autosaveFailed
             ? 'Autosave failed: this browser did not store the desk'
-            : undefined
+            : routeEditing.notice
         }
         actions={
           desk &&
           !galleryOpen && (
-            <Button
-              size="small"
-              aria-expanded={tilesOpen}
-              onClick={() => setTilesOpen(current => !current)}
-            >
-              {tilesOpen ? 'Hide tiles' : 'Tiles'}
-            </Button>
+            <>
+              <RouteActions
+                recordingKind={routeEditing.kind}
+                onStart={routeEditing.start}
+                onStop={routeEditing.stop}
+              />
+              {!isRecording && (
+                <Button
+                  size="small"
+                  aria-expanded={tilesOpen}
+                  onClick={() => setTilesOpen(current => !current)}
+                >
+                  {tilesOpen ? 'Hide tiles' : 'Tiles'}
+                </Button>
+              )}
+            </>
           )
         }
       />
@@ -179,8 +210,17 @@ export function App({ storage, download }: AppProps): ReactElement {
           onCancel={closeDialog}
           onSave={(columns, rows, fill) => {
             closeDialog()
-            showDesk(createDesk(columns, rows, fill))
+            showNewDesk(createDesk(columns, rows, fill))
           }}
+        />
+      )}
+      {routeEditing.isNaming && (
+        <RouteNameDialog
+          routes={routeEditing.routes}
+          hasStartSignal={routeEditing.hasStartSignal}
+          onSave={routeEditing.save}
+          onDiscard={routeEditing.discard}
+          onCancel={routeEditing.cancelNaming}
         />
       )}
       {dialog?.kind === 'confirm' && (

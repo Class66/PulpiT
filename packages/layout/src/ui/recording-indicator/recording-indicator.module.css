@@ -1,0 +1,23 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dot {
+  width: var(--recording-dot-size);
+  height: var(--recording-dot-size);
+  border-radius: var(--radius-round);
+  background: var(--color-danger);
+  /* Keeps the red in forced-colours mode. */
+  forced-color-adjust: none;
+}
+
+/* Hidden from the eye, still read out. */
+.label {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
