@@ -1,0 +1,44 @@
+name: PR trailer
+
+# Separate from CI so that editing the PR description re-runs only this check.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-trailer-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  no-claude-coauthor:
+    name: No Claude co-author
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # A Claude trailer in the PR body or in any commit lands in the squash commit on main.
+      # The PR body is passed through env, never interpolated into the script.
+      - name: Check PR body and commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='^co-authored-by:.*(claude|anthropic)'
+          failed=0
+
+          if printf '%s\n' "$PR_BODY" | grep -qiE "$pattern"; then
+            echo "::error::The PR description credits Claude as co-author. Remove the Co-Authored-By line."
+            failed=1
+          fi
+
+          commits=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --paginate --jq '.[].commit.message')
+          if printf '%s\n' "$commits" | grep -qiE "$pattern"; then
+            echo "::error::A commit message in this PR credits Claude as co-author. Reword the commit and remove the Co-Authored-By line."
+            failed=1
+          fi
+
+          exit "$failed"

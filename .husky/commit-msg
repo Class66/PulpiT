@@ -1,0 +1,5 @@
+# Reject a Claude co-author trailer: it ends up in the squash commit on main and shows Claude as a contributor.
+if grep -qiE '^co-authored-by:.*(claude|anthropic)' "$1"; then
+  echo "Commit message credits Claude as co-author. Remove the Co-Authored-By trailer."
+  exit 1
+fi
