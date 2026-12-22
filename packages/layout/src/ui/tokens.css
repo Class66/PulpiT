@@ -126,6 +126,8 @@
   --shadow-dialog: 0 12px 40px rgb(0 0 0 / 35%);
   --opacity-disabled: 0.5;
   --recording-dot-size: 12px;
+  --recording-pulse-duration: 1.6s;
+  --recording-pulse-min-opacity: 0.45;
   --z-sticky: 1;
   --z-sticky-corner: 2;
   --z-menu: 10;

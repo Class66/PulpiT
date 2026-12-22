@@ -10,6 +10,19 @@
   background: var(--color-danger);
   /* Keeps the red in forced-colours mode. */
   forced-color-adjust: none;
+  animation: pulse var(--recording-pulse-duration) ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: var(--recording-pulse-min-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
 }
 
 /* Hidden from the eye, still read out. */
