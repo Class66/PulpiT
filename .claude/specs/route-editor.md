@@ -1,0 +1,238 @@
+# Route editor specification (train and shunting routes)
+
+A sub-editor in `apps/desk` that records the routes of the desk loaded from the server. It is built in stages
+(see the end). Read the whole file before working on any stage. The UI is in English.
+
+## Context
+
+Today the desk app shows the server's desk (`GET /api/layout`) read-only, without turnout logic. The route editor
+records the routes of a desk: which tiles are locked (`locked`), the position of each turnout, and which signals show
+a proceed aspect. Recorded routes go to `desk-routes.json`, the same way as `desk-layout.json`: the browser downloads
+the file, the user copies it by hand to `apps/server/data/`, and the server serves it. Later the desk app will use
+these routes to set routes on the layout.
+
+## Terminology
+
+| Term | Meaning |
+|---|---|
+| main signal | always a tile with `signal-main` |
+| shunting signal | always a tile with `signal-shunting` |
+| repeater signal | always a tile with `signal-repeater` |
+| substitute aspect (main signal) | flashing white (every half second) + red |
+| shunting allowed (main signal) | steady white |
+| shunting forbidden (main signal) | steady red |
+| shunting allowed (shunting signal) | white |
+| shunting forbidden (shunting signal) | blue |
+| proceed (main signal) | green |
+| stop (main signal) | red |
+| turnout tiles | tiles with a black button and active `route-straight` and `route-diagonal` layers |
+| locked route | the route of the tiles lights up white (`locked`) |
+
+## Behaviour
+
+### Route editor mode (common)
+
+- No tile can be added, removed, moved or given a symbol; the tile menu is off. Every button except the black
+  buttons of turnout tiles is blocked.
+- The only interactive areas are the black turnout buttons (as in the Tile gallery). A click on a tile outside them
+  toggles the tile between `locked` and its default state.
+- Locking adds the tile and its desk position to the route being recorded; unlocking removes it.
+- **Tiles are clicked in order.** A click on a tile that is not a neighbour of the last tile of the route does not
+  lock it: the click is transparent and changes nothing (no state, no message). Tiles are always chosen at a right
+  angle: a neighbour is only the cell to the left, right, above or below (at most 4 candidates); a diagonal cell is
+  never a neighbour. The first tile of a route has no such condition; unlocking a tile that is already locked works
+  as before.
+- A turnout tile also stores which route was `set` when it was clicked: `horizontal`, `vertical` or `diagonal`.
+
+### Train routes
+
+- Started with **Add route** in the top bar. While recording, the button reads **Stop recording** (red) with a red
+  dot beside it. All tiles become clickable and turnouts can be thrown with their black button.
+- A click on a tile with a route and a main signal records at once that the route starts at this signal and that it
+  shows proceed (green).
+- Only signals on the tiles of the route change: the start signal and those standing on the side of the track that
+  matches the direction in which the tiles are clicked (rules below).
+
+### Shunting routes
+
+- Started with **Add shunting route**, next to **Add route**; same recording controls.
+- A click on a tile with a route and a main signal or shunting signal records the start. A main signal shows
+  shunting allowed (steady white), a shunting signal shows shunting allowed (white).
+- The same direction rules apply, plus the rules for shunting signals on diagonal routes.
+
+### After recording
+
+- **Stop recording** (train or shunting) asks for the name of the route in a modal.
+- **All routes**, next to the two Add buttons, lists every recorded route.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Storage | `desk-routes.json`; the server serves `GET /api/routes` (file `ROUTES_FILE`, default `data/desk-routes.json`) |
+| Working copy | at start the routes come from the server; every change goes to localStorage at once; when the copy differs from the server file, the top bar shows a notice |
+| Save routes | a separate button in the top bar (downloads `desk-routes.json`) |
+| Main signal in a shunting route | steady white (`white`); shunting signal white (`white`) |
+| Main signal in a train route | green (`green`) |
+| Which signals change | the start signal + every signal on the route's tiles standing in the direction of travel (the last tile too) |
+| All routes | a list with preview on the desk, rename, delete |
+| Direction | per step: a tile takes the direction of the step that entered it (previous tile → this tile); the first tile takes the direction of the step to the second tile. A change of column → L→R / R→L, a change of row → T→B / B→T; a route that turns changes direction |
+
+## Assumptions (to confirm)
+
+- **A route starts at a signal**: with nothing recorded yet, a click on a tile without a main signal (train) or
+  without a main or shunting signal (shunting) is ignored and the top bar shows a message. The start aspect lights up
+  at once.
+- **A recordable tile** is a tile with a route layer. `locked` is drawn only on graphics with states (`-off`); a tile
+  whose route has no states (e.g. `route-diagonal-top-left.png` + shunting signal) is still recorded, without a
+  change of graphic. Tiles without a route (background, counter, release and substitute buttons): click ignored.
+- **A locked turnout** has its black button blocked (unlock the tile first to throw it). A click on the tile while
+  the points move (1 s) is ignored.
+- **Turnouts are simulated while recording** (1 s timer, as in the gallery), with no commands to the z21: the desk
+  app has no turnout logic yet.
+- Signals `-top-left` / `-bottom-right` on a straight route match no direction, so they never change.
+  The T→B (`-left-top`) and B→T (`-right-bottom`) rules are in the table, but without graphics nothing matches them.
+- Repeater signals (`signal-repeater`) never change; in a train route shunting signals do not change either.
+- **Stop recording** with no tile recorded ends recording without the modal. Name modal: **Discard** (drops the
+  route), **Cancel** (back to recording), **Save** (enabled with a valid name and a start signal).
+  Name: 1–40 characters, not blank, no control characters, unique ignoring case.
+- After Save or Discard the desk returns to its default state (routes `off`, turnouts straight, file colours).
+- While recording, the other top bar buttons (the other Add button, All routes, Save routes) are disabled.
+
+## Signal rules
+
+Straight route (main and shunting signals): L→R `-bottom-left`, R→L `-top-right`, T→B `-left-top`,
+B→T `-right-bottom`.
+
+Shunting signal on a diagonal route (key = the corner of the tile's `route-diagonal-*`):
+
+| Direction | route → signal |
+|---|---|
+| L→R | `top-left` → `diagonal-bottom-left`; `bottom-left` → `diagonal-top-left` |
+| R→L | `bottom-right` → `diagonal-top-right`; `top-right` → `diagonal-bottom-right` |
+| T→B | `top-left` → `diagonal-top-right`; `top-right` → `diagonal-top-left` |
+| B→T | `bottom-left` → `diagonal-bottom-right`; `bottom-right` → `diagonal-bottom-left` |
+
+## File format `desk-routes.json`, version 1
+
+```json
+{
+  "version": 1,
+  "routes": [
+    {
+      "name": "A - Tm1",
+      "kind": "train",
+      "tiles": [
+        { "column": 3, "row": 5, "signal": { "layer": "signalMain", "aspect": "green" } },
+        { "column": 4, "row": 5 },
+        { "column": 5, "row": 5, "points": "diagonal" }
+      ]
+    }
+  ]
+}
+```
+
+- `kind`: `train` | `shunting`; `tiles` in the order they were clicked (it sets the direction).
+- `points` on turnouts only: `horizontal` | `vertical` | `diagonal` (the route `set` when the tile was clicked).
+- `signal` only on tiles whose signal changes: `signalMain` (`green` in train, `white` in shunting) or
+  `signalShunting` (`white`, shunting only).
+- Validated against the current desk (the file and localStorage are untrusted): version, unique names, the tile
+  exists and has a route, no tile twice in a route, `points` only on a turnout and matching its axis, `signal` only on
+  a tile with that layer and with a colour allowed for `kind`. Unknown fields are dropped.
+  An error rejects the whole file: the errors are listed in an `Alert` and the desk works with an empty list.
+
+## Stages
+
+Each stage is its own branch from an up-to-date `main` and its own PR. After implementing: `npm run format`, the
+`code-critic` subagent, `npm run typecheck`, `npm test`, `npm run lint`, `npm run stylelint`.
+
+### Stage 1 – `feat/desk-routes-format` (pure TS)
+
+- This spec: update it if anything changes.
+- `packages/layout/src/desk-routes/desk-routes.ts`: types `DeskRoutes`, `DeskRoute`, `RouteTile`, `RouteKind`,
+  `ROUTES_VERSION`, `MAX_ROUTE_NAME_LENGTH`; `parseDeskRoutes(file, layout)`; `isValidRouteName`;
+  `addRoute`, `renameRoute`, `removeRoute` (not mutating). Model: `parseDeskLayout` and `deskTile` in
+  `packages/layout/src/desk-layout/desk-layout.ts`; colours from `SignalMainColor` / `SignalShuntingColor` in
+  `packages/layout/src/tile/layers.ts`; reuse `isTurnout`, `tileAt`, `tileLayers`.
+- `packages/layout/src/desk-routes/routes-file.ts`: `ROUTES_FILE_NAME`, `routesToText`, `routesFromText(text, layout)`
+  (model: `packages/layout/src/desk-layout/desk-file.ts`).
+- Tests: every rejection case, dropping unknown fields, the list operations.
+
+### Stage 2 – `feat/route-recording-rules` (pure TS)
+
+`packages/layout/src/desk-routes/route-recording.ts` (+ tests):
+
+- `routeTileInfo(layers)`: whether the tile can be recorded, whether it is a turnout, its axis, its signals.
+- `canStartRoute(kind, layers)`; `isNeighbour(a, b)` (left, right, above or below; never diagonal);
+  `toggleRouteTile(tiles, tile, points)` – removes a locked tile, appends a neighbour of the last tile, otherwise
+  returns `tiles` unchanged.
+- `tileDirections(tiles)` – the direction of each tile, per step (decision above).
+- `facesDirection(direction, layers)` – the rule tables; corners parsed from file names.
+- `routeSignals(layout, tiles, kind)` – the start signal + those facing their tile's direction, colour by `kind`.
+- `routeTileStates(layout, route)` – `Tile` props for a route: route `locked` (on a turnout the layer named by
+  `points`, `pressed` for `diagonal`), signal colours; shared by recording and preview.
+- Tests: every row of both tables, horizontal and vertical turnouts, a start without a signal, recomputing after an
+  unlock, a tile without states, a non-neighbour click and a diagonal cell (nothing changes), each of the 4
+  neighbours (appended), a route that turns (direction per tile), a one-tile route (no direction yet).
+
+### Stage 3 – `feat/server-routes-endpoint`
+
+- `apps/server/src/config.ts`: `ROUTES_FILE` (env, default `data/desk-routes.json`); `.env.example`.
+- `apps/server/src/web.ts`: `GET /api/routes` like `/api/layout` (read on every request, JSON syntax only, 404 when
+  the file is missing); one helper for both files; tests in `web.test.ts`.
+- `apps/desk/src/server-routes.ts`: `fetchServerRoutes(layout, fetchFn)`; 404 → empty list, other failures → a list
+  of errors (model and tests: `apps/desk/src/server-desk.ts`).
+- Docs: "Planned flow" in `CLAUDE.md`, a user-facing description of the file in Polish (README).
+
+### Stage 4 – `feat/route-recording` (recording mode)
+
+- `packages/layout/src/desk-grid/desk-grid.tsx`: optional `tileStates` (map cell → `Tile` props),
+  `onTileClick(tile)`, `onTileButtonPress(tile)`. A click on the button area does not call `onTileClick`.
+  Without these props the grid stays read-only (the designer is unchanged). `DeskCell` stays `memo`: stable objects.
+- `packages/layout/src/tile/use-turnouts.ts`: many turnouts at once (map cell → `pressed` / `moving`, timer
+  `TURNOUT_MOVE_MS`, cleanup), built on `useTurnout` / `turnoutRouteStates`; described in
+  `.claude/skills/tile/layers.md` → Turnout.
+- UI kit: `Button` with `variant="danger"` (`--color-danger`), `ui/recording-indicator/` (red dot, `role="status"`,
+  text for screen readers); tokens in `tokens.css`.
+- `apps/desk/src/route-editor/`: `use-route-recorder.ts` (kind, tiles, toggle, derived signals),
+  `route-name-dialog.tsx` (`Dialog`, `TextField`, Discard / Cancel / Save).
+- `apps/desk/src/app.tsx`: **Add route** / **Add shunting route** in the `TopBar`; while recording the button turns
+  into a red **Stop recording** + dot; routes kept in app state (not saved yet). Active only: a click on a tile with a
+  route (toggles `locked`) and the black turnout buttons; shunting signals and other buttons blocked
+  (`clickable=false`). Messages (e.g. "Start at a main signal") in the top bar `notice`.
+
+### Stage 5 – `feat/route-storage`
+
+- Move `downloadFile` from `apps/designer/src/desk-file/download-file.ts` to `packages/layout/src/download-file/`
+  (the designer and the desk import it from there).
+- `apps/desk/src/route-storage/routes-storage.ts`: the working copy in localStorage (key `pulpit.desk.routes`),
+  injected storage (model: `apps/designer/src/desk-file/desk-storage.ts`); an invalid copy is not deleted, the server
+  file is used and a message is shown.
+- Start: desk + routes from the server; a valid working copy that differs from the file wins and shows the notice
+  "Routes differ from the server file – use Save routes". The notice goes away after **Save routes**.
+- **Save routes** in the top bar: downloads `desk-routes.json` (`routesToText`).
+
+### Stage 6 – `feat/all-routes`
+
+- **All routes** → `apps/desk/src/all-routes/all-routes-dialog.tsx`: a list (name, kind) with **Show**, **Rename**,
+  **Delete**. No list component in `ui/` yet → a new `ui/action-list/` (row: label + actions).
+- **Show**: closes the dialog, the desk shows the route (`routeTileStates`), notice "Route: name" + a **Hide route**
+  button; the desk is not clickable. **Rename**: a dialog with the name rules. **Delete**: `ConfirmDialog`.
+  Every change → localStorage.
+
+## Verification
+
+- Every stage: typecheck, test, lint, stylelint, format; `code-critic` before reporting or committing.
+- Stages 1–2: vitest (formats, every table rule, turnouts, direction).
+- Stage 3: `web.test.ts` (200, 404, invalid JSON) and `server-routes.test.ts`; `curl localhost:3000/api/routes`.
+- Stages 4–6 in a browser (`npm start` + `npm run dev`):
+  - Add route → red Stop recording + dot; click a `-bottom-left` main signal → green, tile `locked`; next tiles to
+    the right `locked`; a `-top-right` main signal on the route unchanged; turnout: throw it with the black button,
+    then click the tile → the `set` branch is `locked`, button blocked; a second click → default state.
+  - A click on a tile that is not a neighbour of the last tile of the route, or on a diagonal cell → nothing changes.
+  - Add shunting route from a diagonal shunting signal → white; a main signal at the start → steady white.
+  - Stop recording → name modal (empty or duplicate name blocks Save), Discard, Cancel.
+  - Reloading the page keeps the routes and shows the notice; Save routes downloads the file; after copying it to
+    `apps/server/data/` and reloading, the notice is gone.
+  - All routes: Show / Hide, Rename, Delete with confirmation; a broken `desk-routes.json` → `Alert` with errors.
+  - The designer (`npm run dev:designer`) works as before (grid, dragging, gallery).
