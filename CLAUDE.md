@@ -6,8 +6,8 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 ## Layout
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
-- `apps/desk` (control desk) - shows the server's desk (`GET /api/layout`) read-only, without the symbols of main signals (designer only). No turnout logic yet. `apps/designer` (layout designer) - desk editor, built in stages
-  per `.claude/specs/desk-designer.md`; the tile gallery is under Options → Tile gallery.
+- `apps/desk` (control desk) - shows the server's desk (`GET /api/layout`) read-only, without the symbols of main signals (designer only). No turnout logic yet. `apps/designer` (layout designer) - desk editor, described
+  per `.claude/reference/desk-designer.md`; the tile gallery is under Options → Tile gallery.
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
@@ -18,7 +18,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 Planned flow: the designer reads and writes desk files through the browser (Save desk / Load desk, `desk-layout.json`);
 the file is copied by hand to `apps/server/data/desk-layout.json` (`LAYOUT_FILE`). The desk app runs in a browser, which
 cannot read the disk, so it gets the layout from the server: `GET /api/layout` → desk → WebSocket `set` → z21.
-The desk file format (version 1) is in `.claude/specs/desk-designer.md` and `packages/layout/src/desk-layout`.
+The desk file format (version 1) is in `.claude/reference/desk-designer.md` and `packages/layout/src/desk-layout`.
 
 The desk dev server (`npm run dev`) proxies to the server, so run `npm start` too.
 
@@ -51,11 +51,14 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Avoid unnecessary analysis, tool calls, and token consumption.
 - If something is not clear, ask me.
 
-## Implementation Specifications
+## Implementation Plans
 
-- Implementation specifications are stored in `.claude/spec/`.
-- Before implementing a feature based on a specification, read the entire specification.
+- Implementation plans (with stages, for work in progress) are stored in `.claude/plans/`.
+- Permanent references (behaviour, file formats, rules) are stored in `.claude/reference/`.
+- When the last stage of a plan is done, move its permanent parts (terminology, rules, file format) to `.claude/reference/`
+  and delete the plan.
+- Before implementing a feature based on a plan, read the entire plan.
 - Follow implementation steps and acceptance criteria.
-- Update implementation progress in the specification.
+- Update implementation progress in the plan.
 - Document deviations and reasons.
-- Never silently skip specification requirements.
+- Never silently skip plan requirements.
