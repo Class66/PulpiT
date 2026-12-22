@@ -30,14 +30,19 @@ Projektant zapisuje pulpit do pliku `desk-layout.json` (**Options → Save desk*
 `apps/server/data/desk-layout.json` (zmienna `LAYOUT_FILE`). Pulpit pobiera układ z serwera przez `GET /api/layout`,
 a polecenia przestawienia wysyła przez WebSocket.
 
-Przebiegi (trasy pociągowe i manewrowe) nagrane w projektancie trafiają do pliku `desk-routes.json` (edytor przebiegów
-jest w przygotowaniu). Plik trzeba skopiować ręcznie do `apps/server/data/desk-routes.json` (zmienna `ROUTES_FILE`).
-Serwer wystawia go pod `GET /api/routes` (brak pliku oznacza, że nie zapisano jeszcze żadnych przebiegów) i czyta go
-przy każdym zapytaniu, więc nowy plik działa bez restartu. Pulpit nie korzysta jeszcze z przebiegów. Plik ma postać:
+Przebiegi (trasy pociągowe i manewrowe) nagrane w projektancie trafiają do tego samego pliku `desk-layout.json`, w
+opcjonalnym polu `routes` (edytor przebiegów jest w przygotowaniu). **Save desk** zapisuje je razem z układem, a
+**Load desk** wczytuje oba. Serwer wystawia plik pod `GET /api/layout`, więc przebiegi są w tej samej odpowiedzi; pulpit
+nie korzysta z nich jeszcze i pomija to pole. Plik bez pola `routes` jest poprawny i oznacza brak przebiegów. Pole `routes` ma
+postać (reszta pliku bez zmian):
 
 ```json
 {
   "version": 1,
+  "columns": 8,
+  "rows": 6,
+  "fill": "blankGray",
+  "tiles": [ ... ],
   "routes": [
     {
       "name": "A - Tm1",
@@ -57,8 +62,8 @@ przy każdym zapytaniu, więc nowy plik działa bez restartu. Pulpit nie korzyst
 - `points` (tylko na zwrotnicach): `horizontal`, `vertical` lub `diagonal` - ustawienie zwrotnicy w przebiegu.
 - `signal` (tylko na kaflach, na których zmienia się sygnał): `signalMain` (`green` w pociągowym, `white` w manewrowym)
   albo `signalShunting` (`white`, tylko w manewrowym).
-- Nazwy przebiegów są unikalne (bez względu na wielkość liter), mają 1-40 znaków. Plik musi pasować do układu pulpitu na
-  serwerze; błędny plik jest odrzucany w całości, a program pokazuje listę błędów.
+- Nazwy przebiegów są unikalne (bez względu na wielkość liter), mają 1-40 znaków. Przebiegi muszą pasować do układu z
+  tego samego pliku; błąd w nich powoduje odrzucenie całego pliku, a program pokazuje listę błędów.
 
 ## Konfiguracja
 
@@ -73,7 +78,6 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | `PULSE_MS`    | czas zasilania napędu po kliknięciu [ms]     | 1000                  |
 | `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                   |
 | `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json |
-| `ROUTES_FILE` | plik przebiegów (względem `apps/server`)     | data/desk-routes.json |
 
 Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
 wpisana w kodzie.

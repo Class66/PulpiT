@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDesk, placeTile, setSymbol } from './desk-layout.ts'
-import { deskFromFile, deskFromText, deskToText } from './desk-file.ts'
+import { deskFromText, deskToText } from './desk-file.ts'
 
 const DESK = placeTile(createDesk(4, 3), { column: 1, row: 2 }, 'vertical')
 
@@ -51,21 +51,6 @@ describe('deskFromText', () => {
     expect(deskFromText(text)).toEqual({
       ok: false,
       errors: ['columns: expected 1 to 75, got 76']
-    })
-  })
-})
-
-describe('deskFromFile', () => {
-  it('reads the desk from a file', async () => {
-    const file = new Blob([deskToText(DESK)])
-    expect(await deskFromFile(file)).toEqual({ ok: true, layout: DESK })
-  })
-
-  it('reports a file that cannot be read', async () => {
-    const file = { text: () => Promise.reject(new Error('gone')) }
-    expect(await deskFromFile(file)).toEqual({
-      ok: false,
-      errors: ['The file could not be read.']
     })
   })
 })

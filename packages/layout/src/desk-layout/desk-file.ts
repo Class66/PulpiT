@@ -33,16 +33,3 @@ export function deskFromText(text: string): ParseResult {
     }
   }
 }
-
-// A desk file picked from disk; a file that cannot be read becomes an error too.
-export async function deskFromFile(
-  file: Pick<Blob, 'text'>
-): Promise<ParseResult> {
-  let text: string
-  try {
-    text = await file.text()
-  } catch {
-    return { ok: false, errors: ['The file could not be read.'] }
-  }
-  return deskFromText(text)
-}

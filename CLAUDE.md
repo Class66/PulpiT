@@ -21,10 +21,9 @@ the file is copied by hand to `apps/server/data/desk-layout.json` (`LAYOUT_FILE`
 cannot read the disk, so it gets the layout from the server: `GET /api/layout` → desk → WebSocket `set` → z21.
 The desk file format (version 1) is in `.claude/reference/desk-designer.md` and `packages/layout/src/desk-layout`.
 
-Routes (route editor, plan in `.claude/plans/route-editor.md`) go the same way: the designer records them into
-`desk-routes.json`, the file is copied by hand to `apps/server/data/desk-routes.json` (`ROUTES_FILE`) and the server
-serves it at `GET /api/routes` (404 = no routes yet) for the desk app, which does not use them yet.
-Format: `packages/layout/src/desk-routes`.
+Routes (route editor, plan in `.claude/plans/route-editor.md`) travel in the same file: Save desk writes them into
+`desk-layout.json` as an optional `routes` list and Load desk reads them back, so the server serves them with the layout
+at `GET /api/layout`. The desk app does not use them yet and ignores the field. Format: `packages/layout/src/desk-routes`.
 
 The desk dev server (`npm run dev`) proxies to the server, so run `npm start` too.
 
