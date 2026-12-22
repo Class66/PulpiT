@@ -36,7 +36,7 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 
 - Before changing any file, create a branch from an up-to-date `main` (stay on the current one if it already belongs to this task). Name it `type/short-description` in kebab-case, with type `feat`, `fix`, `docs`, `chore`, `ci`, `refactor` or `assets`. `release-X.Y.Z` branches come from the release workflow only.
 - Inject dependencies (as in `createTurnouts({ z21, ... })`) so modules stay testable without hardware.
-- Never add a `Co-Authored-By: Claude` trailer to commits or PR bodies (the `commit-msg` hook rejects it).
+- Never add a `Co-Authored-By: Claude` trailer to commits or PR bodies (the `commit-msg` hook and the `PR trailer` CI check reject it).
 - Run `npm run format` after edits.
 - After every finished implementation, before reporting, committing or pushing, run the `code-critic` subagent
   (`.claude/agents/code-critic.md`) on the change and act on its report. Skip it only for docs-only changes.
