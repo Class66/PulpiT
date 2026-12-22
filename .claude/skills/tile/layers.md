@@ -94,7 +94,7 @@
 | `button-horizontal-*` | 25, 35 | 101, 35 | 25, 89 | 101, 89 | 14 |
 | `button-vertical-*` | 35, 24 | 90, 24 | 35, 100 | 90, 100 | 14 |
 | `signal-shunting-horizontal-*` | 30, 34 | 96, 34 | 30, 89 | 96, 89 | 14 |
-| `signal-shunting-diagonal-bottom-left-*` | – | – | 40, 85 | – | 15 |
+| `signal-shunting-diagonal-*` | 38, 38 | 83, 38 | 40, 85 | 83, 85 | 15 |
 | `button-release*`, `button-signal-substitute*` (no position in the name, always here) | 31, 29 | – | – | – | 14 |
 
 The values (centre x, y) were measured on the graphics; keep them in `hit-areas.ts` (by corner, and a separate
