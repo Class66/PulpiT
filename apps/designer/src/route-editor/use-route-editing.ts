@@ -13,8 +13,8 @@ import {
 } from '@pulpit/layout/desk-routes/desk-routes.ts'
 import { routeTileInfo } from '@pulpit/layout/desk-routes/route-recording.ts'
 import { positionOf, useTurnouts } from '@pulpit/layout/tile/use-turnouts.ts'
-import { recordingTileStates } from './desk-tile-states.ts'
-import { useRouteRecorder } from './use-route-recorder.ts'
+import { recordingTileStates } from './recording/desk-tile-states.ts'
+import { useRouteRecorder } from './recording/use-route-recorder.ts'
 
 // Only while the route is still in the list (a new desk or a deleted route takes it away).
 function savedNotice(

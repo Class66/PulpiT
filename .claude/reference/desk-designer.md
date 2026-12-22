@@ -186,7 +186,8 @@ count), not at preset names:
   a component: it holds the look the form fields share.
 - `apps/designer/src/` - screens, modals, drawer, drag and drop, persistence. Built from the UI kit.
   One folder per feature (`start-screen/`, `new-desk-modal/`, `desk-editor/`, `tile-drawer/`,
-  `drag-drop/`, `desk-file/`, `route-editor/`), a component next to its CSS module; only `main.tsx` and `app.tsx` stay at the root.
+  `drag-drop/`, `desk-file/`, `route-storage/`, `route-editor/`), a component next to its CSS module; only `main.tsx` and `app.tsx` stay at the root.
+  `route-editor/` has a folder per component (`route-actions/`, `route-desk/`, `route-name-dialog/`) and `recording/` (the recorder reducer and hook, the tile states of the recording desk); `use-route-editing.ts`, which joins them, stays in `route-editor/`.
 - Reusable components only: screens do not use raw interactive or repeated HTML (`button`, `input`, `select`,
   `textarea`, `dialog`, lists of messages). Use a component from `packages/layout/src/ui/`; if none fits, add or
   extend one there first. Layout elements (`div`, `section`, `header`, `main`, `form`, `p`) and their CSS stay in

@@ -40,9 +40,9 @@ import {
   type DeskStorage
 } from './desk-file/desk-storage.ts'
 import { NewDeskModal } from './new-desk-modal/new-desk-modal.tsx'
-import { RouteActions } from './route-editor/route-actions.tsx'
-import { RouteDesk } from './route-editor/route-desk.tsx'
-import { RouteNameDialog } from './route-editor/route-name-dialog.tsx'
+import { RouteActions } from './route-editor/route-actions/route-actions.tsx'
+import { RouteDesk } from './route-editor/route-desk/route-desk.tsx'
+import { RouteNameDialog } from './route-editor/route-name-dialog/route-name-dialog.tsx'
 import { useRouteEditing } from './route-editor/use-route-editing.ts'
 import { loadRoutes, saveRoutes } from './route-storage/routes-storage.ts'
 import { StartScreen } from './start-screen/start-screen.tsx'
