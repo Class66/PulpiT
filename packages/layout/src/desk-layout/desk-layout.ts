@@ -129,6 +129,11 @@ export function sameCell(a: Cell, b: Cell): boolean {
   return a.column === b.column && a.row === b.row
 }
 
+// A string that identifies the cell, e.g. a key of a Map.
+export function cellKey({ column, row }: Cell): string {
+  return `${column},${row}`
+}
+
 function isInGrid(
   { columns, rows }: { columns: number; rows: number },
   { column, row }: Cell

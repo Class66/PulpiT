@@ -20,6 +20,8 @@ export type RouteKind = 'train' | 'shunting'
 // The route a turnout was set to when its tile was clicked.
 export type RoutePoints = 'horizontal' | 'vertical' | 'diagonal'
 
+export type RouteAxis = Exclude<RoutePoints, 'diagonal'>
+
 // A signal that changes in the route: the layer and the colour it shows.
 export type RouteSignal =
   | { layer: 'signalMain'; aspect: Extract<SignalMainColor, 'green' | 'white'> }
@@ -110,7 +112,12 @@ export function isRouteNameTaken(
 }
 
 // Optional fields only when set, so a tile never holds `undefined`.
-function routeTile({ column, row, points, signal }: RouteTile): RouteTile {
+export function routeTile({
+  column,
+  row,
+  points,
+  signal
+}: RouteTile): RouteTile {
   return {
     column,
     row,
@@ -120,16 +127,23 @@ function routeTile({ column, row, points, signal }: RouteTile): RouteTile {
 }
 
 // A tile with a route layer can be part of a route.
-function hasRoute(layers: TileLayers): boolean {
+export function hasRoute(layers: TileLayers): boolean {
   return Boolean(layers.routeStraight ?? layers.routeDiagonal)
+}
+
+// The axis of the straight route, undefined without one.
+export function straightAxis(layers: TileLayers): RouteAxis | undefined {
+  if (!layers.routeStraight) {
+    return undefined
+  }
+  return layers.routeStraight.startsWith('route-vertical')
+    ? 'vertical'
+    : 'horizontal'
 }
 
 // The points a turnout can be set to: its straight route or the diagonal one.
 function turnoutPoints(layers: TileLayers): readonly RoutePoints[] {
-  const straight = layers.routeStraight?.startsWith('route-vertical')
-    ? 'vertical'
-    : 'horizontal'
-  return [straight, 'diagonal']
+  return [straightAxis(layers) ?? 'horizontal', 'diagonal']
 }
 
 // The error of the signal, or undefined when it may stand on the tile in a route of this kind.
