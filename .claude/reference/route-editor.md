@@ -87,11 +87,11 @@ Load desk reads them, the user copies the file by hand to `apps/server/data/` an
   start signal). Name: 1–40 characters, not blank, unique ignoring case.
 - After Save or Discard the desk returns to its default state (routes `off`, turnouts straight, file colours).
   After **Save** the top bar shows `Route "name" recorded` until the next recording starts or the route is gone.
-- While recording, the other top bar buttons (the other Add button, All routes, Tiles) are disabled or hidden.
+- While recording, the other top bar buttons (the other Add button and All routes are hidden; Tiles stays visible but disabled, and the tile drawer is closed because the desk is shown in recording mode).
 
 ### All routes
 
-- **All routes** (top bar, next to the Add buttons; disabled while recording and when there are no routes) opens a
+- **All routes** (top bar, next to the Add buttons; hidden while recording, disabled when there are no routes) opens a
   dialog with every route: its name, its kind (train / shunting) and the buttons **Show**, **Rename**, **Delete**.
 - **Show** closes the dialog and shows the route on the desk (`routeTileStates`): the tiles `locked`, the signals in
   their colours. The top bar says "Route: name" and has **Hide route**. The desk is not clickable and the tile drawer

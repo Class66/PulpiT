@@ -1,5 +1,10 @@
 .button {
-  padding: var(--space-4) var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-6);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--glass-surface);
@@ -25,6 +30,7 @@
 
 .small {
   height: var(--control-height-sm);
+  min-height: 0;
   padding: 0 var(--space-4);
 }
 
