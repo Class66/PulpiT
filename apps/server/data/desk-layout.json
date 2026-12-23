@@ -1021,5 +1021,1232 @@
       "row": 8,
       "preset": "blankGreenReal"
     }
+  ],
+  "routes": [
+    {
+      "name": "<A -> B -> D)",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 2,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 5,
+          "row": 3
+        },
+        {
+          "column": 6,
+          "row": 3
+        },
+        {
+          "column": 7,
+          "row": 3
+        },
+        {
+          "column": 8,
+          "row": 3
+        },
+        {
+          "column": 9,
+          "row": 3
+        },
+        {
+          "column": 10,
+          "row": 3
+        },
+        {
+          "column": 11,
+          "row": 3
+        },
+        {
+          "column": 12,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<A -> B -> D -> F>",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 2,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 5,
+          "row": 3
+        },
+        {
+          "column": 6,
+          "row": 3
+        },
+        {
+          "column": 7,
+          "row": 3
+        },
+        {
+          "column": 8,
+          "row": 3
+        },
+        {
+          "column": 9,
+          "row": 3
+        },
+        {
+          "column": 10,
+          "row": 3
+        },
+        {
+          "column": 11,
+          "row": 3
+        },
+        {
+          "column": 12,
+          "row": 3
+        },
+        {
+          "column": 13,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 16,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<F -> D -> B)",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 13,
+          "row": 3
+        },
+        {
+          "column": 12,
+          "row": 3
+        },
+        {
+          "column": 11,
+          "row": 3
+        },
+        {
+          "column": 10,
+          "row": 3
+        },
+        {
+          "column": 9,
+          "row": 3
+        },
+        {
+          "column": 8,
+          "row": 3
+        },
+        {
+          "column": 7,
+          "row": 3
+        },
+        {
+          "column": 6,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<F -> D -> B -> A>",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 13,
+          "row": 3
+        },
+        {
+          "column": 12,
+          "row": 3
+        },
+        {
+          "column": 11,
+          "row": 3
+        },
+        {
+          "column": 10,
+          "row": 3
+        },
+        {
+          "column": 9,
+          "row": 3
+        },
+        {
+          "column": 8,
+          "row": 3
+        },
+        {
+          "column": 7,
+          "row": 3
+        },
+        {
+          "column": 6,
+          "row": 3
+        },
+        {
+          "column": 5,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 2,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<A -> C -> E)",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 2,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 4,
+          "row": 4
+        },
+        {
+          "column": 5,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        }
+      ]
+    },
+    {
+      "name": "<F -> E -> C)",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 12,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        }
+      ]
+    },
+    {
+      "name": "<F -> E -> C -> A>",
+      "kind": "train",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 12,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        },
+        {
+          "column": 5,
+          "row": 4,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "green"
+          }
+        },
+        {
+          "column": 4,
+          "row": 4
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 2,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<A -> B -> D) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 2,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 5,
+          "row": 3
+        },
+        {
+          "column": 6,
+          "row": 3
+        },
+        {
+          "column": 7,
+          "row": 3
+        },
+        {
+          "column": 8,
+          "row": 3
+        },
+        {
+          "column": 9,
+          "row": 3
+        },
+        {
+          "column": 10,
+          "row": 3
+        },
+        {
+          "column": 11,
+          "row": 3
+        },
+        {
+          "column": 12,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<A -> C -> E) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 2,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 4,
+          "row": 4
+        },
+        {
+          "column": 5,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        }
+      ]
+    },
+    {
+      "name": "<A -> C -> E -> Tm3 -> buffer) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 2,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 4,
+          "row": 4
+        },
+        {
+          "column": 5,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        },
+        {
+          "column": 12,
+          "row": 4,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 15,
+          "row": 4
+        },
+        {
+          "column": 16,
+          "row": 4
+        },
+        {
+          "column": 17,
+          "row": 4
+        }
+      ]
+    },
+    {
+      "name": "<E -> Tm3 -> buffer) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 12,
+          "row": 4,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 15,
+          "row": 4
+        },
+        {
+          "column": 16,
+          "row": 4
+        },
+        {
+          "column": 17,
+          "row": 4
+        }
+      ]
+    },
+    {
+      "name": "<F -> D -> B) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 13,
+          "row": 3
+        },
+        {
+          "column": 12,
+          "row": 3
+        },
+        {
+          "column": 11,
+          "row": 3
+        },
+        {
+          "column": 10,
+          "row": 3
+        },
+        {
+          "column": 9,
+          "row": 3
+        },
+        {
+          "column": 8,
+          "row": 3
+        },
+        {
+          "column": 7,
+          "row": 3
+        },
+        {
+          "column": 6,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<F -> E -> C) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 12,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        }
+      ]
+    },
+    {
+      "name": "<F -> Tm1 -> buffer) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 16,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 5,
+          "points": "diagonal"
+        },
+        {
+          "column": 12,
+          "row": 5
+        },
+        {
+          "column": 12,
+          "row": 6
+        },
+        {
+          "column": 11,
+          "row": 6
+        },
+        {
+          "column": 11,
+          "row": 7
+        }
+      ]
+    },
+    {
+      "name": "<Tm1 -> F> shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 12,
+          "row": 6,
+          "signal": {
+            "layer": "signalShunting",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 12,
+          "row": 5
+        },
+        {
+          "column": 13,
+          "row": 5,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 16,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<B -> A> shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 5,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 2,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<C -> A> shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 5,
+          "row": 4,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 4,
+          "row": 4
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 2,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<D -> F> shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 13,
+          "row": 3,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "horizontal"
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 16,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<E -> F> shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 12,
+          "row": 4,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 14,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 15,
+          "row": 3
+        },
+        {
+          "column": 16,
+          "row": 3
+        }
+      ]
+    },
+    {
+      "name": "<Tm3 -> Tm1 -> buffer) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 15,
+          "row": 4,
+          "signal": {
+            "layer": "signalShunting",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "diagonal"
+        },
+        {
+          "column": 13,
+          "row": 5,
+          "points": "diagonal"
+        },
+        {
+          "column": 12,
+          "row": 5
+        },
+        {
+          "column": 12,
+          "row": 6
+        },
+        {
+          "column": 11,
+          "row": 6
+        },
+        {
+          "column": 11,
+          "row": 7
+        }
+      ]
+    },
+    {
+      "name": "<Tm1 -> Tm2 -> buffer) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 12,
+          "row": 6,
+          "signal": {
+            "layer": "signalShunting",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 12,
+          "row": 5
+        },
+        {
+          "column": 13,
+          "row": 5,
+          "points": "horizontal"
+        },
+        {
+          "column": 14,
+          "row": 5
+        },
+        {
+          "column": 15,
+          "row": 5
+        },
+        {
+          "column": 16,
+          "row": 5
+        }
+      ]
+    },
+    {
+      "name": "<Tm2 -> Tm1 -> buffer) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 14,
+          "row": 5,
+          "signal": {
+            "layer": "signalShunting",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 13,
+          "row": 5,
+          "points": "horizontal"
+        },
+        {
+          "column": 12,
+          "row": 5
+        },
+        {
+          "column": 12,
+          "row": 6
+        },
+        {
+          "column": 11,
+          "row": 6
+        },
+        {
+          "column": 11,
+          "row": 7
+        }
+      ]
+    },
+    {
+      "name": "<Tm3 -> E -> C -> A> shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 15,
+          "row": 4,
+          "signal": {
+            "layer": "signalShunting",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 12,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        },
+        {
+          "column": 5,
+          "row": 4,
+          "signal": {
+            "layer": "signalMain",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 4,
+          "row": 4
+        },
+        {
+          "column": 4,
+          "row": 3,
+          "points": "diagonal"
+        },
+        {
+          "column": 3,
+          "row": 3
+        },
+        {
+          "column": 2,
+          "row": 3
+        }
+      ]
+    }
   ]
 }
