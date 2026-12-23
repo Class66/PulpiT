@@ -1,65 +1,22 @@
 import { BUTTON_LAYERS } from '../tile/layers.ts'
-import { columnLabel } from './column-label.ts'
+import { cellLabel } from './column-label.ts'
+import { tileLayers, type DeskLayout, type DeskTile } from './desk-layout.ts'
 import {
-  tileAt,
-  tileLayers,
-  type Cell,
-  type DeskLayout,
-  type DeskTile
-} from './desk-layout.ts'
-
-type Axis = 'horizontal' | 'vertical'
-
-const SUBSTITUTE_PREFIX = 'Sz'
-const REPEATER_PREFIX = 'Sp'
-const RELEASE_PREFIX = 'Z'
-const WHITE_SUFFIX = 'm'
-
-function cellLabel({ column, row }: Cell): string {
-  return `${columnLabel(column)}${row + 1}`
-}
-
-// The direction of the straight route; the "off" variants count too.
-function routeAxis(tile: DeskTile): Axis | undefined {
-  const route = tileLayers(tile).routeStraight
-  if (route?.startsWith('route-horizontal')) {
-    return 'horizontal'
-  }
-  if (route?.startsWith('route-vertical')) {
-    return 'vertical'
-  }
-  return undefined
-}
-
-// The colour is in the file name; the black buttons of turnouts have none of these.
-function hasButtonColour(tile: DeskTile, colour: 'green' | 'white'): boolean {
-  return tileLayers(tile).button?.includes(`-${colour}-`) ?? false
-}
-
-// The tiles along the route: left and right, or above and below.
-function neighbours(
-  layout: DeskLayout,
-  tile: DeskTile,
-  axis: Axis
-): DeskTile[] {
-  const steps =
-    axis === 'horizontal'
-      ? [
-          { column: -1, row: 0 },
-          { column: 1, row: 0 }
-        ]
-      : [
-          { column: 0, row: -1 },
-          { column: 0, row: 1 }
-        ]
-  return steps.flatMap(step => {
-    const next = tileAt(layout, {
-      column: tile.column + step.column,
-      row: tile.row + step.row
-    })
-    return next ? [next] : []
-  })
-}
+  afterPrefix,
+  beforeSuffix,
+  hasButtonColour,
+  hasSymbol,
+  mainSignalButtons,
+  neighbours,
+  RELEASE_PREFIX,
+  releaseSymbolFor,
+  REPEATER_PREFIX,
+  routeAxis,
+  SUBSTITUTE_PREFIX,
+  WHITE_SUFFIX,
+  type Axis,
+  type SymbolTile
+} from './desk-symbols.ts'
 
 function isGreenOnAxis(tile: DeskTile, axis: Axis): boolean {
   return routeAxis(tile) === axis && hasButtonColour(tile, 'green')
@@ -75,26 +32,6 @@ function hasGreenNeighbour(
   axis: Axis
 ): boolean {
   return neighbours(layout, tile, axis).some(next => isGreenOnAxis(next, axis))
-}
-
-type SymbolTile = DeskTile & { symbol: string }
-
-function hasSymbol(tile: DeskTile): tile is SymbolTile {
-  return tile.symbol !== undefined
-}
-
-// The green button tiles that have a main signal beside them on their route.
-function mainSignalButtons(layout: DeskLayout): SymbolTile[] {
-  return layout.tiles.filter(hasSymbol).filter(tile => {
-    const axis = routeAxis(tile)
-    return (
-      axis !== undefined &&
-      hasButtonColour(tile, 'green') &&
-      neighbours(layout, tile, axis).some(
-        next => tileLayers(next).signalMain !== undefined
-      )
-    )
-  })
 }
 
 // The shunting signal tiles, whatever their route.
@@ -119,21 +56,6 @@ function duplicateSymbolErrors(targets: readonly SymbolTile[]): string[] {
       ([symbol, cells]) =>
         `${cells.join(', ')}: the symbol ${symbol} is used more than once; the symbols of signal green buttons and of shunting signals must be unique`
     )
-}
-
-// Z + the symbol with its first letter in lower case (A -> Za, Tm1 -> Ztm1). A symbol that does
-// not start with a capital has no release symbol: the case matters.
-function releaseSymbolFor(symbol: string): string | undefined {
-  const firstLetter = symbol.slice(0, 1)
-  if (firstLetter === firstLetter.toLowerCase()) {
-    return undefined
-  }
-  return `${RELEASE_PREFIX}${firstLetter.toLowerCase()}${symbol.slice(1)}`
-}
-
-// The part of the symbol after the prefix; '' without the prefix.
-function afterPrefix(symbol: string, prefix: string): string {
-  return symbol.startsWith(prefix) ? symbol.slice(prefix.length) : ''
 }
 
 // A substitute or white button, or a repeater signal, names the green button of a main signal;
@@ -230,9 +152,7 @@ export function checkDeskRules(layout: DeskLayout): string[] {
     if (isWhiteButton) {
       const error = signalButtonError(
         symbol,
-        symbol.endsWith(WHITE_SUFFIX)
-          ? symbol.slice(0, -WHITE_SUFFIX.length)
-          : '',
+        beforeSuffix(symbol, WHITE_SUFFIX),
         signalButtonSymbols,
         `a white button needs the symbol of a signal's green button + ${WHITE_SUFFIX}, e.g. A${WHITE_SUFFIX} for A`
       )

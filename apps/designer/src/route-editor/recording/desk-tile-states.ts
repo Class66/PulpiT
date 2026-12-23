@@ -13,7 +13,7 @@ import { turnoutRouteStates } from '@pulpit/layout/tile/layers.ts'
 import {
   positionOf,
   type TurnoutPositions
-} from '@pulpit/layout/tile/use-turnouts.ts'
+} from '@pulpit/layout/tile/turnout-position.ts'
 
 // What the desk shows while a route is recorded: the tiles of the route `locked` with their signals,
 // the other turnouts as they were thrown. Only the black button of a turnout outside the route can be pressed.

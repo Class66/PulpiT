@@ -1,0 +1,38 @@
+import { useState, type ReactElement } from 'react'
+import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
+import type { DeskLayout } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import type { Srk } from '@pulpit/layout/srk/srk-engine.ts'
+import { useSrk } from '@pulpit/layout/srk/use-srk.ts'
+import { ErrorDialog } from '@pulpit/layout/ui/error-dialog/error-dialog.tsx'
+import { DeskPage } from '../desk-page/desk-page.tsx'
+
+type ControlDeskProps = {
+  layout: DeskLayout
+  srk: Srk
+}
+
+// The desk operated through the SRK module. What cannot be operated is listed once, after loading.
+export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
+  const { tileStates, press } = useSrk(srk)
+  const { problems } = srk.topology
+  const [areProblemsShown, setAreProblemsShown] = useState(problems.length > 0)
+
+  return (
+    <DeskPage>
+      <DeskGrid
+        layout={layout}
+        showHeaders
+        showsMainSignalSymbols={false}
+        tileStates={tileStates}
+        onTileButtonPress={press}
+      />
+      {areProblemsShown && (
+        <ErrorDialog
+          title="Some desk elements cannot be operated"
+          errors={problems}
+          onClose={() => setAreProblemsShown(false)}
+        />
+      )}
+    </DeskPage>
+  )
+}

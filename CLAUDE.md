@@ -6,13 +6,14 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 ## Layout
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
-- `apps/desk` (control desk) - shows the server's desk (`GET /api/layout`) read-only, without the symbols of main signals (designer only). No turnout logic yet. `apps/designer` (layout designer) - desk editor, described
+- `apps/desk` (control desk) - operates the server's desk (`GET /api/layout`) through the SRK module, without the symbols of main signals (designer only). Turnouts are only simulated, nothing goes to the z21 yet. `apps/designer` (layout designer) - desk editor, described
   per `.claude/reference/desk-designer.md`; the tile gallery is under Options → Tile gallery. It also records routes
   (route editor, described in `.claude/reference/route-editor.md`).
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
-  the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
+  the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the SRK
+  module (`src/srk`: the interlocking that operates the desk, no UI; work in progress per `.claude/plans/srk.md`), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
   apps build their screens from it, no raw controls).
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
@@ -23,7 +24,7 @@ The desk file format (version 1) is in `.claude/reference/desk-designer.md` and 
 
 Routes (route editor, `.claude/reference/route-editor.md`) travel in the same file: Save desk writes them into
 `desk-layout.json` as an optional `routes` list and Load desk reads them back, so the server serves them with the layout
-at `GET /api/layout`. The desk app does not use them yet and ignores the field. Format: `packages/layout/src/desk-routes`.
+at `GET /api/layout`. The desk app reads them into the SRK module; locking and releasing them is still being built. Format: `packages/layout/src/desk-routes`.
 
 The desk dev server (`npm run dev`) proxies to the server, so run `npm start` too.
 
@@ -35,7 +36,7 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Shutdown must release the active output first (`turnouts.stop`) and never exit mid-pulse.
 - `localState` is the last command sent by the panel; `z21State` is what the z21 reported. Neither measures the physical switch position.
 - WebSocket input and layout files are untrusted: validate them before use.
-- A turnout tile defaults to the straight route and its button throws the points in 1 s (timer in `useTurnout`, never in `Tile`): `.claude/skills/tile/layers.md` → Turnout.
+- A turnout tile defaults to the straight route and its button throws the points in 1 s (the timer is never in `Tile`: `useTurnout(s)` in the designer, the SRK module in the desk app): `.claude/skills/tile/layers.md` → Turnout.
 
 ## Conventions
 
