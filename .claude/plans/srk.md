@@ -45,7 +45,8 @@ releasing routes. The desk app uses it; the designer may later. The UI is in Eng
 2. One command per signal: while a signal has a command (proceed, shunting, substitute), a press of another of its
    buttons is refused until it is back at stop.
 3. A proceed or shunting command is given even when no route matches; a route locks as soon as the configuration
-   matches (e.g. after a turnout is thrown).
+   matches (e.g. after a turnout is thrown). A configuration with a command on any other signal of the route's tiles
+   (an opposing one, or any other) does not match.
 4. Two matching routes that share a tile: the one with more signals wins, then the longer one, then the one earlier
    in the file.
 5. On a `locked` tile no proceed or shunting command is given to a signal that is not one of that route's signals
@@ -102,7 +103,7 @@ Start: main signals red, shunting signals blue, repeaters orange, turnouts strai
 
 - A route matches when every signal of the route (the tiles with `signal`) has the command of its aspect (`green` →
   proceed, `white` → shunting), every turnout of the route is at rest in its `points` position (no `points` means
-  straight) and no tile of the route is `locked`.
+  straight), no other signal on its tiles has a command and no tile of the route is `locked`.
 - After `ROUTE_LOCK_DELAY_MS` (1 s) of uninterrupted match the route locks. A change within that second (a turnout
   thrown, a command taken back, another route locked over it) cancels it.
 - Routes without a common tile lock independently; any number of them may be locked.
@@ -232,10 +233,9 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
 - Stage 3: `advance(state, topology, now)` takes the topology; the state has `lockedRoutes` and `lockAt` (by route
   index); `lockedRoute` is exported from `route-recording.ts`; each route carries `lockedStates` (its route layers
   drawn `locked`).
-- Stage 3, open point for the user: a route still locks when an opposing signal on its tiles already has a command
-  (green B, then green A locks `<A -> B -> D)` while B shows green). It follows assumptions 3 and 5 as written;
-  `code-critic` proposes that a route is met only if no signal on its tiles has a command besides its own. Not
-  changed; decide before stage 4.
+- Stage 3: a route is met only if no other signal on its tiles has a command (an opposing signal, e.g. B on
+  `<A -> B -> D)`; a signal of the route may only have the command the route needs). Added after `code-critic`
+  found that a route locked head-on against a green signal; assumptions 3 and 5 alone did not prevent it.
 - Stage 3, open point: when a stronger route becomes met while a weaker one is pending (A green, D green 900 ms
   later), the weaker one is dropped and the stronger locks 1 s after it, so A may turn green before any route
   locks. It follows assumption 4 and "uninterrupted match".

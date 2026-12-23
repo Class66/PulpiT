@@ -19,8 +19,10 @@ const WHITE_A: Cell = { column: 0, row: 3 }
 const GREEN_B: Cell = { column: 6, row: 3 }
 const GREEN_D: Cell = { column: 12, row: 3 }
 const SZ_A: Cell = { column: 5, row: 1 }
+const SZ_B: Cell = { column: 6, row: 1 }
 const TM2: Cell = { column: 14, row: 5 }
 const TURNOUT_1: Cell = { column: 4, row: 3 }
+const TURNOUT_2: Cell = { column: 14, row: 3 }
 
 // The routes by name, so the tests do not depend on their order in the file.
 function indexOf(name: string): number {
@@ -126,9 +128,43 @@ describe('locking a route', () => {
   it('keeps its start time while it stays met', () => {
     const state = run([
       [GREEN_A, 0],
-      [GREEN_B, 300]
+      [TURNOUT_2, 300]
     ])
     expect(state.lockAt.get(A_TO_D)).toBe(ROUTE_LOCK_DELAY_MS)
+  })
+
+  it('does not lock while an opposing signal on its tiles has a command', () => {
+    const before = run([
+      [GREEN_B, 0],
+      [GREEN_A, 100]
+    ])
+    expect(before.lockAt.size).toBe(0)
+    expect(lockedAt(before, 5000)).toEqual([])
+    const after = run([
+      [GREEN_A, 0],
+      [GREEN_B, 300]
+    ])
+    expect(after.lockAt.size).toBe(0)
+    expect(lockedAt(after, 5000)).toEqual([])
+  })
+
+  it('does not lock while an opposing signal on its tiles shows the substitute signal', () => {
+    const state = run([
+      [SZ_B, 0],
+      [GREEN_A, 10]
+    ])
+    expect(state.commands.get('B')).toBe('substitute')
+    expect(state.commands.get('A')).toBe('proceed')
+    expect(lockedAt(state, 5000)).toEqual([])
+  })
+
+  it('locks once the opposing signal is back at stop', () => {
+    const state = run([
+      [GREEN_B, 0],
+      [GREEN_A, 100],
+      [GREEN_B, 500]
+    ])
+    expect([...state.lockAt]).toEqual([[A_TO_D, 500 + ROUTE_LOCK_DELAY_MS]])
   })
 
   it('locks a route with two signals only when both have their commands', () => {

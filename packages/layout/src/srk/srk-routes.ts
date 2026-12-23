@@ -20,9 +20,30 @@ export function lockedRouteAt(
     .find(route => route.keys.includes(key))
 }
 
-// Every signal of the route has its command, every turnout lies at rest as the route needs it.
-function isMet(state: SrkState, route: SrkRoute): boolean {
+// A signal on the route's tiles that is not one of its signals (an opposing one) has a command.
+function hasOpposingCommand(
+  state: SrkState,
+  topology: SrkTopology,
+  route: SrkRoute
+): boolean {
+  const ownSignals = new Set(route.signals.map(({ signal }) => signal))
+  return [...topology.signals.values()].some(
+    ({ key, name }) =>
+      route.keys.includes(key) &&
+      !ownSignals.has(name) &&
+      state.commands.has(name)
+  )
+}
+
+// Every signal of the route has its command, no other signal on its tiles has one, and every turnout
+// lies at rest as the route needs it.
+function isMet(
+  state: SrkState,
+  topology: SrkTopology,
+  route: SrkRoute
+): boolean {
   return (
+    !hasOpposingCommand(state, topology, route) &&
     route.signals.every(
       ({ signal, command }) => state.commands.get(signal) === command
     ) &&
@@ -66,7 +87,7 @@ export function rescheduleLocks(
   const lockAt = new Map<number, number>()
   const candidates = [...topology.routes.keys()]
     .filter(index => !state.lockedRoutes.has(index))
-    .filter(index => isMet(state, topology.routes[index]))
+    .filter(index => isMet(state, topology, topology.routes[index]))
     .sort(byPriority(topology))
   for (const index of candidates) {
     const { keys } = topology.routes[index]
