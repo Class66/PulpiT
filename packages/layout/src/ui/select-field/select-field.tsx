@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import fieldStyles from '../field/field.module.css'
+import fieldStyles from '../field.module.css'
 import styles from './select-field.module.css'
 
 type SelectFieldProps<T extends string> = {

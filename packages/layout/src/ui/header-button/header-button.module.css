@@ -17,6 +17,11 @@
   background: var(--glass-overlay-hover);
 }
 
+.bare,
+.bare:hover:not(:disabled) {
+  background: none;
+}
+
 /* Drawn inside, so the neighbouring headers do not cover it. */
 .button:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
