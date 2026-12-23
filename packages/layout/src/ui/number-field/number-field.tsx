@@ -1,5 +1,5 @@
 import { useId, type ReactElement } from 'react'
-import fieldStyles from '../field/field.module.css'
+import fieldStyles from '../field.module.css'
 import styles from './number-field.module.css'
 
 type NumberFieldProps = {

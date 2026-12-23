@@ -53,9 +53,12 @@ its routes will be replaced. Use Save desk first to keep them."). Esc and a clic
 
 ## Tile drawer
 
-- A panel on the right, open by default, collapsed and expanded with a button on the right of the top bar.
-  It takes its own space, so it never covers grid cells.
-- Its left edge is a resize handle, always visible, with a grip of three vertical bars in the middle.
+- A panel on the right, open by default, collapsed and expanded with a button on the right of the top bar
+  (**Hide tiles** / **Tiles**). It takes its own space, so it never covers grid cells.
+- Its left edge is a strip (16 px), always visible, with a grip of three vertical bars in the middle, shaded like the
+  secondary buttons but across (`--glass-surface-across`). Open, the strip is the resize handle. Collapsed, the drawer
+  shrinks to the strip alone, looking the same, and the strip is a button (**Show tiles**) that expands it again; the
+  width chosen by resizing survives collapsing.
 - Lists every preset in `tilePresets`, in its default state (`<Tile layers={preset} />` with no state props),
   without a visible name. Smaller thumbnails are fine.
 - The drawer is a catalogue: dragging a preset out never removes it, and a preset can be placed any number of times.
@@ -181,8 +184,8 @@ count), not at preset names:
   and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
   the designer passes them, the desk app will not.
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
-  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`, `ActionList`.
-  One folder per component (`button/button.tsx` + `button/button.module.css`). `field/field.module.css` is not
+  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`, `ActionList`, `ActionListItem`.
+  One folder per component (`button/button.tsx` + `button/button.module.css`). `field.module.css` (next to `tokens.css`) is not
   a component: it holds the look the form fields share.
 - `apps/designer/src/` - screens, modals, drawer, drag and drop, persistence. Built from the UI kit.
   One folder per feature (`start-screen/`, `new-desk-modal/`, `desk-editor/`, `tile-drawer/`,

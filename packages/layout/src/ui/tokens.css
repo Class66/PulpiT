@@ -61,6 +61,17 @@
     rgb(255 255 255 / 95%),
     rgb(205 214 214 / 75%)
   );
+  /* The same fill turned to run left to right, for vertical strips. */
+  --glass-surface-across: linear-gradient(
+    to right,
+    rgb(255 255 255 / 90%),
+    rgb(225 231 231 / 65%)
+  );
+  --glass-surface-across-hover: linear-gradient(
+    to right,
+    rgb(255 255 255 / 95%),
+    rgb(205 214 214 / 75%)
+  );
   --glass-primary: linear-gradient(rgb(78 82 82 / 92%), rgb(17 17 17 / 92%));
   --glass-primary-hover: linear-gradient(
     rgb(106 110 110 / 92%),
@@ -149,7 +160,7 @@
     100vw - var(--drawer-resize-handle) - var(--space-2) - var(--space-4) -
       var(--border-width)
   );
-  --drawer-resize-handle: 14px;
+  --drawer-resize-handle: 16px;
   --grip-width: 8px;
   --grip-height: 32px;
   /* Form fields: text, number and select. */
@@ -165,7 +176,7 @@
   --control-height-sm: 1.75rem;
   --control-height-md: 2.25rem;
   --desk-header-size: 1.75rem;
-  --dialog-width: 440px;
+  --dialog-width: 650px;
   --menu-min-width: 180px;
   --content-width-narrow: 520px;
   --scroll-max-height: 50vh;
@@ -177,6 +188,8 @@
   :root {
     --glass-surface: none;
     --glass-surface-hover: none;
+    --glass-surface-across: none;
+    --glass-surface-across-hover: none;
     --glass-primary: none;
     --glass-primary-hover: none;
     --glass-danger: none;

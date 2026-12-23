@@ -3,41 +3,7 @@
   flex-direction: column;
   max-height: var(--scroll-max-height);
   margin: 0;
-  padding: 0;
+  padding: var(--space-6);
   overflow: auto;
   list-style: none;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: var(--space-4) 0;
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.row:last-child {
-  border-bottom: 0;
-}
-
-.text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.label {
-  overflow-wrap: anywhere;
-}
-
-.detail {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.actions {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--space-3);
 }

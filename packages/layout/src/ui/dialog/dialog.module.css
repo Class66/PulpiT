@@ -1,5 +1,5 @@
 .dialog {
-  width: min(var(--dialog-width), 100vw - 2 * var(--space-6));
+  width: min(var(--dialog-width));
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);

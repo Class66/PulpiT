@@ -38,6 +38,8 @@ import { HeaderMenu } from '../header-menu/header-menu.tsx'
 type DeskEditorProps = {
   layout: DeskLayout
   tilesOpen: boolean
+  // Must be stable: the drawer that gets it is memoized.
+  onTilesOpen: () => void
   // `removed` is the column or row the change took out of the desk.
   onChange: (layout: DeskLayout, removed?: DeskLine) => void
 }
@@ -54,6 +56,7 @@ function deleteMessage(line: DeskLine, tiles: number): string {
 export function DeskEditor({
   layout,
   tilesOpen,
+  onTilesOpen,
   onChange
 }: DeskEditorProps): ReactElement {
   const areaRef = useRef<HTMLDivElement>(null)
@@ -155,7 +158,11 @@ export function DeskEditor({
           }
         />
       </div>
-      <TileDrawer open={tilesOpen} onTilePointerDown={startDrawerDrag} />
+      <TileDrawer
+        open={tilesOpen}
+        onOpen={onTilesOpen}
+        onTilePointerDown={startDrawerDrag}
+      />
       {drag && (
         <div
           ref={ghostRef}

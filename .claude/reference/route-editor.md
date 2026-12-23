@@ -181,8 +181,8 @@ desk file `version` stays 1. The desk app drops fields it does not know, so it i
   on the button area does not call `onTileClick`. Without them the grid is read-only. `DeskCell` is `memo`: cells
   without a state are not drawn again; the route's tiles and the turnouts get new state objects on every change.
 - `packages/layout/src/tile/use-turnouts.ts`: many turnouts at once (see `.claude/skills/tile/layers.md` → Turnout).
-- UI kit (`packages/layout/src/ui/`): `Button variant="danger"`, `recording-indicator/`, `action-list/` (rows of a
-  label, a detail line and buttons).
+- UI kit (`packages/layout/src/ui/`): `Button variant="danger"`, `recording-indicator/`, `action-list/` (the list) and
+  `action-list-item/` (a row: a label, a detail line and buttons).
 - `apps/designer/src/route-editor/`: `use-route-editing.ts` (recorder + turnouts), `use-route-preview.ts` (Show),
   `recording/` (`route-recorder.ts` the rules as a reducer, `use-route-recorder.ts`, `desk-tile-states.ts`),
   `route-actions/` (top bar buttons), `route-desk/` (the desk while recording or showing), `route-name-dialog/`

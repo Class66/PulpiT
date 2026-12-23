@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react'
+import { useCallback, useRef, useState, type ReactElement } from 'react'
 import {
   DESK_FILE_ACCEPT,
   DESK_FILE_NAME
@@ -102,6 +102,7 @@ export function App({ storage, download }: AppProps): ReactElement {
   )
   const [galleryOpen, setGalleryOpen] = useState(false)
   const [tilesOpen, setTilesOpen] = useState(true)
+  const openTiles = useCallback(() => setTilesOpen(true), [])
   // The desk and the routes are saved separately: a good save of one must not hide the failure of the other.
   const [isDeskSaveFailed, setIsDeskSaveFailed] = useState(false)
   const [isRoutesSaveFailed, setIsRoutesSaveFailed] = useState(false)
@@ -240,6 +241,7 @@ export function App({ storage, download }: AppProps): ReactElement {
       <DeskEditor
         layout={desk}
         tilesOpen={tilesOpen}
+        onTilesOpen={openTiles}
         onChange={requestDeskChange}
       />
     )

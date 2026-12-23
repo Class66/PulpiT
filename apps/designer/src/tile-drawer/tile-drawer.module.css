@@ -26,8 +26,14 @@
   scrollbar-gutter: stable;
 }
 
-/* Grab strip along the left edge, always visible, with a grip in the middle. */
-.resize {
+/* Only the strip is left: the list is not rendered. */
+.collapsed {
+  padding: 0;
+  padding-left: var(--drawer-resize-handle);
+}
+
+/* Strip along the left edge, always visible, with a grip in the middle. Shaded like a button, but across. */
+.strip {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -36,15 +42,17 @@
   align-items: center;
   justify-content: center;
   width: var(--drawer-resize-handle);
-  background: var(--glass-surface);
-  box-shadow: var(--glass-shine);
+  background: var(--glass-surface-across);
+}
+
+/* The open drawer: the strip drags to resize. */
+.resize {
   cursor: col-resize;
   touch-action: none;
 }
 
 /* Three vertical bars: 2px wide, 1px apart. */
-.resize::after {
-  content: '';
+.grip {
   width: var(--grip-width);
   height: var(--grip-height);
   background: repeating-linear-gradient(
@@ -54,10 +62,11 @@
   );
 }
 
-.resize:hover,
+.strip:hover,
+.strip:has(:focus-visible),
 .resize:focus-visible,
 .resizing {
-  background: var(--glass-surface-hover);
+  background: var(--glass-surface-across-hover);
 }
 
 .resize:focus-visible {
