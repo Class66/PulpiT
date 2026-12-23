@@ -13,12 +13,12 @@ type ControlDeskProps = {
 
 // The desk operated through the SRK module. What cannot be operated is listed once, after loading.
 export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
-  const { tileStates, press } = useSrk(srk)
+  const { tileStates, notice, press } = useSrk(srk)
   const { problems } = srk.topology
   const [areProblemsShown, setAreProblemsShown] = useState(problems.length > 0)
 
   return (
-    <DeskPage>
+    <DeskPage notice={notice}>
       <DeskGrid
         layout={layout}
         showHeaders
