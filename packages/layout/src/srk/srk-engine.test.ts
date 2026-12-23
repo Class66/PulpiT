@@ -125,6 +125,20 @@ describe('createSrk', () => {
     expect(srk.getState().shown.get('A')).toBe('proceed')
   })
 
+  it('locks the route together with the signal, with no timer left', () => {
+    const { clock, timers, runUntil } = fakeClock()
+    const srk = createSrk(TOPOLOGY, clock)
+    const { heard } = countChanges(srk)
+    srk.press(GREEN_A)
+    runUntil(SIGNAL_DELAY_MS - 1)
+    expect(srk.getState().lockedRoutes.size).toBe(0)
+    runUntil(SIGNAL_DELAY_MS)
+    expect(srk.getState().shown.get('A')).toBe('proceed')
+    expect(srk.getState().lockedRoutes.size).toBe(1)
+    expect(heard.changes).toBe(2)
+    expect(timers.size).toBe(0)
+  })
+
   it('keeps flashing the substitute aspect with one timer', () => {
     const { clock, timers, runUntil } = fakeClock()
     const srk = createSrk(TOPOLOGY, clock)

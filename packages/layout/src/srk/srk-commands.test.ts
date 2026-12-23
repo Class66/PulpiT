@@ -12,6 +12,8 @@ const TOPOLOGY = buildSrkTopology(layout, routes)
 const TURNOUT_1 = { column: 4, row: 3 }
 const TURNOUT_2 = { column: 14, row: 3 }
 const GREEN_A: Cell = { column: 1, row: 3 }
+const GREEN_C: Cell = { column: 6, row: 4 }
+const WHITE_C: Cell = { column: 7, row: 4 }
 const WHITE_A: Cell = { column: 0, row: 3 }
 const SZ_A: Cell = { column: 5, row: 1 }
 const RELEASE_A: Cell = { column: 1, row: 1 }
@@ -53,7 +55,12 @@ describe('pressTile', () => {
 function press(cells: readonly Cell[], times: readonly number[]) {
   return cells.reduce(
     (state, cell, index) =>
-      pressTile(advance(state, times[index]), TOPOLOGY, cell, times[index]),
+      pressTile(
+        advance(state, TOPOLOGY, times[index]),
+        TOPOLOGY,
+        cell,
+        times[index]
+      ),
     initialSrkState()
   )
 }
@@ -65,7 +72,9 @@ describe('pressTile on signals', () => {
     expect(state.shown.has('A')).toBe(false)
     expect(state.shownAt.get('A')).toBe(100 + SIGNAL_DELAY_MS)
     expect(state.lamps.has('A')).toBe(true)
-    expect(advance(state, 100 + SIGNAL_DELAY_MS).shown.get('A')).toBe('proceed')
+    expect(advance(state, TOPOLOGY, 100 + SIGNAL_DELAY_MS).shown.get('A')).toBe(
+      'proceed'
+    )
   })
 
   it('gives shunting from the white button and from a shunting signal, and lights their lamps', () => {
@@ -92,14 +101,14 @@ describe('pressTile on signals', () => {
   it('takes a command back within SIGNAL_DELAY_MS so that nothing changes on the signal', () => {
     const state = press([GREEN_A, GREEN_A], [0, 400])
     expect(state.shownAt.size).toBe(0)
-    expect(advance(state, 5000).shown.size).toBe(0)
+    expect(advance(state, TOPOLOGY, 5000).shown.size).toBe(0)
   })
 
   it('shows stop again SIGNAL_DELAY_MS after the second press', () => {
     const state = press([GREEN_A, GREEN_A], [0, 3000])
     expect(state.shown.get('A')).toBe('proceed')
     expect(state.shownAt.get('A')).toBe(3000 + SIGNAL_DELAY_MS)
-    expect(advance(state, 4000).shown.size).toBe(0)
+    expect(advance(state, TOPOLOGY, 4000).shown.size).toBe(0)
   })
 
   it('shows the command again when pressed while the signal is going to stop', () => {
@@ -120,12 +129,17 @@ describe('pressTile on signals', () => {
   })
 
   it('refuses a new command until the signal shows stop', () => {
-    const state = press([GREEN_A, GREEN_A], [0, 3000])
-    expect(pressTile(state, TOPOLOGY, WHITE_A, 3500).notice).toBe(
-      'Signal A has not shown stop yet'
+    const state = press([GREEN_C, GREEN_C], [0, 3000])
+    expect(pressTile(state, TOPOLOGY, WHITE_C, 3500).notice).toBe(
+      'Signal C has not shown stop yet'
     )
     expect(
-      pressTile(advance(state, 4000), TOPOLOGY, WHITE_A, 4000).commands.get('A')
+      pressTile(
+        advance(state, TOPOLOGY, 4000),
+        TOPOLOGY,
+        WHITE_C,
+        4000
+      ).commands.get('C')
     ).toBe('shunting')
   })
 
@@ -168,7 +182,7 @@ describe('pressTile on a release button', () => {
     expect(pressTile(given, TOPOLOGY, RELEASE_A, 10).notice).toBe(
       'Signal A is set; set it to stop first'
     )
-    const shown = advance(given, 2000)
+    const shown = advance(given, TOPOLOGY, 2000)
     expect(pressTile(shown, TOPOLOGY, RELEASE_A, 2000).lamps.has('A')).toBe(
       true
     )

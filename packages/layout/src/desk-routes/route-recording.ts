@@ -247,7 +247,7 @@ export function withRouteSignals(
 }
 
 // Route layers drawn `locked`; a turnout shows the branch it was set to. Layers without states stay as drawn.
-function lockedRoute(
+export function lockedRoute(
   layers: TileLayers,
   points: RoutePoints | undefined
 ): RouteTileState {

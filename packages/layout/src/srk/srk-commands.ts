@@ -4,6 +4,7 @@ import {
   pressTurnout,
   TURNOUT_MOVE_MS
 } from '../tile/turnout-position.ts'
+import { lockedRouteAt, rescheduleLocks } from './srk-routes.ts'
 import { SIGNAL_DELAY_MS, type SrkState } from './srk-state.ts'
 import type { SrkCommand, SrkTopology } from './srk-topology.ts'
 
@@ -18,7 +19,18 @@ function refuse(state: SrkState, notice: string): SrkState {
 }
 
 // The points move for TURNOUT_MOVE_MS; a press while they move is ignored.
-function throwTurnout(state: SrkState, key: string, now: number): SrkState {
+function throwTurnout(
+  state: SrkState,
+  topology: SrkTopology,
+  key: string,
+  now: number
+): SrkState {
+  if (lockedRouteAt(state, topology, key)) {
+    return refuse(
+      state,
+      `Turnout ${topology.turnouts.get(key)} is on a locked route`
+    )
+  }
   if (positionOf(state.turnouts, key).moving) {
     return ignore(state)
   }
@@ -65,6 +77,7 @@ function setCommand(
 // one command at a time, and never goes from one aspect to another without showing stop.
 function pressSignalButton(
   state: SrkState,
+  topology: SrkTopology,
   signal: string,
   action: SrkCommand,
   now: number
@@ -78,6 +91,19 @@ function pressSignalButton(
       state,
       `Signal ${signal} is already set; set it to stop first`
     )
+  }
+  // On a locked route only its own signals may get the aspect it needs again; substitute never.
+  const route = lockedRouteAt(
+    state,
+    topology,
+    topology.signals.get(signal)?.key ?? ''
+  )
+  const isOfRoute = route?.signals.some(
+    routeSignal =>
+      routeSignal.signal === signal && routeSignal.command === action
+  )
+  if (route && !isOfRoute) {
+    return refuse(state, `Signal ${signal} is on a locked route`)
   }
   const shown = state.shown.get(signal)
   if (shown && shown !== action) {
@@ -102,6 +128,26 @@ function pressRelease(state: SrkState, signal: string): SrkState {
   return { ...state, lamps, notice: undefined }
 }
 
+// What a press of the button changes; routes that become met or unmet are worked out after it.
+function press(
+  state: SrkState,
+  topology: SrkTopology,
+  key: string,
+  now: number
+): SrkState {
+  const button = topology.buttons.get(key)
+  if (!button) {
+    return state
+  }
+  if (button.action === 'turnout') {
+    return throwTurnout(state, topology, key, now)
+  }
+  if (button.action === 'release') {
+    return pressRelease(state, button.signal)
+  }
+  return pressSignalButton(state, topology, button.signal, button.action, now)
+}
+
 // A press of the button on the tile at `cell` at `now` (ms), on a state advanced to `now`.
 export function pressTile(
   state: SrkState,
@@ -109,16 +155,6 @@ export function pressTile(
   cell: Cell,
   now: number
 ): SrkState {
-  const key = cellKey(cell)
-  const button = topology.buttons.get(key)
-  if (!button) {
-    return state
-  }
-  if (button.action === 'turnout') {
-    return throwTurnout(state, key, now)
-  }
-  if (button.action === 'release') {
-    return pressRelease(state, button.signal)
-  }
-  return pressSignalButton(state, button.signal, button.action, now)
+  const next = press(state, topology, cellKey(cell), now)
+  return next === state ? state : rescheduleLocks(next, topology, now)
 }

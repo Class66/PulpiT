@@ -71,6 +71,11 @@ export function srkTileStates(
         : state.commands.get(button.signal) === button.action
     add(key, { pressed, clickable: true })
   }
+  for (const index of state.lockedRoutes) {
+    for (const [key, locked] of topology.routes[index].lockedStates) {
+      add(key, locked)
+    }
+  }
   return states
 }
 

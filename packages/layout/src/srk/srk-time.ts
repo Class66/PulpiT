@@ -1,5 +1,7 @@
 import { settleTurnout } from '../tile/turnout-position.ts'
+import { lockDueRoutes, rescheduleLocks } from './srk-routes.ts'
 import { SUBSTITUTE_FLASH_MS, type SrkState } from './srk-state.ts'
+import type { SrkTopology } from './srk-topology.ts'
 
 function isSubstituteShown(state: SrkState): boolean {
   return [...state.shown.values()].includes('substitute')
@@ -18,7 +20,11 @@ function settleFlash(state: SrkState, at: number): SrkState {
 }
 
 // Everything that falls due at `at` (ms), the earliest due time.
-function applyDue(state: SrkState, at: number): SrkState {
+function applyDue(
+  state: SrkState,
+  topology: SrkTopology,
+  at: number
+): SrkState {
   let next = state
   if ([...state.turnoutsArriveAt.values()].some(arriveAt => arriveAt <= at)) {
     let turnouts = state.turnouts
@@ -47,6 +53,7 @@ function applyDue(state: SrkState, at: number): SrkState {
     }
     next = { ...next, shown, shownAt }
   }
+  next = lockDueRoutes(next, at)
   if (next.flashAt !== undefined && next.flashAt <= at) {
     next = {
       ...next,
@@ -54,7 +61,7 @@ function applyDue(state: SrkState, at: number): SrkState {
       flashAt: next.flashAt + SUBSTITUTE_FLASH_MS
     }
   }
-  return settleFlash(next, at)
+  return rescheduleLocks(settleFlash(next, at), topology, at)
 }
 
 // When advance has something to do next (ms); undefined while nothing is pending.
@@ -62,21 +69,26 @@ export function nextDueAt(state: SrkState): number | undefined {
   const times = [
     ...state.turnoutsArriveAt.values(),
     ...state.shownAt.values(),
+    ...state.lockAt.values(),
     ...(state.flashAt === undefined ? [] : [state.flashAt])
   ]
   return times.length > 0 ? Math.min(...times) : undefined
 }
 
 // What fell due by `now` (ms), applied in time order: the points that arrived, the signals that changed,
-// the flashing.
-export function advance(state: SrkState, now: number): SrkState {
+// the routes that locked, the flashing.
+export function advance(
+  state: SrkState,
+  topology: SrkTopology,
+  now: number
+): SrkState {
   let current = state
   for (
     let due = nextDueAt(current);
     due !== undefined && due <= now;
     due = nextDueAt(current)
   ) {
-    current = applyDue(current, due)
+    current = applyDue(current, topology, due)
   }
   return current
 }

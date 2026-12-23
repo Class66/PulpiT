@@ -206,7 +206,7 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
 - [x] Stage 1 – SRK skeleton, turnouts on the desk (browser: turnouts 1 and 2 throw in 1 s, a press while
   they move is ignored; a broken copy of the desk lists its problems)
 - [x] Stage 2 – signals and buttons (not yet tried in a browser)
-- [ ] Stage 3 – locking routes
+- [x] Stage 3 – locking routes (not yet tried in a browser)
 - [ ] Stage 4 – releasing routes
 - [ ] Stage 5 – documentation
 
@@ -229,3 +229,14 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
 - Stage 2: a release button with an unlit lamp does nothing (no notice); with the lamp lit it is refused while the
   signal has a command (`is set; set it to stop first`) or shows an aspect (`does not show stop`). A press that
   changes nothing ends the previous notice.
+- Stage 3: `advance(state, topology, now)` takes the topology; the state has `lockedRoutes` and `lockAt` (by route
+  index); `lockedRoute` is exported from `route-recording.ts`; each route carries `lockedStates` (its route layers
+  drawn `locked`).
+- Stage 3, open point for the user: a route still locks when an opposing signal on its tiles already has a command
+  (green B, then green A locks `<A -> B -> D)` while B shows green). It follows assumptions 3 and 5 as written;
+  `code-critic` proposes that a route is met only if no signal on its tiles has a command besides its own. Not
+  changed; decide before stage 4.
+- Stage 3, open point: when a stronger route becomes met while a weaker one is pending (A green, D green 900 ms
+  later), the weaker one is dropped and the stronger locks 1 s after it, so A may turn green before any route
+  locks. It follows assumption 4 and "uninterrupted match".
+
