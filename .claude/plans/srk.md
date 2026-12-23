@@ -208,7 +208,7 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
   they move is ignored; a broken copy of the desk lists its problems)
 - [x] Stage 2 – signals and buttons (not yet tried in a browser)
 - [x] Stage 3 – locking routes (not yet tried in a browser)
-- [ ] Stage 4 – releasing routes
+- [x] Stage 4 – releasing routes (not yet tried in a browser)
 - [ ] Stage 5 – documentation
 
 ## Deviations
@@ -240,3 +240,8 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
   later), the weaker one is dropped and the stronger locks 1 s after it, so A may turn green before any route
   locks. It follows assumption 4 and "uninterrupted match".
 
+- Stage 4: stages 1–3 were not yet merged into `feat/srk` (PRs #79–#81 open), so `feat/srk-4-route-release` was
+  fast-forwarded to `feat/srk-3-route-locking`.
+- Stage 4: releasing refuses while any signal of the route has a command or shows an aspect, with one notice
+  (`Signal A does not show stop yet` / `Signals A, D do not show stop yet`); only the lamp of the start signal goes
+  off, the lamps of other signals of the route stay until their own release buttons are pressed.
