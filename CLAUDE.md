@@ -13,7 +13,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
   the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the SRK
-  module (`src/srk`: the interlocking that operates the desk, no UI; work in progress per `.claude/plans/srk.md`), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
+  module (`src/srk`: the interlocking that operates the desk, no UI; rules in `.claude/reference/srk.md`), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
   apps build their screens from it, no raw controls).
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
@@ -24,7 +24,7 @@ The desk file format (version 1) is in `.claude/reference/desk-designer.md` and 
 
 Routes (route editor, `.claude/reference/route-editor.md`) travel in the same file: Save desk writes them into
 `desk-layout.json` as an optional `routes` list and Load desk reads them back, so the server serves them with the layout
-at `GET /api/layout`. The desk app reads them into the SRK module; locking and releasing them is still being built. Format: `packages/layout/src/desk-routes`.
+at `GET /api/layout`. The desk app reads them into the SRK module, which locks and releases them (`.claude/reference/srk.md`). Format: `packages/layout/src/desk-routes`.
 
 The desk dev server (`npm run dev`) proxies to the server, so run `npm start` too.
 

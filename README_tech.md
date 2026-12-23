@@ -10,7 +10,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | Katalog           | Co to jest                                                                                       |
 | ----------------- | ------------------------------------------------------------------------------------------------ |
 | `apps/server`     | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel                   |
-| `apps/desk`       | pulpit nastawczy (React) - na razie sam szkielet, bez logiki                                     |
+| `apps/desk`       | pulpit nastawczy (React): obsługuje pulpit z serwera przez moduł SRK, zwrotnice symulowane       |
 | `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek                  |
 | `packages/layout` | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
 
@@ -18,7 +18,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | ---------------------- | --------------------------------------------------------------------------- |
 | `npm install`          | instaluje zależności i hooki Git                                            |
 | `npm start`            | serwer i stary panel (same zwrotnice) pod http://localhost:3000             |
-| `npm run dev`          | pulpit (do zaimplementowania) pod http://localhost:5173, wymaga `npm start` |
+| `npm run dev`          | pulpit pod http://localhost:5173, wymaga `npm start`                        |
 | `npm run dev:designer` | projektant pod http://localhost:5174                                        |
 | `npm run typecheck`    | sprawdzenie typów                                                           |
 | `npm test`             | testy                                                                       |
@@ -28,12 +28,12 @@ Kod serwera jest w `apps/server/src/` (punkt startowy: `apps/server/src/index.ts
 
 Projektant zapisuje pulpit do pliku `desk-layout.json` (**Options → Save desk**). Plik trzeba skopiować ręcznie do
 `apps/server/data/desk-layout.json` (zmienna `LAYOUT_FILE`). Pulpit pobiera układ z serwera przez `GET /api/layout`,
-a polecenia przestawienia wysyła przez WebSocket.
+a polecenia przestawienia ma wysyłać przez WebSocket (na razie zwrotnice są symulowane w przeglądarce).
 
 Przebiegi (trasy pociągowe i manewrowe) nagrane w projektancie trafiają do tego samego pliku `desk-layout.json`, w
-opcjonalnym polu `routes` (edytor przebiegów jest w przygotowaniu). **Save desk** zapisuje je razem z układem, a
+opcjonalnym polu `routes` (edytor przebiegów w projektancie). **Save desk** zapisuje je razem z układem, a
 **Load desk** wczytuje oba. Serwer wystawia plik pod `GET /api/layout`, więc przebiegi są w tej samej odpowiedzi; pulpit
-nie korzysta z nich jeszcze i pomija to pole. Plik bez pola `routes` jest poprawny i oznacza brak przebiegów. Pole `routes` ma
+czyta je do modułu SRK (`packages/layout/src/srk`, opis w `.claude/reference/srk.md`), który zamyka i rozwiązuje przebiegi. Plik bez pola `routes` jest poprawny i oznacza brak przebiegów. Pole `routes` ma
 postać (reszta pliku bez zmian):
 
 ```json
