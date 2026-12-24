@@ -188,7 +188,7 @@ describe('pressTile on a release button', () => {
     )
     const stopping = press([GREEN_A, GREEN_A], [0, 3000])
     expect(pressTile(stopping, TOPOLOGY, RELEASE_A, 3500).notice).toBe(
-      'Signal A does not show stop'
+      'Signal A does not show stop yet'
     )
   })
 

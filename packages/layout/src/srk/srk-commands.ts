@@ -112,20 +112,51 @@ function pressSignalButton(
   return setCommand(state, signal, action, now)
 }
 
-// The release button turns its lamp off once its signal is at stop.
-function pressRelease(state: SrkState, signal: string): SrkState {
-  if (!state.lamps.has(signal)) {
-    return ignore(state)
-  }
-  if (state.commands.has(signal)) {
-    return refuse(state, `Signal ${signal} is set; set it to stop first`)
-  }
-  if (state.shown.has(signal)) {
-    return refuse(state, `Signal ${signal} does not show stop`)
-  }
+function isAtStop(state: SrkState, signal: string): boolean {
+  return !state.commands.has(signal) && !state.shown.has(signal)
+}
+
+function turnLampOff(state: SrkState, signal: string): SrkState {
   const lamps = new Set(state.lamps)
   lamps.delete(signal)
   return { ...state, lamps, notice: undefined }
+}
+
+// The release button of a signal releases the locked route that starts at it, once every signal of the
+// route is at stop (no command, nothing shown), and turns its lamp off. Without a locked route it only
+// turns the lamp off, once the signal is at stop.
+function pressRelease(
+  state: SrkState,
+  topology: SrkTopology,
+  signal: string
+): SrkState {
+  const routeIndex = [...state.lockedRoutes].find(
+    index => topology.routes[index].start === signal
+  )
+  if (routeIndex === undefined) {
+    if (!state.lamps.has(signal)) {
+      return ignore(state)
+    }
+    if (state.commands.has(signal)) {
+      return refuse(state, `Signal ${signal} is set; set it to stop first`)
+    }
+    if (state.shown.has(signal)) {
+      return refuse(state, `Signal ${signal} does not show stop`)
+    }
+    return turnLampOff(state, signal)
+  }
+  const notAtStop = topology.routes[routeIndex].signals
+    .map(routeSignal => routeSignal.signal)
+    .filter(name => !isAtStop(state, name))
+  if (notAtStop.length === 1) {
+    return refuse(state, `Signal ${notAtStop[0]} does not show stop yet`)
+  }
+  if (notAtStop.length > 1) {
+    return refuse(state, `Signals ${notAtStop.join(', ')} do not show stop yet`)
+  }
+  const lockedRoutes = new Set(state.lockedRoutes)
+  lockedRoutes.delete(routeIndex)
+  return turnLampOff({ ...state, lockedRoutes }, signal)
 }
 
 // What a press of the button changes; routes that become met or unmet are worked out after it.
@@ -143,7 +174,7 @@ function press(
     return throwTurnout(state, topology, key, now)
   }
   if (button.action === 'release') {
-    return pressRelease(state, button.signal)
+    return pressRelease(state, topology, button.signal)
   }
   return pressSignalButton(state, topology, button.signal, button.action, now)
 }
