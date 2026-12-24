@@ -1,9 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { deskToText } from '@pulpit/layout/desk-layout/desk-file.ts'
-import { createDesk } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import {
+  createDesk,
+  placeTile
+} from '@pulpit/layout/desk-layout/desk-layout.ts'
+import {
+  addRoute,
+  emptyRoutes
+} from '@pulpit/layout/desk-routes/desk-routes.ts'
+import { deskWithRoutesToText } from '@pulpit/layout/desk-routes/desk-with-routes.ts'
 import { fetchServerDesk, LAYOUT_URL } from './server-desk.ts'
 
 const DESK = createDesk(3, 2)
+const SIGNAL_DESK = placeTile(
+  DESK,
+  { column: 0, row: 0 },
+  'horizontalSignalMainBottomLeft'
+)
+const ROUTES = addRoute(emptyRoutes(), {
+  name: 'A',
+  kind: 'train',
+  tiles: [
+    { column: 0, row: 0, signal: { layer: 'signalMain', aspect: 'green' } }
+  ]
+})
 
 function respond(body: string, status = 200) {
   return async (url: string) => {
@@ -15,7 +35,19 @@ function respond(body: string, status = 200) {
 describe('fetchServerDesk', () => {
   it('returns the desk the server sends', async () => {
     const result = await fetchServerDesk(respond(deskToText(DESK)))
-    expect(result).toEqual({ ok: true, layout: DESK })
+    expect(result).toEqual({ ok: true, layout: DESK, routes: emptyRoutes() })
+  })
+
+  it('returns the routes recorded on the desk', async () => {
+    const text = deskWithRoutesToText(SIGNAL_DESK, ROUTES)
+    const result = await fetchServerDesk(respond(text))
+    expect(result).toEqual({ ok: true, layout: SIGNAL_DESK, routes: ROUTES })
+  })
+
+  it('rejects a desk whose routes break the rules', async () => {
+    const text = deskWithRoutesToText(DESK, ROUTES)
+    const result = await fetchServerDesk(respond(text))
+    expect(result.ok).toBe(false)
   })
 
   it('shows the error the server sends', async () => {

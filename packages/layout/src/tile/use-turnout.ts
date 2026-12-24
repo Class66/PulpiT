@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-
-// Simulated time to throw the points.
-export const TURNOUT_MOVE_MS = 1000
+import { TURNOUT_MOVE_MS } from './turnout-position.ts'
 
 export type Turnout = {
   pressed: boolean

@@ -96,7 +96,30 @@ npm start
 
 > Okno konsoli musi być otwarte przez cały czas pracy z panelem.
 
-Właściwy pulpit do sterowania (`npm run dev`, adres http://localhost:5173) jest dopiero przygotowywany.
+## Jak obsługiwać pulpit
+
+Pulpit (aplikacja `desk`) pokazuje pulpit zapisany w projektancie i obsługuje go jak prawdziwa nastawnia. Zwrotnice są na
+razie tylko symulowane: nic nie jest jeszcze wysyłane do z21.
+
+1. Skopiuj plik `desk-layout.json` zapisany w projektancie do `apps/server/data/desk-layout.json`.
+
+2. Uruchom `npm start` w jednym oknie konsoli i `npm run dev` w drugim, potem wejdź na http://localhost:5173
+
+3. Przycisk zwrotnicy przestawia ją w 1 s. Przycisk semafora (zielony `A`, biały `Am`, semafor manewrowy, zastępczy
+   `SzA`) daje sygnał i zostaje wciśnięty; kolejne naciśnięcie ustawia „stój". Semafor zmienia się 1 s po
+   naciśnięciu, razem z nim powtarzacz. Sygnał jazdy lub manewrowy jest przyjmowany tylko wtedy, gdy przy obecnym
+   ustawieniu zwrotnic istnieje przebieg, który można zamknąć; w przeciwnym razie semafor zostaje na „stój", lampka
+   przycisku rozwiązania się nie zapala, a górny pasek pokazuje `No route for signal A`.
+
+4. Przebieg nagrany w projektancie zamyka się 1 s po tym, jak jego semafory mają sygnały, a zwrotnice leżą tak, jak
+   przebieg wymaga; jego kostki stają się `locked`. Zamkniętego przebiegu nie można zmienić: jego zwrotnice nie
+   przestawiają się, a inne semafory na nim są odrzucane.
+
+5. Żeby rozwiązać przebieg, ustaw jego semafory na „stój" i naciśnij przycisk rozwiązania semafora początkowego (`Za` dla
+   semafora `A`). Jeśli któryś semafor jeszcze nie pokazuje „stój", górny pasek podaje który.
+
+> Odrzucone naciśnięcie nic nie zmienia i pokazuje krótką informację na górnym pasku. Jeśli plik pulpitu ma błędy,
+> pulpit wypisze je po wczytaniu i pominie przyciski, których dotyczą.
 
 ## Numery zwrotnic
 

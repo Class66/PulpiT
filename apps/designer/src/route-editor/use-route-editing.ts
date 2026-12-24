@@ -12,7 +12,8 @@ import {
   type RouteKind
 } from '@pulpit/layout/desk-routes/desk-routes.ts'
 import { routeTileInfo } from '@pulpit/layout/desk-routes/route-recording.ts'
-import { positionOf, useTurnouts } from '@pulpit/layout/tile/use-turnouts.ts'
+import { positionOf } from '@pulpit/layout/tile/turnout-position.ts'
+import { useTurnouts } from '@pulpit/layout/tile/use-turnouts.ts'
 import { recordingTileStates } from './recording/desk-tile-states.ts'
 import { useRouteRecorder } from './recording/use-route-recorder.ts'
 

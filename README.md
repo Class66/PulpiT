@@ -96,7 +96,28 @@ npm start
 
 > The console window must stay open the whole time you use the panel.
 
-The actual control desk (`npm run dev`, address http://localhost:5173) is still being prepared.
+## How to operate the desk
+
+The desk app shows the desk saved by the designer and operates it like a real signal box. Turnouts are only
+simulated for now: nothing is sent to the z21 yet.
+
+1. Copy the `desk-layout.json` saved by the designer to `apps/server/data/desk-layout.json`.
+
+2. Run `npm start` in one console window and `npm run dev` in another, then go to http://localhost:5173
+
+3. A turnout button throws the points in 1 s. A button of a signal (green `A`, white `Am`, a shunting signal,
+   substitute `SzA`) gives the aspect and stays pressed; press it again to set stop. A signal changes 1 s after
+   the press, and a repeater signal with it.
+
+4. A route recorded in the designer locks 1 s after its signals have their aspects and its turnouts lie as the route
+   needs; its tiles turn `locked`. A locked route cannot be changed: its turnouts are not thrown and other signals on it
+   are refused.
+
+5. To release a route, set its signals to stop and press the release button of its start signal (`Za` for signal `A`).
+   If a signal does not show stop yet, the top bar says which one.
+
+> A press that is refused changes nothing and shows a short notice in the top bar. If the desk file has errors the
+> desk lists them after loading and leaves out the buttons concerned.
 
 ## Turnout numbers
 
