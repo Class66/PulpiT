@@ -1,6 +1,7 @@
 import { cellLabel } from '../desk-layout/column-label.ts'
 import {
   cellKey,
+  tileAt,
   tileLayers,
   type DeskLayout,
   type DeskTile
@@ -16,6 +17,10 @@ import {
   WHITE_SUFFIX
 } from '../desk-layout/desk-symbols.ts'
 import type { DeskRoute, DeskRoutes } from '../desk-routes/desk-routes.ts'
+import {
+  lockedRoute,
+  type RouteTileState
+} from '../desk-routes/route-recording.ts'
 import { isTurnout } from '../tile/layers.ts'
 
 export type SrkSignalKind = 'main' | 'shunting'
@@ -56,6 +61,8 @@ export type SrkRoute = {
   turnouts: readonly SrkRouteTurnout[]
   // The cell keys of all its tiles.
   keys: readonly string[]
+  // How its tiles look while it is locked (the route layers only), by cell key.
+  lockedStates: ReadonlyMap<string, RouteTileState>
 }
 
 // What the SRK module operates on a desk, worked out once from the layout and its routes.
@@ -313,8 +320,24 @@ function tileElements(
   return { buttons, repeaters, turnouts }
 }
 
+// The route layers of the route's tiles drawn `locked`; a turnout shows the branch it was set to.
+function lockedStates(
+  layout: DeskLayout,
+  route: DeskRoute
+): Map<string, RouteTileState> {
+  const states = new Map<string, RouteTileState>()
+  for (const { column, row, points } of route.tiles) {
+    const tile = tileAt(layout, { column, row })
+    if (tile) {
+      states.set(cellKey(tile), lockedRoute(tileLayers(tile), points))
+    }
+  }
+  return states
+}
+
 // The route as the module operates it, or why it cannot be operated.
 function srkRoute(
+  layout: DeskLayout,
   route: DeskRoute,
   signalsByKey: ReadonlyMap<string, SrkSignal>,
   releasable: ReadonlySet<string>,
@@ -350,12 +373,14 @@ function srkRoute(
         key: cellKey(tile),
         isDiverging: tile.points === 'diagonal'
       })),
-    keys: route.tiles.map(cellKey)
+    keys: route.tiles.map(cellKey),
+    lockedStates: lockedStates(layout, route)
   }
 }
 
 // A route that could never be released, or whose signals cannot all be operated, is left out.
 function srkRoutes(
+  layout: DeskLayout,
   routes: DeskRoutes,
   { signals, buttons, turnouts }: Omit<SrkTopology, 'routes' | 'problems'>,
   problems: string[]
@@ -369,7 +394,7 @@ function srkRoutes(
     )
   )
   return routes.routes.flatMap(route => {
-    const result = srkRoute(route, signalsByKey, releasable, turnouts)
+    const result = srkRoute(layout, route, signalsByKey, releasable, turnouts)
     if (typeof result === 'string') {
       problems.push(`Route "${route.name}" is never locked: ${result}`)
       return []
@@ -395,7 +420,7 @@ export function buildSrkTopology(
   return {
     signals,
     ...elements,
-    routes: srkRoutes(routes, { signals, ...elements }, problems),
+    routes: srkRoutes(layout, routes, { signals, ...elements }, problems),
     problems
   }
 }

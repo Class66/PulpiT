@@ -51,7 +51,7 @@ export function createSrk(
     cancelTimer = clock.setTimer(
       () => {
         cancelTimer = undefined
-        update(advance(state, clock.now()))
+        update(advance(state, topology, clock.now()))
       },
       Math.max(0, dueAt - clock.now())
     )
@@ -73,12 +73,12 @@ export function createSrk(
     getState: () => state,
     press: cell => {
       const now = clock.now()
-      update(pressTile(advance(state, now), topology, cell, now))
+      update(pressTile(advance(state, topology, now), topology, cell, now))
     },
     subscribe: listener => {
       listeners.add(listener)
       // Catches up with the time that passed while nobody listened.
-      update(advance(state, clock.now()))
+      update(advance(state, topology, clock.now()))
       return () => {
         listeners.delete(listener)
         if (listeners.size === 0) {

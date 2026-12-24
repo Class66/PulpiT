@@ -35,7 +35,7 @@ describe('srkTileStates', () => {
       pressed: true,
       clickable: true
     })
-    const arrived = advance(moving, TURNOUT_MOVE_MS)
+    const arrived = advance(moving, TOPOLOGY, TURNOUT_MOVE_MS)
     expect(srkTileStates(arrived, TOPOLOGY).get('4,3')).toEqual({
       routeStraightState: 'off',
       routeDiagonalState: 'set',
@@ -61,7 +61,7 @@ function after(cells: readonly Cell[], at: number) {
     (state, cell) => pressTile(state, TOPOLOGY, cell, 0),
     initialSrkState()
   )
-  return srkTileStates(advance(pressed, at), TOPOLOGY)
+  return srkTileStates(advance(pressed, TOPOLOGY, at), TOPOLOGY)
 }
 
 describe('srkTileStates on signals', () => {
@@ -83,13 +83,13 @@ describe('srkTileStates on signals', () => {
     expect(early.get('1,3')).toEqual({ pressed: true, clickable: true })
     expect(early.get(RELEASE_A)).toEqual({ pressed: true, clickable: true })
     expect(early.get(SIGNAL_A)).toEqual({ signalMainColor: 'red' })
-    expect(after([GREEN_A], SIGNAL_DELAY_MS).get(SIGNAL_A)).toEqual({
+    expect(after([GREEN_A], SIGNAL_DELAY_MS).get(SIGNAL_A)).toMatchObject({
       signalMainColor: 'green'
     })
   })
 
   it('shows shunting as white on the main and the shunting signal', () => {
-    expect(after([WHITE_A], SIGNAL_DELAY_MS).get(SIGNAL_A)).toEqual({
+    expect(after([WHITE_A], SIGNAL_DELAY_MS).get(SIGNAL_A)).toMatchObject({
       signalMainColor: 'white'
     })
     expect(after([TM1], SIGNAL_DELAY_MS).get('12,6')).toMatchObject({

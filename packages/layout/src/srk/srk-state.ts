@@ -5,6 +5,8 @@ import type { SrkCommand } from './srk-topology.ts'
 export const SIGNAL_DELAY_MS = 1000
 // The substitute aspect alternates between white + red and red.
 export const SUBSTITUTE_FLASH_MS = 500
+// A route locks after its signals and turnouts have matched it for this long.
+export const ROUTE_LOCK_DELAY_MS = 1000
 
 // What the SRK module knows at a moment; only pressTile and advance make a new one.
 export type SrkState = {
@@ -20,6 +22,10 @@ export type SrkState = {
   shownAt: ReadonlyMap<string, number>
   // The signals whose release button lamp is lit.
   lamps: ReadonlySet<string>
+  // The routes that are locked, by their index in the topology.
+  lockedRoutes: ReadonlySet<number>
+  // When a route that matches locks (ms), by its index in the topology.
+  lockAt: ReadonlyMap<number, number>
   // Whether a substitute signal shows white + red now (it alternates with red).
   isFlashWhite: boolean
   // When the substitute aspect alternates next (ms); undefined while no signal shows it.
@@ -37,6 +43,8 @@ export function initialSrkState(): SrkState {
     shown: new Map(),
     shownAt: new Map(),
     lamps: new Set(),
+    lockedRoutes: new Set(),
+    lockAt: new Map(),
     isFlashWhite: false
   }
 }
