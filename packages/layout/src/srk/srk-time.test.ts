@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { positionOf, TURNOUT_MOVE_MS } from '../tile/turnout-position.ts'
 import { pressTile } from './srk-commands.ts'
-import { initialSrkState } from './srk-state.ts'
+import {
+  initialSrkState,
+  SIGNAL_DELAY_MS,
+  SUBSTITUTE_FLASH_MS
+} from './srk-state.ts'
 import { advance, nextDueAt } from './srk-time.ts'
 import { buildSrkTopology } from './srk-topology.ts'
 import { serverDesk } from './test-fixtures/server-desk.ts'
@@ -50,6 +54,62 @@ describe('nextDueAt', () => {
     expect(nextDueAt(state)).toBe(TURNOUT_MOVE_MS)
     expect(nextDueAt(advance(state, TURNOUT_MOVE_MS))).toBe(
       400 + TURNOUT_MOVE_MS
+    )
+  })
+})
+
+const GREEN_A = { column: 1, row: 3 }
+const SZ_A = { column: 5, row: 1 }
+
+describe('advance on signals', () => {
+  it('shows a command only after SIGNAL_DELAY_MS', () => {
+    const given = pressTile(initialSrkState(), TOPOLOGY, GREEN_A, 100)
+    expect(advance(given, 100 + SIGNAL_DELAY_MS - 1)).toBe(given)
+    expect(advance(given, 100 + SIGNAL_DELAY_MS).shown.get('A')).toBe('proceed')
+  })
+
+  it('flashes the substitute aspect from the moment it is shown', () => {
+    const given = pressTile(initialSrkState(), TOPOLOGY, SZ_A, 0)
+    const shown = advance(given, SIGNAL_DELAY_MS)
+    expect(shown.isFlashWhite).toBe(true)
+    expect(nextDueAt(shown)).toBe(SIGNAL_DELAY_MS + SUBSTITUTE_FLASH_MS)
+    const next = advance(shown, SIGNAL_DELAY_MS + SUBSTITUTE_FLASH_MS)
+    expect(next.isFlashWhite).toBe(false)
+    expect(
+      advance(next, SIGNAL_DELAY_MS + 2 * SUBSTITUTE_FLASH_MS).isFlashWhite
+    ).toBe(true)
+  })
+
+  it('catches up with flashes that fell due while nobody advanced', () => {
+    const given = pressTile(initialSrkState(), TOPOLOGY, SZ_A, 0)
+    const state = advance(given, SIGNAL_DELAY_MS + 5 * SUBSTITUTE_FLASH_MS)
+    expect(state.isFlashWhite).toBe(false)
+    expect(state.flashAt).toBe(SIGNAL_DELAY_MS + 6 * SUBSTITUTE_FLASH_MS)
+  })
+
+  it('stops flashing when the substitute signal shows stop', () => {
+    const shown = advance(
+      pressTile(initialSrkState(), TOPOLOGY, SZ_A, 0),
+      SIGNAL_DELAY_MS
+    )
+    const stopped = pressTile(shown, TOPOLOGY, SZ_A, 1100)
+    const state = advance(stopped, 1100 + SIGNAL_DELAY_MS)
+    expect(state.shown.size).toBe(0)
+    expect(state.flashAt).toBeUndefined()
+    expect(state.isFlashWhite).toBe(false)
+    expect(nextDueAt(state)).toBeUndefined()
+  })
+
+  it('waits for the earliest due time among points, signals and flashing', () => {
+    const state = pressTile(
+      pressTile(initialSrkState(), TOPOLOGY, GREEN_A, 0),
+      TOPOLOGY,
+      TURNOUT_1,
+      200
+    )
+    expect(nextDueAt(state)).toBe(SIGNAL_DELAY_MS)
+    expect(nextDueAt(advance(state, SIGNAL_DELAY_MS))).toBe(
+      200 + TURNOUT_MOVE_MS
     )
   })
 })

@@ -205,7 +205,7 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
 
 - [x] Stage 1 – SRK skeleton, turnouts on the desk (browser: turnouts 1 and 2 throw in 1 s, a press while
   they move is ignored; a broken copy of the desk lists its problems)
-- [ ] Stage 2 – signals and buttons
+- [x] Stage 2 – signals and buttons (not yet tried in a browser)
 - [ ] Stage 3 – locking routes
 - [ ] Stage 4 – releasing routes
 - [ ] Stage 5 – documentation
@@ -222,3 +222,10 @@ the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scroll
 - Stage 1: assumption 8 goes further. A main signal with no green button beside it, a symbol that names two
   signals, a button or repeater signal whose symbol names no signal, and a route whose start signal has no release
   button (it could never be released) are listed too and do nothing.
+- Stage 2: stage 1 was not yet merged into `feat/srk` (PR #79 open), so `feat/srk-2-signals` was fast-forwarded to
+  `feat/srk-1-turnouts` instead; `code-critic` reviewed the uncommitted diff only.
+- Stage 2: a signal with a command never changes aspect directly: a new command is refused with `Signal A has not
+  shown stop yet` while the signal still shows another aspect (after a command is set back to stop, within the 1 s).
+- Stage 2: a release button with an unlit lamp does nothing (no notice); with the lamp lit it is refused while the
+  signal has a command (`is set; set it to stop first`) or shows an aspect (`does not show stop`). A press that
+  changes nothing ends the previous notice.

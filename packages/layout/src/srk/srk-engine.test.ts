@@ -7,7 +7,7 @@ import {
   type Srk,
   type SrkClock
 } from './srk-engine.ts'
-import { initialSrkState } from './srk-state.ts'
+import { initialSrkState, SIGNAL_DELAY_MS } from './srk-state.ts'
 import { buildSrkTopology } from './srk-topology.ts'
 import { serverDesk } from './test-fixtures/server-desk.ts'
 
@@ -16,6 +16,7 @@ const TOPOLOGY = buildSrkTopology(layout, routes)
 const TURNOUT_1: Cell = { column: 4, row: 3 }
 const TURNOUT_2: Cell = { column: 14, row: 3 }
 const GREEN_A: Cell = { column: 1, row: 3 }
+const SZ_A: Cell = { column: 5, row: 1 }
 
 type FakeTimer = { at: number; callback: () => void }
 
@@ -98,9 +99,43 @@ describe('createSrk', () => {
     const srk = createSrk(TOPOLOGY, fakeClock().clock)
     const { heard } = countChanges(srk)
     const before = srk.getState()
-    srk.press(GREEN_A)
+    srk.press({ column: 0, row: 0 })
     expect(srk.getState()).toBe(before)
     expect(heard.changes).toBe(0)
+  })
+
+  it('shows a signal after SIGNAL_DELAY_MS and lets a press within it take the command back', () => {
+    const { clock, timers, runUntil } = fakeClock()
+    const srk = createSrk(TOPOLOGY, clock)
+    const { heard } = countChanges(srk)
+
+    srk.press(GREEN_A)
+    runUntil(SIGNAL_DELAY_MS - 1)
+    expect(srk.getState().shown.size).toBe(0)
+    runUntil(SIGNAL_DELAY_MS)
+    expect(srk.getState().shown.get('A')).toBe('proceed')
+    expect(heard.changes).toBe(2)
+    expect(timers.size).toBe(0)
+
+    srk.press(GREEN_A)
+    runUntil(SIGNAL_DELAY_MS + 400)
+    srk.press(GREEN_A)
+    expect(timers.size).toBe(0)
+    runUntil(10_000)
+    expect(srk.getState().shown.get('A')).toBe('proceed')
+  })
+
+  it('keeps flashing the substitute aspect with one timer', () => {
+    const { clock, timers, runUntil } = fakeClock()
+    const srk = createSrk(TOPOLOGY, clock)
+    countChanges(srk)
+    srk.press(SZ_A)
+    runUntil(SIGNAL_DELAY_MS)
+    expect(srk.getState().isFlashWhite).toBe(true)
+    expect(timers.size).toBe(1)
+    runUntil(SIGNAL_DELAY_MS + 500)
+    expect(srk.getState().isFlashWhite).toBe(false)
+    expect(timers.size).toBe(1)
   })
 
   it('keeps one timer, for the next due time', () => {
