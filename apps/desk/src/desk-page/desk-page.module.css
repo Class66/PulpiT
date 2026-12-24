@@ -1,0 +1,14 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* The desk scrolls here in both directions. */
+.main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+}

@@ -1,5 +1,7 @@
-import { deskFromText } from '@pulpit/layout/desk-layout/desk-file.ts'
-import type { ParseResult } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import {
+  deskWithRoutesFromText,
+  type DeskWithRoutesResult
+} from '@pulpit/layout/desk-routes/desk-with-routes.ts'
 
 export const LAYOUT_URL = '/api/layout'
 
@@ -23,10 +25,11 @@ async function readServerError(response: Response): Promise<string> {
   return `The server answered with status ${response.status}.`
 }
 
-// The layout comes from a file, so it is validated like a file loaded from disk.
+// The layout comes from a file, so it is validated like a file loaded from disk, with the routes
+// recorded on it.
 export async function fetchServerDesk(
   fetchFn: Fetch = url => fetch(url)
-): Promise<ParseResult> {
+): Promise<DeskWithRoutesResult> {
   let response: Response
   let text: string
   try {
@@ -38,5 +41,5 @@ export async function fetchServerDesk(
   } catch {
     return { ok: false, errors: ['The server did not answer.'] }
   }
-  return deskFromText(text)
+  return deskWithRoutesFromText(text)
 }

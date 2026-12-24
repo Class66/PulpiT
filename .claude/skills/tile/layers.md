@@ -62,10 +62,12 @@
 
 - A click flips `pressed` at once; the routes stay `off` for `TURNOUT_MOVE_MS` (1000 ms, the simulated time to
   throw the points), then show the new direction. Clicks while the points move are ignored.
-- The timer lives in the hook `useTurnout()` (`use-turnout.ts`), used by the parent. `Tile` stays stateless.
+- The timer lives outside `Tile`, which stays stateless: in the hook `useTurnout()` (`use-turnout.ts`), used by the
+  parent, and in the desk app in the SRK module (`packages/layout/src/srk/`).
 - Many turnouts on one desk: `useTurnouts()` (`use-turnouts.ts`) keeps `{ pressed, moving }` by cell key (`cellKey`),
-  one timer per turnout; `press(key)`, `reset()`. The transitions are the pure `pressTurnout` / `settleTurnout`
-  (tested without a DOM); `positionOf` reads a turnout that was never thrown as straight.
+  one timer per turnout; `press(key)`, `reset()`. The pure parts are in `turnout-position.ts`, without React (also
+  used by the SRK module): `TURNOUT_MOVE_MS`, the transitions `pressTurnout` / `settleTurnout` and `positionOf`,
+  which reads a turnout that was never thrown as straight.
 
 ## Signal colour (layers 6–8)
 
@@ -167,7 +169,7 @@ type TileProps = {
 
 - Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css` (also the `@font-face`), `layers.ts`, `hit-areas.ts`,
   `symbol-placement.ts`, `tile-images.ts` (graphic URLs), `resource-tile-files.ts`,
-  `use-turnout.ts` and `use-turnouts.ts` (turnout timers). Presets are in `packages/layout/src/tile-presets/`, the gallery in
+  `turnout-position.ts` (turnout positions), `use-turnout.ts` and `use-turnouts.ts` (turnout timers). Presets are in `packages/layout/src/tile-presets/`, the gallery in
   `packages/layout/src/tile-gallery/`: one directory per component. `tile/` must not import presets, even in tests. Export directly from the specific file; no barrel files.
 - `packages/layout/package.json` exports `"./*": "./src/*"`, so apps import a file by its path with the extension,
   e.g. `import { Tile } from '@pulpit/layout/tile/tile.tsx'`. Do not add an `index.ts` or a `"."` export.

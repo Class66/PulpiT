@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { columnLabel } from './column-label.ts'
+import { cellLabel, columnLabel } from './column-label.ts'
 
 describe('columnLabel', () => {
   it.each([
@@ -17,5 +17,13 @@ describe('columnLabel', () => {
     [703, 'AAB']
   ])('labels column %i as %s', (index, label) => {
     expect(columnLabel(index)).toBe(label)
+  })
+})
+
+describe('cellLabel', () => {
+  it('joins the column label and the 1-based row', () => {
+    expect(cellLabel({ column: 0, row: 0 })).toBe('A1')
+    expect(cellLabel({ column: 2, row: 3 })).toBe('C4')
+    expect(cellLabel({ column: 26, row: 24 })).toBe('AA25')
   })
 })
