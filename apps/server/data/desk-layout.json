@@ -2414,6 +2414,58 @@
           "row": 4
         }
       ]
+    },
+    {
+      "name": "<Tm3 -> E -> C) shunting",
+      "kind": "shunting",
+      "tiles": [
+        {
+          "column": 15,
+          "row": 4,
+          "signal": {
+            "layer": "signalShunting",
+            "aspect": "white"
+          }
+        },
+        {
+          "column": 14,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 13,
+          "row": 4,
+          "points": "horizontal"
+        },
+        {
+          "column": 12,
+          "row": 4
+        },
+        {
+          "column": 11,
+          "row": 4
+        },
+        {
+          "column": 10,
+          "row": 4
+        },
+        {
+          "column": 9,
+          "row": 4
+        },
+        {
+          "column": 8,
+          "row": 4
+        },
+        {
+          "column": 7,
+          "row": 4
+        },
+        {
+          "column": 6,
+          "row": 4
+        }
+      ]
     }
   ]
 }
