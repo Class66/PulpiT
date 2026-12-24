@@ -181,8 +181,9 @@ count), not at preset names:
   column labels, finding the cell under a point, the layout rules checked on Save desk (`desk-rules.ts`), reading and writing desk file text (`desk-file.ts`).
   Covered by vitest.
 - `packages/layout/src/desk-grid/` - grid that draws tiles at their cells, with optional headers, for the designer
-  and later the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
-  the designer passes them, the desk app will not.
+  and the desk app. Read-only unless given the editing props (drop target, lifted tile, pointer handler);
+  the designer passes them, the desk app does not (it passes `tileStates` and `onTileButtonPress` from the SRK module,
+  `.claude/reference/srk.md`).
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
   `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`, `ActionList`, `ActionListItem`.
   One folder per component (`button/button.tsx` + `button/button.module.css`). `field.module.css` (next to `tokens.css`) is not

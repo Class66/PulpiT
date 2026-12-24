@@ -5,13 +5,13 @@ A mode of the designer (`apps/designer`) that records the routes of the desk bei
 ## Context
 
 The route editor lives in the designer, not in the desk app: the designer already holds the desk (localStorage, files)
-and has no connection to the server. The desk app (`apps/desk`) shows the server's desk read-only, without turnout
-logic, and ignores the routes until it uses them. A route records which tiles are locked (`locked`), the position of
+and has no connection to the server. The desk app (`apps/desk`) operates the server's desk and locks and releases
+these routes through the SRK module (`.claude/reference/srk.md`). A route records which tiles are locked (`locked`), the position of
 each turnout, and which signals show a proceed aspect.
 
 The routes go into the same file as the desk, `desk-layout.json`, as an optional `routes` list: Save desk writes them,
 Load desk reads them, the user copies the file by hand to `apps/server/data/` and the server serves it at
-`GET /api/layout`. Later the desk app will read the routes from that response to set routes on the layout.
+`GET /api/layout`. The desk app reads the routes from that response into the SRK module.
 
 ## Terminology
 
@@ -125,7 +125,7 @@ T→B / B→T; a route that turns changes direction. A one-tile route has no dir
 ## File format: the `routes` list of `desk-layout.json`, version 1
 
 The desk file (`.claude/reference/desk-designer.md`) has one optional field. A file without it has no routes; the
-desk file `version` stays 1. The desk app drops fields it does not know, so it ignores `routes`.
+desk file `version` stays 1. The desk parser (`parseDeskLayout`) drops fields it does not know; the desk app reads `routes` with `deskWithRoutesFromText`.
 
 ```json
 {

@@ -5,6 +5,13 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+- Desk app: operates the desk from the server (`GET /api/layout`) through the new SRK module. Turnouts throw in 1 s
+  (simulated, nothing goes to the z21 yet). Signal buttons (green, white, shunting signal, substitute `Sz…`) are
+  toggles; a signal changes 1 s after the press and its repeater with it; a release lamp lights up with every
+  proceed or shunting command.
+- Desk app: routes recorded in the designer lock 1 s after their signals and turnouts match (tiles `locked`) and are
+  released with the release button of the start signal once all its signals show stop. Refused presses show a notice
+  in the top bar; problems in the desk file are listed after loading.
 - Controls (buttons, fields, menus, dialogs, desk headers, drawer handle) have a subtle glass look.
 - Desk designer: **+** after the last column and below the last row adds a column or row of tiles at the end;
   clicking a column or row header deletes it (with confirmation when it holds tiles). Added cells get the default
