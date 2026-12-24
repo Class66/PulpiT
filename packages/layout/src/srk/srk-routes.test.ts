@@ -133,36 +133,38 @@ describe('locking a route', () => {
     expect(state.lockAt.get(A_TO_D)).toBe(ROUTE_LOCK_DELAY_MS)
   })
 
-  it('does not lock while an opposing signal on its tiles has a command', () => {
+  it('gives no command while an opposing signal on its tiles has one', () => {
     const before = run([
       [GREEN_B, 0],
       [GREEN_A, 100]
     ])
-    expect(before.lockAt.size).toBe(0)
+    expect(before.notice).toBe('No route for signal A')
+    expect(before.commands).toEqual(new Map([['B', 'proceed']]))
     expect(lockedAt(before, 5000)).toEqual([])
     const after = run([
       [GREEN_A, 0],
       [GREEN_B, 300]
     ])
-    expect(after.lockAt.size).toBe(0)
-    expect(lockedAt(after, 5000)).toEqual([])
+    expect(after.notice).toBe('No route for signal B')
+    expect(after.commands).toEqual(new Map([['A', 'proceed']]))
+    expect(lockedAt(after, 5000)).toEqual([A_TO_D])
   })
 
-  it('does not lock while an opposing signal on its tiles shows the substitute signal', () => {
+  it('gives no command while an opposing signal on its tiles shows the substitute signal', () => {
     const state = run([
       [SZ_B, 0],
       [GREEN_A, 10]
     ])
-    expect(state.commands.get('B')).toBe('substitute')
-    expect(state.commands.get('A')).toBe('proceed')
+    expect(state.commands).toEqual(new Map([['B', 'substitute']]))
+    expect(state.notice).toBe('No route for signal A')
     expect(lockedAt(state, 5000)).toEqual([])
   })
 
-  it('locks once the opposing signal is back at stop', () => {
+  it('gives the command once the opposing signal is back at stop', () => {
     const state = run([
       [GREEN_B, 0],
-      [GREEN_A, 100],
-      [GREEN_B, 500]
+      [GREEN_B, 100],
+      [GREEN_A, 500]
     ])
     expect([...state.lockAt]).toEqual([[A_TO_D, 500 + ROUTE_LOCK_DELAY_MS]])
   })
@@ -179,11 +181,13 @@ describe('locking a route', () => {
     expect(lockedAt(both, 5000)).toEqual([A_TO_F])
   })
 
-  it('does not lock a second route over a tile that is locked', () => {
+  it('gives no command for a second route over a tile that is locked', () => {
     const state = run([
       [GREEN_A, 0],
       [GREEN_D, 2000]
     ])
+    expect(state.notice).toBe('No route for signal D')
+    expect(state.commands.has('D')).toBe(false)
     expect(state.lockedRoutes).toEqual(new Set([A_TO_D]))
     expect(lockedAt(state, 9000)).toEqual([A_TO_D])
   })

@@ -46,6 +46,7 @@ describe('srkTileStates', () => {
 })
 
 const GREEN_A = { column: 1, row: 3 }
+const GREEN_B = { column: 6, row: 3 }
 const WHITE_A = { column: 0, row: 3 }
 const SZ_A = { column: 5, row: 1 }
 const GREEN_F = { column: 17, row: 3 }
@@ -106,6 +107,14 @@ describe('srkTileStates on signals', () => {
     expect(
       after([SZ_A], SIGNAL_DELAY_MS + SUBSTITUTE_FLASH_MS).get(SIGNAL_A)
     ).toEqual({ signalMainColor: 'red' })
+  })
+
+  it('leaves the signal, its button and the release lamp as they were when no route is possible', () => {
+    // B has a command, so every route of A has an opposing signal.
+    const states = after([GREEN_B, GREEN_A], SIGNAL_DELAY_MS)
+    expect(states.get(SIGNAL_A)).toEqual({ signalMainColor: 'red' })
+    expect(states.get('1,3')).toEqual({ pressed: false, clickable: true })
+    expect(states.get(RELEASE_A)).toEqual({ pressed: false, clickable: true })
   })
 
   it('shows a repeater green only while its main signal shows green', () => {

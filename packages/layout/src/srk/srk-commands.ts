@@ -4,7 +4,12 @@ import {
   pressTurnout,
   TURNOUT_MOVE_MS
 } from '../tile/turnout-position.ts'
-import { lockedRouteAt, rescheduleLocks } from './srk-routes.ts'
+import {
+  hasRouteFor,
+  lockedRouteAt,
+  needsCommand,
+  rescheduleLocks
+} from './srk-routes.ts'
 import { SIGNAL_DELAY_MS, type SrkState } from './srk-state.ts'
 import type { SrkCommand, SrkTopology } from './srk-topology.ts'
 
@@ -98,16 +103,19 @@ function pressSignalButton(
     topology,
     topology.signals.get(signal)?.key ?? ''
   )
-  const isOfRoute = route?.signals.some(
-    routeSignal =>
-      routeSignal.signal === signal && routeSignal.command === action
-  )
-  if (route && !isOfRoute) {
+  if (route && !needsCommand(route, signal, action)) {
     return refuse(state, `Signal ${signal} is on a locked route`)
   }
   const shown = state.shown.get(signal)
   if (shown && shown !== action) {
     return refuse(state, `Signal ${signal} has not shown stop yet`)
+  }
+  // Proceed and shunting only when some route could still lock for them; substitute never locks one.
+  if (
+    action !== 'substitute' &&
+    !hasRouteFor(state, topology, signal, action)
+  ) {
+    return refuse(state, `No route for signal ${signal}`)
   }
   return setCommand(state, signal, action, now)
 }

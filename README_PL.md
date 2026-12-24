@@ -107,7 +107,9 @@ razie tylko symulowane: nic nie jest jeszcze wysyłane do z21.
 
 3. Przycisk zwrotnicy przestawia ją w 1 s. Przycisk semafora (zielony `A`, biały `Am`, semafor manewrowy, zastępczy
    `SzA`) daje sygnał i zostaje wciśnięty; kolejne naciśnięcie ustawia „stój". Semafor zmienia się 1 s po
-   naciśnięciu, razem z nim powtarzacz.
+   naciśnięciu, razem z nim powtarzacz. Sygnał jazdy lub manewrowy jest przyjmowany tylko wtedy, gdy przy obecnym
+   ustawieniu zwrotnic istnieje przebieg, który można zamknąć; w przeciwnym razie semafor zostaje na „stój", lampka
+   przycisku rozwiązania się nie zapala, a górny pasek pokazuje `No route for signal A`.
 
 4. Przebieg nagrany w projektancie zamyka się 1 s po tym, jak jego semafory mają sygnały, a zwrotnice leżą tak, jak
    przebieg wymaga; jego kostki stają się `locked`. Zamkniętego przebiegu nie można zmienić: jego zwrotnice nie
