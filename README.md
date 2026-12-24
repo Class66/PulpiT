@@ -119,6 +119,9 @@ simulated for now: nothing is sent to the z21 yet.
 > A press that is refused changes nothing and shows a short notice in the top bar. If the desk file has errors the
 > desk lists them after loading and leaves out the buttons concerned.
 
+[![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
+[![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw8)
+
 ## Turnout numbers
 
 Turnouts 1–4 in the panel are the consecutive outputs of the LS100 decoder (the decoder must be set to
