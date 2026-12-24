@@ -11,8 +11,12 @@ const { layout, routes } = serverDesk()
 const TOPOLOGY = buildSrkTopology(layout, routes)
 const TURNOUT_1 = { column: 4, row: 3 }
 const TURNOUT_2 = { column: 14, row: 3 }
+const TURNOUT_4 = { column: 14, row: 4 }
 const GREEN_A: Cell = { column: 1, row: 3 }
+const GREEN_B: Cell = { column: 6, row: 3 }
 const GREEN_C: Cell = { column: 6, row: 4 }
+const GREEN_D: Cell = { column: 12, row: 3 }
+const WHITE_D: Cell = { column: 11, row: 3 }
 const WHITE_C: Cell = { column: 7, row: 4 }
 const WHITE_A: Cell = { column: 0, row: 3 }
 const SZ_A: Cell = { column: 5, row: 1 }
@@ -129,7 +133,12 @@ describe('pressTile on signals', () => {
   })
 
   it('refuses a new command until the signal shows stop', () => {
-    const state = press([GREEN_C, GREEN_C], [0, 3000])
+    // C proceeds only on <F -> E -> C -> A>, over turnouts 1, 2 and 4 diverging.
+    const state = press(
+      [TURNOUT_1, TURNOUT_2, TURNOUT_4, GREEN_C, GREEN_C],
+      [0, 0, 0, 100, 3000]
+    )
+    expect(state.shown.get('C')).toBe('proceed')
     expect(pressTile(state, TOPOLOGY, WHITE_C, 3500).notice).toBe(
       'Signal C has not shown stop yet'
     )
@@ -167,6 +176,59 @@ describe('pressTile on signals', () => {
         ['F', 'proceed']
       ])
     )
+  })
+})
+
+describe('pressTile on signals without a route', () => {
+  it('refuses proceed and shunting when no route could lock, changing nothing', () => {
+    // D proceeds only on <A -> B -> D -> F>, which needs turnout 2 straight.
+    const thrown = advance(
+      pressTile(initialSrkState(), TOPOLOGY, TURNOUT_2, 0),
+      TOPOLOGY,
+      TURNOUT_MOVE_MS
+    )
+    const refused = pressTile(thrown, TOPOLOGY, GREEN_D, TURNOUT_MOVE_MS)
+    expect(refused).toEqual({ ...thrown, notice: 'No route for signal D' })
+    expect(refused.lamps.size).toBe(0)
+    // D shunts only on <D -> F>, which needs turnout 2 straight as well.
+    expect(pressTile(thrown, TOPOLOGY, WHITE_D, TURNOUT_MOVE_MS)).toEqual({
+      ...thrown,
+      notice: 'No route for signal D'
+    })
+  })
+
+  it('takes the position the points are moving to', () => {
+    const moving = pressTile(initialSrkState(), TOPOLOGY, TURNOUT_2, 0)
+    expect(pressTile(moving, TOPOLOGY, GREEN_D, 100).notice).toBe(
+      'No route for signal D'
+    )
+    const back = advance(
+      pressTile(
+        advance(moving, TOPOLOGY, TURNOUT_MOVE_MS),
+        TOPOLOGY,
+        TURNOUT_2,
+        TURNOUT_MOVE_MS
+      ),
+      TOPOLOGY,
+      TURNOUT_MOVE_MS + 100
+    )
+    expect(
+      pressTile(back, TOPOLOGY, GREEN_D, TURNOUT_MOVE_MS + 100).commands.get(
+        'D'
+      )
+    ).toBe('proceed')
+  })
+
+  it('gives the command for a route whose other signals have none yet', () => {
+    const state = pressTile(initialSrkState(), TOPOLOGY, GREEN_D, 0)
+    expect(state.commands.get('D')).toBe('proceed')
+    expect(state.lamps.has('D')).toBe(true)
+  })
+
+  it('gives the substitute command without looking for a route', () => {
+    const state = press([GREEN_B, SZ_A], [0, 100])
+    expect(state.commands.get('A')).toBe('substitute')
+    expect(state.notice).toBeUndefined()
   })
 })
 

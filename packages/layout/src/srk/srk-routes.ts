@@ -1,6 +1,6 @@
 import { positionOf } from '../tile/turnout-position.ts'
 import { ROUTE_LOCK_DELAY_MS, type SrkState } from './srk-state.ts'
-import type { SrkRoute, SrkTopology } from './srk-topology.ts'
+import type { SrkCommand, SrkRoute, SrkTopology } from './srk-topology.ts'
 
 // The cell keys of the tiles of every locked route.
 function lockedKeys(state: SrkState, topology: SrkTopology): Set<string> {
@@ -33,6 +33,47 @@ function hasOpposingCommand(
       !ownSignals.has(name) &&
       state.commands.has(name)
   )
+}
+
+// The route lists the signal with that command.
+export function needsCommand(
+  route: SrkRoute,
+  signal: string,
+  command: SrkCommand
+): boolean {
+  return route.signals.some(
+    routeSignal =>
+      routeSignal.signal === signal && routeSignal.command === command
+  )
+}
+
+// Whether a route could still lock for the signal given the command: the route needs that command on the
+// signal, its turnouts are set (or moving) as it needs them, none of its tiles is locked and no other signal
+// on its tiles has a command. Its other signals may get their commands later. A locked route counts for its
+// own signals, which may give its aspect again after stop.
+export function hasRouteFor(
+  state: SrkState,
+  topology: SrkTopology,
+  signal: string,
+  command: SrkCommand
+): boolean {
+  const taken = lockedKeys(state, topology)
+  return topology.routes.some((route, index) => {
+    if (!needsCommand(route, signal, command)) {
+      return false
+    }
+    if (state.lockedRoutes.has(index)) {
+      return true
+    }
+    return (
+      route.turnouts.every(
+        ({ key, isDiverging }) =>
+          positionOf(state.turnouts, key).pressed === isDiverging
+      ) &&
+      route.keys.every(key => !taken.has(key)) &&
+      !hasOpposingCommand(state, topology, route)
+    )
+  })
 }
 
 // Every signal of the route has its command, no other signal on its tiles has one, and every turnout

@@ -54,10 +54,15 @@ has no release button.
   a new command is refused with `Signal A has not shown stop yet` while it still shows the old aspect.
 - The substitute aspect is `white-red` alternating with `red` every `SUBSTITUTE_FLASH_MS` (0.5 s). It never locks a
   route. Counter tiles do not change.
-- Every proceed or shunting command lights the lamp of the release button of its signal at once (`Za`, `Ztm1`).
-  Only that button turns it off.
-- A proceed or shunting command is given even when no route matches; a route locks as soon as the configuration
-  matches (e.g. after a turnout is thrown).
+- Every proceed or shunting command that is given lights the lamp of the release button of its signal at once (`Za`,
+  `Ztm1`). Only that button turns it off.
+- A proceed or shunting command is given only when some route could lock for it: the route needs that command on the
+  signal, each of its turnouts is set (or moving) to the position the route needs, none of its tiles is `locked` and
+  no other signal on its tiles has a command. Its other signals may get their commands later (D before A for
+  `<A -> B -> D -> F>`). A locked route counts for its own signals. Otherwise the press is refused with
+  `No route for signal A`: the signal, its button and the release lamp stay as they were. Substitute is not checked.
+- The check is made only when the command is given; a turnout thrown afterwards does not take it back, and the route
+  locks as soon as the configuration matches again.
 
 ## Locking
 
