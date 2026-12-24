@@ -121,6 +121,9 @@ razie tylko symulowane: nic nie jest jeszcze wysyłane do z21.
 > Odrzucone naciśnięcie nic nie zmienia i pokazuje krótką informację na górnym pasku. Jeśli plik pulpitu ma błędy,
 > pulpit wypisze je po wczytaniu i pominie przyciski, których dotyczą.
 
+[![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
+[![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw8)
+
 ## Numery zwrotnic
 
 Zwrotnice 1–4 w panelu to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione adresy 1–4).
