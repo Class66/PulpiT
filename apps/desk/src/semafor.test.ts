@@ -99,6 +99,76 @@ describe('semaforUrls', () => {
   })
 })
 
+// F's repeaters: Sp1 follows its codes, Sp2 only has a default; Tm1 has no code for substitute.
+const REPEATER_CONFIG: SemaforConfig = {
+  url: CONFIG.url,
+  signals: {
+    F: {
+      ...CONFIG.signals.F,
+      repeaters: {
+        Sp1: { default: 'SP1', codes: { S2: 'SP2', S11: 'SP3' } },
+        Sp2: { default: 'SP1' }
+      }
+    },
+    Tm1: {
+      ...CONFIG.signals.Tm1,
+      repeaters: { Sp3: { default: 'SP1', codes: { MS2: 'SP4' } } }
+    }
+  }
+}
+
+const repeaterUrlsOf = (shown?: Shown, locked?: number[]) =>
+  semaforUrls(REPEATER_CONFIG, signalState(shown, locked), TOPOLOGY)
+
+describe('semaforUrls with repeaters', () => {
+  it('gives a repeater its default while the main signal is at stop', () => {
+    const urls = repeaterUrlsOf()
+
+    expect(urls.get('F>Sp1')).toBe('http://pc2:4000/Sp1/SP1')
+    expect(urls.get('F>Sp2')).toBe('http://pc2:4000/Sp2/SP1')
+  })
+
+  it("follows the main signal's code, the route's own code included", () => {
+    expect(repeaterUrlsOf([['F', 'proceed']], [0]).get('F>Sp1')).toBe(
+      'http://pc2:4000/Sp1/SP2'
+    )
+    expect(repeaterUrlsOf([['F', 'proceed']], [1]).get('F>Sp1')).toBe(
+      'http://pc2:4000/Sp1/SP3'
+    )
+  })
+
+  it('gives the default for a main code it does not list', () => {
+    const urls = repeaterUrlsOf([['F', 'substitute']])
+
+    expect(urls.get('F')).toBe('http://pc2:4000/Sm1/SZ')
+    expect(urls.get('F>Sp1')).toBe('http://pc2:4000/Sp1/SP1')
+    expect(urls.get('F>Sp2')).toBe('http://pc2:4000/Sp2/SP1')
+  })
+
+  it('gives the default when the main signal has no code for its aspect', () => {
+    const urls = repeaterUrlsOf([['Tm1', 'substitute']])
+
+    expect(urls.has('Tm1')).toBe(false)
+    expect(urls.get('Tm1>Sp3')).toBe('http://pc2:4000/Sp3/SP1')
+  })
+
+  it('leaves out a repeater without a code', () => {
+    const config = {
+      url: CONFIG.url,
+      signals: {
+        F: {
+          ...CONFIG.signals.F,
+          repeaters: { Sp1: { codes: { S2: 'SP2' } }, Sp2: { default: 7 } }
+        }
+      }
+    } as unknown as SemaforConfig
+
+    expect([...semaforUrls(config, signalState(), TOPOLOGY).keys()]).toEqual([
+      'F'
+    ])
+  })
+})
+
 describe('fetchSemaforConfig', () => {
   it('returns the mapping the server sends', async () => {
     const fetchFn = vi.fn(async (_url: string) => Response.json(CONFIG))
@@ -176,6 +246,29 @@ describe('connectSemafor', () => {
       'http://pc2:4000/Sm3/S1',
       'http://pc2:4000/Sm1/S11',
       'http://pc2:4000/Sm3/S2'
+    ])
+  })
+
+  it('sends a repeater with its main signal, only when its code changes', async () => {
+    const srk = createFakeSrk()
+    const send = createSend()
+
+    connectSemafor(srk, async () => REPEATER_CONFIG, send)
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(5))
+    srk.show([['F', 'proceed']], [0])
+    // Substitute: Sp1 goes back to its default, Sp2 keeps it and is not resent.
+    srk.show([['F', 'substitute']])
+
+    expect(sentUrls(send)).toEqual([
+      'http://pc2:4000/Sm1/S1',
+      'http://pc2:4000/Sp1/SP1',
+      'http://pc2:4000/Sp2/SP1',
+      'http://pc2:4000/Tm1/MS1',
+      'http://pc2:4000/Sp3/SP1',
+      'http://pc2:4000/Sm1/S2',
+      'http://pc2:4000/Sp1/SP2',
+      'http://pc2:4000/Sm1/SZ',
+      'http://pc2:4000/Sp1/SP1'
     ])
   })
 

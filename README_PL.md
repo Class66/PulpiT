@@ -134,6 +134,25 @@ Pulpit wysyła sygnały semaforów do programu SemafoR, także gdy działa on na
    > utwierdzi się krótszy przebieg (`<F -> E -> C)`) i semafor `F` pokaże sygnał domyślny (`S13`) zamiast sygnału
    > przebiegu (`S2`).
 
+   Prawdziwy semafor powtarzający (typ `Sp` w programie SemafoR, np. `Sp1`) pokazuje sygnał zależny od kodu semafora
+   głównego. Dopisz go w `repeaters` tego semafora głównego, pod nazwą semafora powtarzającego z programu SemafoR:
+
+   ```json
+   "F": {
+     "semaphore": "Sm1",
+     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+     "repeaters": {
+       "Sp1": { "default": "SP1", "codes": { "S2": "SP2", "S13": "SP3" } }
+     }
+   }
+   ```
+
+   - `default` (sygnał domyślny) semafor powtarzający pokazuje, gdy semafor główny pokazuje `S1` albo kod, którego nie
+     wpisano w `codes` (tu np. `SZ`),
+   - `codes` podaje dla kodu semafora głównego (zapisanego dokładnie tak jak w `aspects` i `routes`) kod semafora
+     powtarzającego. Tu `Sp1` pokazuje `SP2`, gdy `Sm1` pokazuje `S2`, i `SP3`, gdy pokazuje `S13`.
+   - Jeden semafor główny może mieć kilka semaforów powtarzających.
+
 3. Na komputerze z programem SemafoR zezwól w Zaporze systemu Windows na połączenia przychodzące na port TCP `4000`.
    Najlepiej ustaw temu komputerowi stały adres IP (w routerze).
 
