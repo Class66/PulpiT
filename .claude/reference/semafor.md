@@ -62,3 +62,24 @@ desk app: SRK aspect or route changes --fetch--> http://SEMAFOR_IP:SEMAFOR_PORT/
   their aspects within `ROUTE_LOCK_DELAY_MS` or from the end; a start signal set earlier locks the shorter route (e.g.
   `<F -> E -> C)` instead of `<F -> E -> C -> A>`) and gets the defaults. Documented for the operator in the READMEs.
 - The file is written by hand and not validated beyond the JSON syntax and the shape checks above (user's decision).
+
+## Repeaters
+
+A real repeater signal (SemafoR type `Sp`, codes `SP1`–`SP4`) follows the code of a main signal. SemafoR does not link
+the two, so the desk does; the desk's own repeater tile (`Sp` + S, `srk.md`) is not involved. A repeater is written under
+`repeaters` of the main signal it follows (user's decision):
+
+```json
+"F": {
+  "semaphore": "Sm1",
+  "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+  "repeaters": { "Sp1": { "default": "SP1", "codes": { "S2": "SP2", "S13": "SP3" } } }
+}
+```
+
+- The key is the SemafoR semaphore name of the repeater.
+- Its code is `codes[<main code>]`, or `default` when that is not a string; `<main code>` is the code the main signal
+  is sent (route locking and `routes` included), matched exactly. Stop (`S1`), any unlisted code and a main signal with
+  no code for its aspect give `default` (user's decision). A repeater with no string code is skipped.
+- `semaforUrls` keys repeaters as `<signal>><repeater>` (e.g. `F>Sp1`), so `connectSemafor` sends a repeater only
+  when its own code changes. The server passes `signals` through unchanged.

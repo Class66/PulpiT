@@ -133,6 +133,24 @@ The desk sends signal aspects to the SemafoR program, also when it runs on anoth
    > within 1 s or from the end (first `C`, then `F`). If you set `F` more than 1 s before `C`, the shorter route
    > (`<F -> E -> C)`) locks and signal `F` shows the default code (`S13`) instead of the route's (`S2`).
 
+   A real repeater signal (SemafoR type `Sp`, e.g. `Sp1`) follows the code of a main signal. Add it under `repeaters`
+   of that main signal, with the repeater's name in SemafoR:
+
+   ```json
+   "F": {
+     "semaphore": "Sm1",
+     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+     "repeaters": {
+       "Sp1": { "default": "SP1", "codes": { "S2": "SP2", "S13": "SP3" } }
+     }
+   }
+   ```
+
+   - `default` is shown when the main signal shows `S1` or a code not listed in `codes` (here e.g. `SZ`),
+   - `codes` gives, by the main signal's code (written exactly as in `aspects` and `routes`), the repeater's code.
+     Here `Sp1` shows `SP2` while `Sm1` shows `S2`, and `SP3` while it shows `S13`.
+   - One main signal may have several repeaters.
+
 3. On the computer running SemafoR allow incoming connections on TCP port `4000` in Windows Firewall. Preferably
    give that computer a fixed IP address (in the router).
 

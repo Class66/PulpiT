@@ -13,11 +13,21 @@ export type SemaforAspect = SrkCommand | 'stop'
 // SemafoR codes by aspect.
 type AspectCodes = Partial<Record<SemaforAspect, string>>
 
+// A repeater signal (SemafoR type Sp) that follows the code of its main signal.
+type SemaforRepeater = {
+  // Shown when `codes` does not list the main signal's code (stop included) or the main signal sends none.
+  default: string
+  // By main signal code: the repeater's code.
+  codes?: Record<string, string>
+}
+
 type SemaforSignal = {
   semaphore: string
   aspects: AspectCodes
   // By route name: the codes that differ on that route from `aspects`.
   routes?: Record<string, AspectCodes>
+  // By SemafoR semaphore name: the repeaters of this signal.
+  repeaters?: Record<string, SemaforRepeater>
 }
 
 // Sent by the server: SemafoR's address and, by desk signal name, the SemafoR signal and its codes.
@@ -65,10 +75,30 @@ function lockedRouteNameOf(
     )?.name
 }
 
-// The SemafoR URL for each mapped signal, by signal name. A real signal shows proceed or shunting only once
-// its route is locked, so all signals of a route change together; until then it stays at stop (the desk
-// shows the aspect earlier). Substitute needs no route. A route's own code wins over the signal's default;
-// a signal whose aspect has no code is left out.
+// The SemafoR code of a signal. A real signal shows proceed or shunting only once its route is locked, so all
+// signals of a route change together; until then it stays at stop (the desk shows the aspect earlier).
+// Substitute needs no route. A route's own code wins over the signal's default.
+function signalCode(
+  signal: SemaforSignal | undefined,
+  name: string,
+  state: SignalState,
+  topology: RouteTopology
+): unknown {
+  const shown = state.shown.get(name)
+  const route = lockedRouteNameOf(state, topology, name)
+  const canFollowDesk = shown === 'substitute' || route !== undefined
+  const aspect: SemaforAspect = canFollowDesk ? (shown ?? 'stop') : 'stop'
+  const routeCodes = route === undefined ? undefined : signal?.routes?.[route]
+  return routeCodes?.[aspect] ?? signal?.aspects?.[aspect]
+}
+
+function semaforUrl(config: SemaforConfig, semaphore: string, code: string) {
+  return `${config.url}/${encodeURIComponent(semaphore)}/${encodeURIComponent(code)}`
+}
+
+// The SemafoR URL for each mapped signal, by signal name, and for each of its repeaters, by
+// `<signal>><repeater>`. A signal whose aspect has no code is left out; its repeaters then show their default,
+// as they do for every main code their `codes` do not list.
 export function semaforUrls(
   config: SemaforConfig,
   state: SignalState,
@@ -76,19 +106,25 @@ export function semaforUrls(
 ): Map<string, string> {
   const urls = new Map<string, string>()
   for (const [name, signal] of Object.entries(config.signals)) {
-    const shown = state.shown.get(name)
-    const route = lockedRouteNameOf(state, topology, name)
-    const canFollowDesk = shown === 'substitute' || route !== undefined
-    const aspect: SemaforAspect = canFollowDesk ? (shown ?? 'stop') : 'stop'
-    const routeCodes = route === undefined ? undefined : signal?.routes?.[route]
-    const code = routeCodes?.[aspect] ?? signal?.aspects?.[aspect]
-    if (typeof signal?.semaphore !== 'string' || typeof code !== 'string') {
-      continue
+    const code = signalCode(signal, name, state, topology)
+    const hasCode =
+      typeof signal?.semaphore === 'string' && typeof code === 'string'
+    if (hasCode) {
+      urls.set(name, semaforUrl(config, signal.semaphore, code))
     }
-    urls.set(
-      name,
-      `${config.url}/${encodeURIComponent(signal.semaphore)}/${encodeURIComponent(code)}`
-    )
+    for (const [repeaterName, repeater] of Object.entries(
+      signal?.repeaters ?? {}
+    )) {
+      const mappedCode: unknown = hasCode ? repeater?.codes?.[code] : undefined
+      const repeaterCode =
+        typeof mappedCode === 'string' ? mappedCode : repeater?.default
+      if (typeof repeaterCode === 'string') {
+        urls.set(
+          `${name}>${repeaterName}`,
+          semaforUrl(config, repeaterName, repeaterCode)
+        )
+      }
+    }
   }
   return urls
 }
