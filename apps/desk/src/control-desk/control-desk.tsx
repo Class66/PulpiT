@@ -5,6 +5,7 @@ import type { Srk } from '@pulpit/layout/srk/srk-engine.ts'
 import { useSrk } from '@pulpit/layout/srk/use-srk.ts'
 import { ErrorDialog } from '@pulpit/layout/ui/error-dialog/error-dialog.tsx'
 import { DeskPage } from '../desk-page/desk-page.tsx'
+import { connectRouteLog } from '../route-log.ts'
 import { connectSemafor } from '../semafor.ts'
 
 type ControlDeskProps = {
@@ -20,6 +21,9 @@ export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
 
   // The real signals (SemafoR program on the LAN) follow what the desk shows.
   useEffect(() => connectSemafor(srk), [srk])
+
+  // The console shows which route has just locked or been released.
+  useEffect(() => connectRouteLog(srk), [srk])
 
   return (
     <DeskPage notice={notice}>
