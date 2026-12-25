@@ -54,7 +54,8 @@ export type SrkRouteTurnout = {
 
 export type SrkRoute = {
   name: string
-  // The signal of its first tile; the release button of this signal releases the route.
+  // The signal of its first tile; it must have a release button. The release button of any signal of the
+  // route releases it.
   start: string
   // Every signal of the route with the command the route needs, in the order of the tiles.
   signals: readonly SrkRouteSignal[]

@@ -53,7 +53,7 @@ function applyDue(
     }
     next = { ...next, shown, shownAt }
   }
-  next = lockDueRoutes(next, at)
+  next = lockDueRoutes(next, topology, at)
   if (next.flashAt !== undefined && next.flashAt <= at) {
     next = {
       ...next,

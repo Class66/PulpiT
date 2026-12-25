@@ -2,10 +2,45 @@ import { positionOf } from '../tile/turnout-position.ts'
 import { ROUTE_LOCK_DELAY_MS, type SrkState } from './srk-state.ts'
 import type { SrkCommand, SrkRoute, SrkTopology } from './srk-topology.ts'
 
-// The cell keys of the tiles of every locked route.
-function lockedKeys(state: SrkState, topology: SrkTopology): Set<string> {
+// Whether `longer` continues `shorter` in one chain: it has more tiles, the tiles of `shorter` come in it
+// as one run in the same order, with its turnouts at the same positions. Two routes over the same tiles
+// do not continue each other, so they never replace each other in turn.
+function extendsRoute(longer: SrkRoute, shorter: SrkRoute): boolean {
+  const first = longer.keys.indexOf(shorter.keys[0])
+  return (
+    longer.keys.length > shorter.keys.length &&
+    first >= 0 &&
+    shorter.keys.every((key, offset) => longer.keys[first + offset] === key) &&
+    shorter.turnouts.every(({ key, isDiverging }) =>
+      longer.turnouts.some(
+        turnout => turnout.key === key && turnout.isDiverging === isDiverging
+      )
+    )
+  )
+}
+
+// The locked routes that the route at `index` continues; it replaces them when it locks.
+function extendedLockedRoutes(
+  state: SrkState,
+  topology: SrkTopology,
+  index: number
+): number[] {
+  return [...state.lockedRoutes].filter(locked =>
+    extendsRoute(topology.routes[index], topology.routes[locked])
+  )
+}
+
+// The cell keys of the tiles of every locked route that the route at `index` does not continue.
+function lockedKeys(
+  state: SrkState,
+  topology: SrkTopology,
+  index: number
+): Set<string> {
+  const extended = new Set(extendedLockedRoutes(state, topology, index))
   return new Set(
-    [...state.lockedRoutes].flatMap(index => topology.routes[index].keys)
+    [...state.lockedRoutes]
+      .filter(locked => !extended.has(locked))
+      .flatMap(locked => topology.routes[locked].keys)
   )
 }
 
@@ -48,16 +83,15 @@ export function needsCommand(
 }
 
 // Whether a route could still lock for the signal given the command: the route needs that command on the
-// signal, its turnouts are set (or moving) as it needs them, none of its tiles is locked and no other signal
-// on its tiles has a command. Its other signals may get their commands later. A locked route counts for its
-// own signals, which may give its aspect again after stop.
+// signal, its turnouts are set (or moving) as it needs them, none of its tiles is on a locked route (except
+// one it continues) and no other signal on its tiles has a command. Its other signals may get their commands
+// later. A locked route counts for its own signals, which may give its aspect again after stop.
 export function hasRouteFor(
   state: SrkState,
   topology: SrkTopology,
   signal: string,
   command: SrkCommand
 ): boolean {
-  const taken = lockedKeys(state, topology)
   return topology.routes.some((route, index) => {
     if (!needsCommand(route, signal, command)) {
       return false
@@ -65,6 +99,7 @@ export function hasRouteFor(
     if (state.lockedRoutes.has(index)) {
       return true
     }
+    const taken = lockedKeys(state, topology, index)
     return (
       route.turnouts.every(
         ({ key, isDiverging }) =>
@@ -116,15 +151,15 @@ function hasSameTimes(
   return a.size === b.size && [...a].every(([index, at]) => b.get(index) === at)
 }
 
-// Works out which routes are about to lock at `at` (ms): the routes that are met and do not touch a
-// locked route, the strongest of those that share a tile. A route keeps the time it started at as long as
-// it stays among them, otherwise it starts over.
+// Works out which routes are about to lock at `at` (ms): the routes that are met and touch no locked route
+// but the ones they continue, the strongest of those that share a tile. A route keeps the time it started
+// at as long as it stays among them, otherwise it starts over.
 export function rescheduleLocks(
   state: SrkState,
   topology: SrkTopology,
   at: number
 ): SrkState {
-  const taken = lockedKeys(state, topology)
+  const claimed = new Set<string>()
   const lockAt = new Map<number, number>()
   const candidates = [...topology.routes.keys()]
     .filter(index => !state.lockedRoutes.has(index))
@@ -132,16 +167,21 @@ export function rescheduleLocks(
     .sort(byPriority(topology))
   for (const index of candidates) {
     const { keys } = topology.routes[index]
-    if (keys.every(key => !taken.has(key))) {
-      keys.forEach(key => taken.add(key))
+    const blocked = lockedKeys(state, topology, index)
+    if (keys.every(key => !claimed.has(key) && !blocked.has(key))) {
+      keys.forEach(key => claimed.add(key))
       lockAt.set(index, state.lockAt.get(index) ?? at + ROUTE_LOCK_DELAY_MS)
     }
   }
   return hasSameTimes(lockAt, state.lockAt) ? state : { ...state, lockAt }
 }
 
-// Locks the routes whose time has come.
-export function lockDueRoutes(state: SrkState, at: number): SrkState {
+// Locks the routes whose time has come; a route replaces the locked routes it continues.
+export function lockDueRoutes(
+  state: SrkState,
+  topology: SrkTopology,
+  at: number
+): SrkState {
   const due = [...state.lockAt].filter(([, lockAt]) => lockAt <= at)
   if (due.length === 0) {
     return state
@@ -149,6 +189,9 @@ export function lockDueRoutes(state: SrkState, at: number): SrkState {
   const lockedRoutes = new Set(state.lockedRoutes)
   const lockAt = new Map(state.lockAt)
   for (const [index] of due) {
+    extendedLockedRoutes(state, topology, index).forEach(replaced =>
+      lockedRoutes.delete(replaced)
+    )
     lockedRoutes.add(index)
     lockAt.delete(index)
   }
