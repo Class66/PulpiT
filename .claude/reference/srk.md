@@ -6,7 +6,8 @@ without UI, in `packages/layout/src/srk/`. It operates the desk from the layout 
 (`apps/desk`) uses it; the designer does not. The UI is in English, like the rest of both apps.
 
 Turnouts are simulated by the module (1 s, as in the designer); nothing goes to the z21 yet. The state lives in the
-browser, separately in each tab. Server, z21 and SemafoR are out of scope.
+browser, separately in each tab. Server and z21 are out of scope; the desk app sends the shown aspects to SemafoR
+(`.claude/reference/semafor.md`).
 
 ## Terminology
 

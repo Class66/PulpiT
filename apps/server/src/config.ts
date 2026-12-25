@@ -18,3 +18,14 @@ export const LAYOUT_FILE = path.resolve(
   '..',
   process.env.LAYOUT_FILE || 'data/desk-layout.json'
 )
+
+// SemafoR (the program that drives the signals), usually on another computer on the LAN.
+export const SEMAFOR_IP = process.env.SEMAFOR_IP || '192.168.100.21'
+export const SEMAFOR_PORT = Number(process.env.SEMAFOR_PORT || 4000)
+
+// Which SemafoR signal and code each desk signal maps to; relative paths are resolved against apps/server.
+export const SEMAFOR_FILE = path.resolve(
+  import.meta.dirname,
+  '..',
+  process.env.SEMAFOR_FILE || 'data/semafor.json'
+)

@@ -14,6 +14,7 @@ const STATE: TurnoutState = {
   z21State: { 1: 'unknown', 2: 'B' }
 }
 const CONFIG = { z21Ip: '127.0.0.1', turnouts: [1, 2] }
+const SEMAFOR_URL = 'http://127.0.0.1:4000'
 
 function createFakeTurnouts() {
   const events = new EventEmitter()
@@ -34,6 +35,7 @@ describe('createWebServer', () => {
   let server: Server
   let dir: string
   let layoutFile: string
+  let semaforFile: string
   let host: string
   let sockets: WebSocket[]
 
@@ -42,7 +44,13 @@ describe('createWebServer', () => {
     layoutFile = path.join(dir, 'layout.json')
     turnouts = createFakeTurnouts()
     sockets = []
-    server = createWebServer({ turnouts, config: CONFIG, layoutFile })
+    semaforFile = path.join(dir, 'semafor.json')
+    server = createWebServer({
+      turnouts,
+      config: CONFIG,
+      layoutFile,
+      semafor: { url: SEMAFOR_URL, file: semaforFile }
+    })
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
     host = `127.0.0.1:${(server.address() as AddressInfo).port}`
@@ -95,6 +103,34 @@ describe('createWebServer', () => {
       const res = await get('/api/layout')
 
       expect(res.status).toBe(500)
+    })
+
+    it('serves the SemafoR address with the signals from its file', async () => {
+      const signals = { A: { semaphore: 'Sm1', aspects: { stop: 'S1' } } }
+      await writeFile(semaforFile, JSON.stringify({ signals }))
+
+      const res = await get('/api/semafor')
+
+      expect(await res.json()).toEqual({ url: SEMAFOR_URL, signals })
+    })
+
+    it('answers 404 when the SemafoR file is missing', async () => {
+      const res = await get('/api/semafor')
+
+      expect(res.status).toBe(404)
+    })
+
+    it('answers 404 when SemafoR is not configured', async () => {
+      const bare = createWebServer({ turnouts, config: CONFIG, layoutFile })
+      bare.listen(0, '127.0.0.1')
+      await once(bare, 'listening')
+      const { port } = bare.address() as AddressInfo
+
+      const res = await fetch(`http://127.0.0.1:${port}/api/semafor`)
+      bare.closeAllConnections()
+      bare.close()
+
+      expect(res.status).toBe(404)
     })
   })
 

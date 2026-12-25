@@ -6,7 +6,7 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 ## Layout
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
-- `apps/desk` (control desk) - operates the server's desk (`GET /api/layout`) through the SRK module, without the symbols of main signals (designer only). Turnouts are only simulated, nothing goes to the z21 yet. `apps/designer` (layout designer) - desk editor, described
+- `apps/desk` (control desk) - operates the server's desk (`GET /api/layout`) through the SRK module, without the symbols of main signals (designer only). Turnouts are only simulated, nothing goes to the z21 yet; signal aspects go to SemafoR over HTTP (`.claude/reference/semafor.md`). `apps/designer` (layout designer) - desk editor, described
   per `.claude/reference/desk-designer.md`; the tile gallery is under Options → Tile gallery. It also records routes
   (route editor, described in `.claude/reference/route-editor.md`).
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
