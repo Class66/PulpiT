@@ -46,21 +46,21 @@
       }
     },
     "Tm1": {
-      "semaphore": "Tm1",
+      "semaphore": "Tm3",
       "aspects": {
         "stop": "MS1",
         "shunting": "MS2"
       }
     },
     "Tm2": {
-      "semaphore": "Tm2",
+      "semaphore": "Tm1",
       "aspects": {
         "stop": "MS1",
         "shunting": "MS2"
       }
     },
     "Tm3": {
-      "semaphore": "Tm3",
+      "semaphore": "Tm2",
       "aspects": {
         "stop": "MS1",
         "shunting": "MS2"
