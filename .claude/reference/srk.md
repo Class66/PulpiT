@@ -56,11 +56,11 @@ has no release button.
 - The substitute aspect is `white-red` alternating with `red` every `SUBSTITUTE_FLASH_MS` (0.5 s). It never locks a
   route. Counter tiles do not change.
 - Every proceed or shunting command that is given lights the lamp of the release button of its signal at once (`Za`,
-  `Ztm1`). Only that button turns it off.
+  `Ztm1`). Only that button turns it off, or the release button of another signal of its locked route (see Release).
 - A proceed or shunting command is given only when some route could lock for it: the route needs that command on the
-  signal, each of its turnouts is set (or moving) to the position the route needs, none of its tiles is `locked` and
-  no other signal on its tiles has a command. Its other signals may get their commands later (D before A for
-  `<A -> B -> D -> F>`). A locked route counts for its own signals. Otherwise the press is refused with
+  signal, each of its turnouts is set (or moving) to the position the route needs, none of its tiles is on a `locked`
+  route (except one the route extends, see Locking) and no other signal on its tiles has a command. Its other signals
+  may get their commands later (D before A for `<A -> B -> D -> F>`). A locked route counts for its own signals. Otherwise the press is refused with
   `No route for signal A`: the signal, its button and the release lamp stay as they were. Substitute is not checked.
 - The check is made only when the command is given; a turnout thrown afterwards does not take it back, and the route
   locks as soon as the configuration matches again.
@@ -70,7 +70,7 @@ has no release button.
 - A route matches when every signal of the route (the tiles with `signal`) has the command of its aspect (`green` →
   proceed, `white` → shunting), every turnout of the route is at rest in its `points` position (no `points` means
   straight), no other signal on its tiles has a command (an opposing one, or any other) and no tile of the route is
-  `locked`.
+  `locked` (except the tiles of a locked route it extends).
 - After `ROUTE_LOCK_DELAY_MS` (1 s) of uninterrupted match the route locks, normally at the same moment the signal
   changes colour. A change within that second (a turnout thrown, a command taken back, another route locked over it)
   cancels it.
@@ -78,13 +78,19 @@ has no release button.
   the file. When a stronger route becomes met while a weaker one is pending, the weaker one is dropped and the
   stronger locks 1 s after it.
 - Routes without a common tile lock independently; any number of them may be locked.
+- The longest route wins: route R *extends* a locked route L when R has more tiles and the tiles of L come in R as
+  one run in the same order (one chain, same direction) with L's turnouts at the same positions; two routes over the
+  same tiles never replace each other. When R is met (all its signals have
+  their commands), it locks 1 s later and replaces every locked route it extends, which is released with no
+  further action: `<A -> B -> D)` locked, green on D locks `<A -> B -> D -> F>` in its place. If a signal of R is
+  at stop (A after the train passed), R locks only once it has its command again. A locked route is never replaced
+  by a route that does not extend it.
 
 ## Release
 
-- The release button of the start signal of a locked route releases it when every signal of the route has no command
-  and shows stop (in any order). Release is immediate: the tiles go `off`, the turnouts show their branch `set` (they
-  keep their position), the lamp of the start signal goes off. The lamps of other signals of the route stay lit until
-  their own release buttons are pressed.
+- The release button of any signal of a locked route releases the whole route when every signal of the route has no
+  command and shows stop (in any order). Release is immediate: the tiles go `off`, the turnouts show their branch
+  `set` (they keep their position), the lamps of all signals of the route go off.
 - Otherwise the press is refused and the notice lists the signals that do not show stop yet:
   `Signal A does not show stop yet`, `Signals A, D do not show stop yet`.
 - A release button of a signal with no locked route does nothing while its lamp is off; with the lamp lit it turns it

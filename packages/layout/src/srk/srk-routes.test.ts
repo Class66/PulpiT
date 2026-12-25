@@ -18,6 +18,8 @@ const GREEN_A: Cell = { column: 1, row: 3 }
 const WHITE_A: Cell = { column: 0, row: 3 }
 const GREEN_B: Cell = { column: 6, row: 3 }
 const GREEN_D: Cell = { column: 12, row: 3 }
+const GREEN_F: Cell = { column: 17, row: 3 }
+const WHITE_E: Cell = { column: 10, row: 4 }
 const SZ_A: Cell = { column: 5, row: 1 }
 const SZ_B: Cell = { column: 6, row: 1 }
 const TM2: Cell = { column: 14, row: 5 }
@@ -33,6 +35,8 @@ function indexOf(name: string): number {
 const A_TO_D = indexOf('<A -> B -> D)')
 const A_TO_F = indexOf('<A -> B -> D -> F>')
 const A_TO_E = indexOf('<A -> C -> E)')
+const A_TO_BUFFER = indexOf('<A -> C -> E -> Tm3 -> buffer) shunting')
+const E_TO_BUFFER = indexOf('<E -> Tm3 -> buffer) shunting')
 const TM2_TO_BUFFER = indexOf('<Tm2 -> Tm1 -> buffer) shunting')
 
 // Presses the cells, each at its time, advancing to it first.
@@ -181,15 +185,58 @@ describe('locking a route', () => {
     expect(lockedAt(both, 5000)).toEqual([A_TO_F])
   })
 
-  it('gives no command for a second route over a tile that is locked', () => {
+  it('gives no command for a route over a locked tile that does not continue it', () => {
+    const state = run([
+      [GREEN_A, 0],
+      [GREEN_F, 2000]
+    ])
+    expect(state.notice).toBe('No route for signal F')
+    expect(state.commands.has('F')).toBe(false)
+    expect(lockedAt(state, 9000)).toEqual([A_TO_D])
+  })
+
+  it('replaces a locked route with the longer one that continues it', () => {
     const state = run([
       [GREEN_A, 0],
       [GREEN_D, 2000]
     ])
-    expect(state.notice).toBe('No route for signal D')
-    expect(state.commands.has('D')).toBe(false)
+    expect(state.notice).toBeUndefined()
     expect(state.lockedRoutes).toEqual(new Set([A_TO_D]))
+    expect(lockedAt(state, 2000 + ROUTE_LOCK_DELAY_MS - 1)).toEqual([A_TO_D])
+    expect(lockedAt(state, 2000 + ROUTE_LOCK_DELAY_MS)).toEqual([A_TO_F])
+  })
+
+  it('takes the command of the longer route, but locks it only once every signal has its command', () => {
+    const state = run([
+      [GREEN_A, 0],
+      [GREEN_A, 2000],
+      [GREEN_D, 3500]
+    ])
+    expect(state.commands).toEqual(new Map([['D', 'proceed']]))
     expect(lockedAt(state, 9000)).toEqual([A_TO_D])
+    const again = run([
+      [GREEN_A, 0],
+      [GREEN_A, 2000],
+      [GREEN_D, 3500],
+      [GREEN_A, 4000]
+    ])
+    expect(lockedAt(again, 9000)).toEqual([A_TO_F])
+  })
+
+  it('locks the longest shunting route whichever of its signals is set last', () => {
+    const aFirst = run([
+      [TURNOUT_1, 0],
+      [WHITE_A, 100],
+      [WHITE_E, 3000]
+    ])
+    expect(lockedAt(aFirst, 9000)).toEqual([A_TO_BUFFER])
+    const eFirst = run([
+      [TURNOUT_1, 0],
+      [WHITE_E, 100],
+      [WHITE_A, 3000]
+    ])
+    expect(lockedAt(eFirst, 3000 - 1)).toEqual([E_TO_BUFFER])
+    expect(lockedAt(eFirst, 9000)).toEqual([A_TO_BUFFER])
   })
 
   it('locks routes without a common tile independently', () => {
@@ -205,6 +252,24 @@ describe('locking a route', () => {
   it('does not lock for the substitute signal', () => {
     const state = run([[SZ_A, 0]])
     expect(lockedAt(state, 5000)).toEqual([])
+  })
+
+  it('does not replace a locked route with another one over the same tiles', () => {
+    const copies = routes.routes
+      .filter(route => route.name === '<A -> B -> D)')
+      .map(route => ({ ...route, name: 'A to D again' }))
+    expect(copies).toHaveLength(1)
+    const twice = buildSrkTopology(layout, {
+      ...routes,
+      routes: [...routes.routes, ...copies]
+    })
+    const state = advance(
+      pressTile(initialSrkState(), twice, GREEN_A, 0),
+      twice,
+      5000
+    )
+    expect([...state.lockedRoutes]).toEqual([A_TO_D])
+    expect(nextDueAt(state)).toBeUndefined()
   })
 })
 

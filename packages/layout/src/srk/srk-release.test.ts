@@ -160,4 +160,40 @@ describe('releasing a route', () => {
     expect(state.notice).toBeUndefined()
     expect(state.turnoutsArriveAt.size).toBe(1)
   })
+
+  it('releases a route with two signals by the button of any of them, turning every lamp off', () => {
+    const steps = [
+      [GREEN_D, 0],
+      [GREEN_A, 200],
+      [GREEN_A, 5000],
+      [GREEN_D, 5100]
+    ] as const
+    for (const release of [RELEASE_A, RELEASE_D]) {
+      const state = run([...steps, [release, 7000]])
+      expect(state.lockedRoutes.size).toBe(0)
+      expect(state.lamps.size).toBe(0)
+    }
+  })
+
+  it('refuses the button of the second signal while the first still shows proceed', () => {
+    const state = run([
+      [GREEN_D, 0],
+      [GREEN_A, 200],
+      [RELEASE_D, 5000]
+    ])
+    expect([...state.lockedRoutes]).toEqual([A_TO_F])
+    expect(state.notice).toBe('Signals A, D do not show stop yet')
+  })
+
+  it('releases the route that replaced a shorter one as a whole', () => {
+    const state = run([
+      [GREEN_A, 0],
+      [GREEN_D, 2000],
+      [GREEN_A, 5000],
+      [GREEN_D, 5100],
+      [RELEASE_D, 7000]
+    ])
+    expect(state.lockedRoutes.size).toBe(0)
+    expect(state.lamps.size).toBe(0)
+  })
 })
