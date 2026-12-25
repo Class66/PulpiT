@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import type { Cell } from '../desk-layout/desk-layout.ts'
+import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import type { Srk } from './srk-engine.ts'
 import {
   createStableTileStates,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SrkCommand, SrkRoute } from '@pulpit/layout/srk/srk-topology.ts'
+import type { SrkCommand, SrkRoute } from './srk/srk-topology.ts'
 import {
   connectSemafor,
   fetchSemaforConfig,

@@ -5,7 +5,7 @@ import {
   type DeskTile
 } from './desk-layout.ts'
 
-// How the symbols of desk tiles name each other; shared by the desk rules and the SRK module.
+// How the symbols of desk tiles name each other; shared by the desk rules and the desk app's SRK module.
 
 export type Axis = 'horizontal' | 'vertical'
 

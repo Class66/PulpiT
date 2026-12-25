@@ -6,14 +6,13 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 ## Layout
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
-- `apps/desk` (control desk) - operates the server's desk (`GET /api/layout`) through the SRK module, without the symbols of main signals (designer only). Turnouts are only simulated, nothing goes to the z21 yet; signal aspects go to SemafoR over HTTP (`.claude/reference/semafor.md`). `apps/designer` (layout designer) - desk editor, described
+- `apps/desk` (control desk) - operates the server's desk (`GET /api/layout`) through the SRK module (`apps/desk/src/srk`: the interlocking that operates the desk, no UI; rules in `.claude/reference/srk.md`), without the symbols of main signals (designer only). Turnouts are only simulated, nothing goes to the z21 yet; signal aspects go to SemafoR over HTTP (`.claude/reference/semafor.md`). `apps/designer` (layout designer) - desk editor, described
   per `.claude/reference/desk-designer.md`; the tile gallery is under Options → Tile gallery. It also records routes
   (route editor, described in `.claude/reference/route-editor.md`).
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
-  the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the SRK
-  module (`src/srk`: the interlocking that operates the desk, no UI; rules in `.claude/reference/srk.md`), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
+  the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
   apps build their screens from it, no raw controls).
 - `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 

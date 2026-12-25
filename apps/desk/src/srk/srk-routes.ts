@@ -1,4 +1,4 @@
-import { positionOf } from '../tile/turnout-position.ts'
+import { positionOf } from '@pulpit/layout/tile/turnout-position.ts'
 import { ROUTE_LOCK_DELAY_MS, type SrkState } from './srk-state.ts'
 import type { SrkCommand, SrkRoute, SrkTopology } from './srk-topology.ts'
 

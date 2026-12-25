@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Cell } from '../desk-layout/desk-layout.ts'
+import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { pressTile } from './srk-commands.ts'
 import { initialSrkState, SIGNAL_DELAY_MS, type SrkState } from './srk-state.ts'
 import { srkTileStates } from './srk-tile-states.ts'

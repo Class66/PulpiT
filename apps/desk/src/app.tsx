@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import type { DeskLayout } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import type { DeskWithRoutesResult } from '@pulpit/layout/desk-routes/desk-with-routes.ts'
-import { createSrk, type Srk } from '@pulpit/layout/srk/srk-engine.ts'
-import { buildSrkTopology } from '@pulpit/layout/srk/srk-topology.ts'
 import { Alert } from '@pulpit/layout/ui/alert/alert.tsx'
 import { ErrorList } from '@pulpit/layout/ui/error-list/error-list.tsx'
 import styles from './app.module.css'
 import { ControlDesk } from './control-desk/control-desk.tsx'
 import { DeskPage } from './desk-page/desk-page.tsx'
+import { createSrk, type Srk } from './srk/srk-engine.ts'
+import { buildSrkTopology } from './srk/srk-topology.ts'
 
 type AppProps = {
   loadServerDesk: () => Promise<DeskWithRoutesResult>

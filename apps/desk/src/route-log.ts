@@ -1,4 +1,4 @@
-import type { Srk } from '@pulpit/layout/srk/srk-engine.ts'
+import type { Srk } from './srk/srk-engine.ts'
 
 type Log = (message: string) => void
 

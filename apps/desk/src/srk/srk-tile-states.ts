@@ -2,8 +2,8 @@ import {
   turnoutRouteStates,
   type SignalMainColor,
   type TileOptions
-} from '../tile/layers.ts'
-import { positionOf } from '../tile/turnout-position.ts'
+} from '@pulpit/layout/tile/layers.ts'
+import { positionOf } from '@pulpit/layout/tile/turnout-position.ts'
 import type { SrkState } from './srk-state.ts'
 import type { SrkTopology } from './srk-topology.ts'
 
