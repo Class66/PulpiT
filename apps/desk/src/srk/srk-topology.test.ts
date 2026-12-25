@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { cellLabel } from '../desk-layout/column-label.ts'
+import { cellLabel } from '@pulpit/layout/desk-layout/column-label.ts'
 import {
   createDesk,
   placeTile,
   setSymbol,
   type DeskLayout
-} from '../desk-layout/desk-layout.ts'
+} from '@pulpit/layout/desk-layout/desk-layout.ts'
 import {
   addRoute,
   emptyRoutes,
   type DeskRoute,
   type DeskRoutes,
   type RouteSignal
-} from '../desk-routes/desk-routes.ts'
-import type { TilePresetName } from '../tile-presets/tile-presets.ts'
+} from '@pulpit/layout/desk-routes/desk-routes.ts'
+import type { TilePresetName } from '@pulpit/layout/tile-presets/tile-presets.ts'
 import {
   buildSrkTopology,
   type SrkButton,

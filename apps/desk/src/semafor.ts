@@ -1,9 +1,6 @@
-import type { Srk } from '@pulpit/layout/srk/srk-engine.ts'
-import type { SrkState } from '@pulpit/layout/srk/srk-state.ts'
-import type {
-  SrkCommand,
-  SrkTopology
-} from '@pulpit/layout/srk/srk-topology.ts'
+import type { Srk } from './srk/srk-engine.ts'
+import type { SrkState } from './srk/srk-state.ts'
+import type { SrkCommand, SrkTopology } from './srk/srk-topology.ts'
 
 export const SEMAFOR_CONFIG_URL = '/api/semafor'
 

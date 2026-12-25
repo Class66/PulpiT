@@ -33,7 +33,7 @@ a polecenia przestawienia ma wysyłać przez WebSocket (na razie zwrotnice są s
 Przebiegi (trasy pociągowe i manewrowe) nagrane w projektancie trafiają do tego samego pliku `desk-layout.json`, w
 opcjonalnym polu `routes` (edytor przebiegów w projektancie). **Save desk** zapisuje je razem z układem, a
 **Load desk** wczytuje oba. Serwer wystawia plik pod `GET /api/layout`, więc przebiegi są w tej samej odpowiedzi; pulpit
-czyta je do modułu SRK (`packages/layout/src/srk`, opis w `.claude/reference/srk.md`), który zamyka i rozwiązuje przebiegi. Plik bez pola `routes` jest poprawny i oznacza brak przebiegów. Pole `routes` ma
+czyta je do modułu SRK (`apps/desk/src/srk`, opis w `.claude/reference/srk.md`), który zamyka i rozwiązuje przebiegi. Plik bez pola `routes` jest poprawny i oznacza brak przebiegów. Pole `routes` ma
 postać (reszta pliku bez zmian):
 
 ```json

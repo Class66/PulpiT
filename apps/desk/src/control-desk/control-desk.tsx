@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
 import type { DeskLayout } from '@pulpit/layout/desk-layout/desk-layout.ts'
-import type { Srk } from '@pulpit/layout/srk/srk-engine.ts'
-import { useSrk } from '@pulpit/layout/srk/use-srk.ts'
 import { ErrorDialog } from '@pulpit/layout/ui/error-dialog/error-dialog.tsx'
 import { DeskPage } from '../desk-page/desk-page.tsx'
 import { connectRouteLog } from '../route-log.ts'
 import { connectSemafor } from '../semafor.ts'
+import type { Srk } from '../srk/srk-engine.ts'
+import { useSrk } from '../srk/use-srk.ts'
 
 type ControlDeskProps = {
   layout: DeskLayout

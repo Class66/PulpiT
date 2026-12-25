@@ -1,4 +1,4 @@
-import type { Cell } from '../desk-layout/desk-layout.ts'
+import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { pressTile } from './srk-commands.ts'
 import { initialSrkState, type SrkState } from './srk-state.ts'
 import { advance, nextDueAt } from './srk-time.ts'

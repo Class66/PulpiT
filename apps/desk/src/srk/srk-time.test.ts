@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { positionOf, TURNOUT_MOVE_MS } from '../tile/turnout-position.ts'
+import {
+  positionOf,
+  TURNOUT_MOVE_MS
+} from '@pulpit/layout/tile/turnout-position.ts'
 import { pressTile } from './srk-commands.ts'
 import {
   initialSrkState,

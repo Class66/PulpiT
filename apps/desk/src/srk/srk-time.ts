@@ -1,4 +1,4 @@
-import { settleTurnout } from '../tile/turnout-position.ts'
+import { settleTurnout } from '@pulpit/layout/tile/turnout-position.ts'
 import { lockDueRoutes, rescheduleLocks } from './srk-routes.ts'
 import { SUBSTITUTE_FLASH_MS, type SrkState } from './srk-state.ts'
 import type { SrkTopology } from './srk-topology.ts'

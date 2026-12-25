@@ -1,11 +1,11 @@
-import { cellLabel } from '../desk-layout/column-label.ts'
+import { cellLabel } from '@pulpit/layout/desk-layout/column-label.ts'
 import {
   cellKey,
   tileAt,
   tileLayers,
   type DeskLayout,
   type DeskTile
-} from '../desk-layout/desk-layout.ts'
+} from '@pulpit/layout/desk-layout/desk-layout.ts'
 import {
   afterPrefix,
   beforeSuffix,
@@ -15,13 +15,16 @@ import {
   REPEATER_PREFIX,
   SUBSTITUTE_PREFIX,
   WHITE_SUFFIX
-} from '../desk-layout/desk-symbols.ts'
-import type { DeskRoute, DeskRoutes } from '../desk-routes/desk-routes.ts'
+} from '@pulpit/layout/desk-layout/desk-symbols.ts'
+import type {
+  DeskRoute,
+  DeskRoutes
+} from '@pulpit/layout/desk-routes/desk-routes.ts'
 import {
   lockedRoute,
   type RouteTileState
-} from '../desk-routes/route-recording.ts'
-import { isTurnout } from '../tile/layers.ts'
+} from '@pulpit/layout/desk-routes/route-recording.ts'
+import { isTurnout } from '@pulpit/layout/tile/layers.ts'
 
 export type SrkSignalKind = 'main' | 'shunting'
 

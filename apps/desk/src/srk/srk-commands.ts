@@ -1,9 +1,9 @@
-import { cellKey, type Cell } from '../desk-layout/desk-layout.ts'
+import { cellKey, type Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import {
   positionOf,
   pressTurnout,
   TURNOUT_MOVE_MS
-} from '../tile/turnout-position.ts'
+} from '@pulpit/layout/tile/turnout-position.ts'
 import {
   hasRouteFor,
   lockedRouteAt,

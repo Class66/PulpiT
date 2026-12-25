@@ -1,4 +1,4 @@
-import type { TurnoutPositions } from '../tile/turnout-position.ts'
+import type { TurnoutPositions } from '@pulpit/layout/tile/turnout-position.ts'
 import type { SrkCommand } from './srk-topology.ts'
 
 // A command changes what its signal shows only after this long; a press within it takes the command back.

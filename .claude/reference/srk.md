@@ -1,7 +1,7 @@
 # SRK module: operating the desk in the desk app
 
 The SRK module (Polish *sterowanie ruchem kolejowym*, an interlocking) is an independent module, plain TypeScript
-without UI, in `packages/layout/src/srk/`. It operates the desk from the layout and its routes (route editor,
+without UI, in `apps/desk/src/srk/`. It operates the desk from the layout and its routes (route editor,
 `.claude/reference/route-editor.md`): buttons, signals (shown after 1 s), locking and releasing routes. The desk app
 (`apps/desk`) uses it; the designer does not. The UI is in English, like the rest of both apps.
 
@@ -122,7 +122,7 @@ The core has no React and no DOM; time comes in as `now`, so the tests need no t
 | `srk-engine.ts` | `createSrk(topology, clock)`: holds the state and the topology, `press`, `getState`, `subscribe`; one timer for the next due time; the clock `{ now, setTimer }` is injected (`setTimer` returns the function that cancels the call); timers run only while someone subscribes (safe in StrictMode) |
 | `use-srk.ts` | `useSrk(srk)`: React adapter (`useSyncExternalStore`) of an engine that `app.tsx` creates when the desk loads |
 
-Reused: `desk-layout/desk-symbols.ts` (the prefixes `Sz`, `Sp`, `Z`, `m`, `releaseSymbolFor`, `mainSignalButtons`,
+Reused (from `@pulpit/layout`): `desk-layout/desk-symbols.ts` (the prefixes `Sz`, `Sp`, `Z`, `m`, `releaseSymbolFor`, `mainSignalButtons`,
 `mainSignalsBeside`, `routeAxis`, `hasButtonColour`), `desk-routes/route-recording.ts` (`lockedRoute`),
 `tile/layers.ts` (`isTurnout`, `turnoutRouteStates`), `tile/turnout-position.ts` (`TURNOUT_MOVE_MS`, `positionOf`,
 `pressTurnout`, `settleTurnout`, shared with the designer's `useTurnout(s)`), `desk-routes/desk-with-routes.ts`

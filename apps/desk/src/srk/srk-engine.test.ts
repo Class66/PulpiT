@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { Cell } from '../desk-layout/desk-layout.ts'
-import { positionOf, TURNOUT_MOVE_MS } from '../tile/turnout-position.ts'
+import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import {
+  positionOf,
+  TURNOUT_MOVE_MS
+} from '@pulpit/layout/tile/turnout-position.ts'
 import {
   createSrk,
   systemClock,

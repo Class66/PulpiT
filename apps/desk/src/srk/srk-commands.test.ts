@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { TURNOUT_MOVE_MS } from '../tile/turnout-position.ts'
-import type { Cell } from '../desk-layout/desk-layout.ts'
+import { TURNOUT_MOVE_MS } from '@pulpit/layout/tile/turnout-position.ts'
+import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import { pressTile } from './srk-commands.ts'
 import { initialSrkState, SIGNAL_DELAY_MS } from './srk-state.ts'
 import { advance } from './srk-time.ts'
