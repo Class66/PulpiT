@@ -3,6 +3,9 @@ import {
   HTTP_PORT,
   LAYOUT_FILE,
   PULSE_MS,
+  SEMAFOR_FILE,
+  SEMAFOR_IP,
+  SEMAFOR_PORT,
   TURNOUTS,
   Z21_IP,
   Z21_PORT
@@ -23,7 +26,11 @@ const turnouts = createTurnouts({
 const server = createWebServer({
   turnouts,
   config: { z21Ip: Z21_IP, turnouts: TURNOUTS },
-  layoutFile: LAYOUT_FILE
+  layoutFile: LAYOUT_FILE,
+  semafor: {
+    url: `http://${SEMAFOR_IP}:${SEMAFOR_PORT}`,
+    file: SEMAFOR_FILE
+  }
 })
 
 // Fill in z21State at startup instead of leaving it 'unknown'.
@@ -33,6 +40,7 @@ z21.start()
 server.listen(HTTP_PORT, () => {
   console.log(`Steering panel: http://localhost:${HTTP_PORT}`)
   console.log(`z21: ${Z21_IP}:${Z21_PORT}`)
+  console.log(`SemafoR: http://${SEMAFOR_IP}:${SEMAFOR_PORT}`)
 })
 
 function shutdown() {

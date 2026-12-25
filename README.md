@@ -79,6 +79,70 @@ Settings are kept in the `.env` file (one-time setup on each computer):
 > If a motor does not reach its end position, increase `PULSE_MS` (e.g. from `1000` to `1500`). If a motor
 > gets hot, decrease it. It is the time in milliseconds for which the motor gets power after a click.
 
+### Signals (the SemafoR program on a second computer)
+
+The desk sends signal aspects to the SemafoR program, also when it runs on another computer on the same network.
+
+1. In `.env` enter the address of the computer running SemafoR, e.g.:
+
+   ```
+   SEMAFOR_IP=192.168.100.21
+   ```
+
+2. In `apps\server\data\semafor.json` assign each desk signal a SemafoR signal and its codes, e.g.:
+
+   ```json
+   "D": {
+     "semaphore": "Sm2",
+     "aspects": { "stop": "S1", "proceed": "S2", "shunting": "MS2", "substitute": "SZ" }
+   }
+   ```
+
+   - `D` is the signal's name on the desk (the symbol of the green button beside a main signal, or the symbol of a
+     shunting signal),
+   - `Sm2` is the signal's name in SemafoR,
+   - `stop`, `proceed`, `shunting` and `substitute` are the desk aspects; `S1`, `S2`, `SZ`, `MS1`… are SemafoR's
+     codes. An aspect without a code is not sent.
+   - The shunting aspect "shunting allowed" (`Ms2`, white light) is `"shunting": "MS2"` - also on a main signal (e.g.
+     `Sm1`) that has a white lamp.
+
+   If a signal must show a different code on a particular route, add it under `routes` with the route's name from the
+   designer. List only what differs; the rest comes from `aspects`:
+
+   ```json
+   "F": {
+     "semaphore": "Sm1",
+     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+     "routes": {
+       "<F -> E -> C -> A>": { "proceed": "S2" },
+       "<F -> D -> B -> A>": { "proceed": "S10" }
+     }
+   }
+   ```
+
+   Signal `F` shows `S2` on route `<F -> E -> C -> A>`, `S10` on `<F -> D -> B -> A>`, and `S13` on any other (e.g.
+   `<F -> D -> B)`).
+
+   > **Note:** you add the route rules to `semafor.json` by hand, separately for every route on which a signal must
+   > show a different code. The designer does not create them. The route name must be exactly as in the designer
+   > (brackets, arrows and spaces included, e.g. `<F -> E -> C -> A>`); you will find the names in the route editor or
+   > in `desk-layout.json`. A route whose name does not match gets the defaults from `aspects`. After renaming a route
+   > in the designer, rename it in `semafor.json` too.
+
+   > **Important:** on a route with several signals (e.g. `<F -> E -> C -> A>`) give all its signals their aspects
+   > within 1 s or from the end (first `C`, then `F`). If you set `F` more than 1 s before `C`, the shorter route
+   > (`<F -> E -> C)`) locks and signal `F` shows the default code (`S13`) instead of the route's (`S2`).
+
+3. On the computer running SemafoR allow incoming connections on TCP port `4000` in Windows Firewall. Preferably
+   give that computer a fixed IP address (in the router).
+
+4. Check the connection: on the PulpiT computer open `http://192.168.100.21:4000/Sm1/S2` in a browser - signal `Sm1`
+   should change.
+
+When the desk opens, every mapped signal is set to stop. A real signal gets proceed or shunting only once the SRK
+module locks its route - then all signals of that route change together. On the desk the aspect lights up earlier,
+1 s after the button press. Stop and the substitute aspect reach the real signal as on the desk, 1 s after the press.
+
 ## How to run the application
 
 1. Switch on the z21 and (if you use signals) the SemafoR program
@@ -166,7 +230,7 @@ npm run dev:designer
 | z21 Start reports that LAN control is blocked   | Unlock it with the Z21 Maintenance tool according to Roco's instructions.                    |
 | A motor only twitches or does not reach the end | Increase `PULSE_MS` in `.env`.                                                               |
 | A motor gets hot                                | Decrease `PULSE_MS` in `.env`.                                                               |
-| Signals do not change                           | Start the SemafoR program before PulpiT.                                                     |
+| Signals do not change                           | Start SemafoR before PulpiT. Check `SEMAFOR_IP` in `.env`, `semafor.json` and the firewall.  |
 | Typing `npm` gives an error                     | Install NodeJS (see [Software requirements](#software-requirements)) and open a new console. |
 
 Clicking a button again before the turnout has finished moving changes nothing. Turnouts are thrown one

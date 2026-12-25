@@ -9,6 +9,8 @@ export interface WebServerOptions {
   turnouts: Pick<Turnouts, 'ids' | 'getState' | 'set' | 'on'>
   config: { z21Ip: string; turnouts: number[] }
   layoutFile: string
+  // SemafoR's address and the file mapping desk signals to it; absent = /api/semafor answers 404.
+  semafor?: { url: string; file: string }
 }
 
 // Shape is not guaranteed: every field comes from the network and must be checked.
@@ -23,7 +25,8 @@ interface ClientMessage {
 export function createWebServer({
   turnouts,
   config,
-  layoutFile
+  layoutFile,
+  semafor
 }: WebServerOptions): http.Server {
   const app = express()
   const server = http.createServer(app)
@@ -46,21 +49,41 @@ export function createWebServer({
   app.use(express.static(path.join(import.meta.dirname, '..', 'public')))
   app.get('/api/config', (_req, res) => res.json(config))
 
-  // Read on every request, so a newly saved layout shows up without a restart.
-  // Full validation happens in the panel (parseLayout); here only the JSON syntax is checked.
-  app.get('/api/layout', async (_req, res) => {
+  // Read on every request, so a newly saved file shows up without a restart.
+  // Only the JSON syntax is checked here.
+  async function sendJsonFile(
+    res: express.Response,
+    name: string,
+    file: string,
+    toBody: (json: unknown) => unknown = json => json
+  ): Promise<void> {
     try {
-      const text = await readFile(layoutFile, 'utf8')
-      res.json(JSON.parse(text))
+      res.json(toBody(JSON.parse(await readFile(file, 'utf8'))))
     } catch (e) {
       const { code, message } = e as NodeJS.ErrnoException
       if (code === 'ENOENT') {
-        res.status(404).json({ error: `Layout file not found: ${layoutFile}` })
+        res.status(404).json({ error: `${name} file not found: ${file}` })
       } else {
-        console.error('Layout:', message)
-        res.status(500).json({ error: `Invalid layout file: ${message}` })
+        console.error(`${name}:`, message)
+        res
+          .status(500)
+          .json({ error: `Invalid ${name.toLowerCase()} file: ${message}` })
       }
     }
+  }
+
+  // Full validation happens in the panel (parseLayout).
+  app.get('/api/layout', (_req, res) => sendJsonFile(res, 'Layout', layoutFile))
+
+  app.get('/api/semafor', (_req, res) => {
+    if (!semafor) {
+      res.status(404).json({ error: 'SemafoR is not configured.' })
+      return
+    }
+    void sendJsonFile(res, 'SemafoR', semafor.file, json => ({
+      url: semafor.url,
+      signals: (json as { signals?: unknown } | null)?.signals
+    }))
   })
 
   wss.on('connection', ws => {

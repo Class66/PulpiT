@@ -79,6 +79,72 @@ Ustawienia zapisuje się w pliku `.env` (jednorazowo na każdym komputerze):
 > Jeśli napęd nie dochodzi do końca, zwiększ wartość `PULSE_MS` (np. z `1000` na `1500`). Jeśli napęd się
 > grzeje, zmniejsz ją. To czas w milisekundach, przez który napęd dostaje prąd po kliknięciu.
 
+### Semafory (program SemafoR na drugim komputerze)
+
+Pulpit wysyła sygnały semaforów do programu SemafoR, także gdy działa on na innym komputerze w tej samej sieci.
+
+1. W pliku `.env` wpisz adres komputera z programem SemafoR, np.:
+
+   ```
+   SEMAFOR_IP=192.168.100.21
+   ```
+
+2. W pliku `apps\server\data\semafor.json` przypisz każdemu semaforowi z pulpitu semafor z programu SemafoR i jego
+   sygnały, np.:
+
+   ```json
+   "D": {
+     "semaphore": "Sm2",
+     "aspects": { "stop": "S1", "proceed": "S2", "shunting": "MS2", "substitute": "SZ" }
+   }
+   ```
+
+   - `D` to nazwa semafora na pulpicie (symbol zielonego przycisku obok semafora albo symbol tarczy manewrowej),
+   - `Sm2` to nazwa semafora w programie SemafoR,
+   - `stop` (stój), `proceed` (jazda), `shunting` (jazda manewrowa), `substitute` (sygnał zastępczy) to sygnały
+     pulpitu, a `S1`, `S2`, `SZ`, `MS1`… to kody sygnałów programu SemafoR. Sygnał bez kodu nie jest wysyłany.
+   - Sygnał manewrowy „jazda dozwolona" (`Ms2`, białe światło) to `"shunting": "MS2"` - także na semaforze głównym
+     (np. `Sm1`), jeśli ma białą komorę.
+
+   Jeśli w danym przebiegu semafor ma pokazywać inny sygnał, dopisz go w `routes` pod nazwą przebiegu z projektanta.
+   Wpisujesz tylko to, co się różni; reszta zostaje z `aspects`:
+
+   ```json
+   "F": {
+     "semaphore": "Sm1",
+     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+     "routes": {
+       "<F -> E -> C -> A>": { "proceed": "S2" },
+       "<F -> D -> B -> A>": { "proceed": "S10" }
+     }
+   }
+   ```
+
+   Semafor `F` pokaże `S2` w przebiegu `<F -> E -> C -> A>`, `S10` w przebiegu `<F -> D -> B -> A>`, a w każdym innym
+   (np. `<F -> D -> B)`) `S13`.
+
+   > **Uwaga:** reguły sygnałów dla przebiegów dopisujesz ręcznie w `semafor.json`, osobno dla każdego przebiegu, w
+   > którym semafor ma pokazywać inny sygnał. Projektant ich nie tworzy. Nazwa przebiegu musi być identyczna jak w
+   > projektancie (razem z nawiasami, strzałkami i spacjami, np. `<F -> E -> C -> A>`); nazwy znajdziesz w edytorze
+   > przebiegów albo w pliku `desk-layout.json`. Przebieg o nazwie, która się nie zgadza, dostaje sygnały domyślne z
+   > `aspects`. Po zmianie nazwy przebiegu w projektancie popraw ją też w `semafor.json`.
+
+   > **Ważne:** w przebiegu z kilkoma semaforami (np. `<F -> E -> C -> A>`) podaj sygnały wszystkim semaforom
+   > w ciągu 1 s albo od końca (najpierw `C`, potem `F`). Jeśli podasz sygnał na `F` więcej niż 1 s przed `C`,
+   > utwierdzi się krótszy przebieg (`<F -> E -> C)`) i semafor `F` pokaże sygnał domyślny (`S13`) zamiast sygnału
+   > przebiegu (`S2`).
+
+3. Na komputerze z programem SemafoR zezwól w Zaporze systemu Windows na połączenia przychodzące na port TCP `4000`.
+   Najlepiej ustaw temu komputerowi stały adres IP (w routerze).
+
+4. Sprawdź połączenie: na komputerze z PulpiT otwórz w przeglądarce `http://192.168.100.21:4000/Sm1/S2` - semafor
+   `Sm1` powinien pokazać sygnał.
+
+Po otwarciu pulpitu wszystkie przypisane semafory dostają sygnał „stój". Sygnał jazdy lub manewrowy prawdziwy semafor
+dostaje dopiero wtedy, gdy SRK utwierdzi (zamknie) przebieg - wtedy wszystkie semafory tego przebiegu zmieniają się
+razem. Na pulpicie kostkowym sygnał zapala się wcześniej, 1 s po naciśnięciu przycisku. „Stój" i sygnał zastępczy
+prawdziwy semafor dostaje tak jak pulpit, 1 s po naciśnięciu przycisku.
+
 ## Jak uruchomić tę aplikację
 
 1. Włącz centralę z21 i (jeśli używasz semaforów) program SemafoR
@@ -168,7 +234,7 @@ npm run dev:designer
 | z21 Start zgłasza blokadę sterowania LAN | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                         |
 | Napęd tylko drgnie albo nie dochodzi     | Zwiększ `PULSE_MS` w pliku `.env`.                                                                    |
 | Napęd się grzeje                         | Zmniejsz `PULSE_MS` w pliku `.env`.                                                                   |
-| Semafory nie zmieniają sygnałów          | Uruchom program SemafoR przed PulpiT.                                                                 |
+| Semafory nie zmieniają sygnałów          | Uruchom program SemafoR przed PulpiT. Sprawdź `SEMAFOR_IP` w `.env`, plik `semafor.json` i zaporę.    |
 | Po wpisaniu `npm` pojawia się błąd       | Zainstaluj NodeJS (patrz [Wymagane oprogramowanie](#wymagane-oprogramowanie)) i otwórz konsolę na nowo. |
 
 Kliknięcie przycisku drugi raz, zanim zwrotnica skończy się przestawiać, nic nie zmienia. Zwrotnice

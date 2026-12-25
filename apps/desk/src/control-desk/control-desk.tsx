@@ -1,10 +1,11 @@
-import { useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
 import type { DeskLayout } from '@pulpit/layout/desk-layout/desk-layout.ts'
 import type { Srk } from '@pulpit/layout/srk/srk-engine.ts'
 import { useSrk } from '@pulpit/layout/srk/use-srk.ts'
 import { ErrorDialog } from '@pulpit/layout/ui/error-dialog/error-dialog.tsx'
 import { DeskPage } from '../desk-page/desk-page.tsx'
+import { connectSemafor } from '../semafor.ts'
 
 type ControlDeskProps = {
   layout: DeskLayout
@@ -16,6 +17,9 @@ export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
   const { tileStates, notice, press } = useSrk(srk)
   const { problems } = srk.topology
   const [areProblemsShown, setAreProblemsShown] = useState(problems.length > 0)
+
+  // The real signals (SemafoR program on the LAN) follow what the desk shows.
+  useEffect(() => connectSemafor(srk), [srk])
 
   return (
     <DeskPage notice={notice}>
