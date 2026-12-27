@@ -2,12 +2,12 @@ import { EventEmitter } from 'node:events'
 import type { Z21Client } from './z21/client.ts'
 import type { Position } from './z21/protocol.ts'
 
-export interface TurnoutState {
+export type TurnoutState = {
   localState: Record<number, Position>
   z21State: Record<number, Position>
 }
 
-export interface Turnouts {
+export type Turnouts = {
   ids: number[]
   getState(): TurnoutState
   set(turnoutNumber: number, branch: boolean): void
@@ -16,14 +16,14 @@ export interface Turnouts {
   on(event: 'change', listener: (state: TurnoutState) => void): void
 }
 
-export interface TurnoutsOptions {
+export type TurnoutsOptions = {
   z21: Pick<Z21Client, 'on' | 'setOutput' | 'requestInfo'>
   ids: number[]
   pulseMs: number
   gapMs: number
 }
 
-interface Job {
+type Job = {
   turnoutNumber: number
   branch: boolean
 }
