@@ -5,6 +5,10 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+## 1.1.1 — 2026-12-27
+
+The desk app now operates the desk: signals, turnouts and recorded routes work through the new SRK module.
+
 - Desk app: operates the desk from the server (`GET /api/layout`) through the new SRK module. Turnouts throw in 1 s
   (simulated, nothing goes to the z21 yet). Signal buttons (green, white, shunting signal, substitute `Sz…`) are
   toggles; a signal changes 1 s after the press and its repeater with it; a release lamp lights up with every
