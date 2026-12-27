@@ -45,6 +45,7 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Run `npm run format` after edits.
 - After every finished implementation, before reporting, committing or pushing, run the `code-critic` subagent
   (`.claude/agents/code-critic.md`) on the change and act on its report. Skip it only for docs-only changes.
+- Declare object types with `type`, not `interface` (also in `apps/server`; no declaration merging is used anywhere).
 - Code comments are in English, short, only where intent is not obvious. User-facing docs are in Polish.
 
 ## Task Complexity

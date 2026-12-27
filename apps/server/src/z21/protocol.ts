@@ -2,7 +2,7 @@
 
 export type Position = 'A' | 'B' | 'unknown'
 
-export interface TurnoutInfo {
+export type TurnoutInfo = {
   turnoutNumber: number
   position: Position
 }

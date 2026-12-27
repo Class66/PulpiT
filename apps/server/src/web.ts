@@ -5,7 +5,7 @@ import express from 'express'
 import WebSocket, { WebSocketServer } from 'ws'
 import type { Turnouts, TurnoutState } from './turnouts.ts'
 
-export interface WebServerOptions {
+export type WebServerOptions = {
   turnouts: Pick<Turnouts, 'ids' | 'getState' | 'set' | 'on'>
   config: { z21Ip: string; turnouts: number[] }
   layoutFile: string
@@ -14,7 +14,7 @@ export interface WebServerOptions {
 }
 
 // Shape is not guaranteed: every field comes from the network and must be checked.
-interface ClientMessage {
+type ClientMessage = {
   type?: unknown
   number?: unknown
   position?: unknown

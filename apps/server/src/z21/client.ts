@@ -8,12 +8,12 @@ import {
   type TurnoutInfo
 } from './protocol.ts'
 
-export interface Z21Events {
+export type Z21Events = {
   ready: []
   turnoutInfo: [TurnoutInfo]
 }
 
-export interface Z21Client {
+export type Z21Client = {
   on<E extends keyof Z21Events>(
     event: E,
     listener: (...args: Z21Events[E]) => void
