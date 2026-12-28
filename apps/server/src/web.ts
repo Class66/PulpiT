@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises'
 import http from 'node:http'
-import path from 'node:path'
 import express from 'express'
 import WebSocket, { WebSocketServer } from 'ws'
 import type { Turnouts, TurnoutState } from './turnouts.ts'
@@ -23,7 +22,7 @@ type ClientMessage = {
   position?: unknown
 }
 
-// HTTP + WebSocket front for the panel. Pushes turnout state to every connected panel
+// HTTP + WebSocket front for the desk app. Pushes turnout state to every connected client
 // and turns valid 'set' messages into turnouts.set() calls.
 export function createWebServer({
   turnouts,
@@ -40,8 +39,7 @@ export function createWebServer({
   const stateMessage = (state: TurnoutState) =>
     JSON.stringify({ type: 'state', ...state })
 
-  // Pushes the current state to every WebSocket client that is connected and ready,
-  // so all open panels stay in sync.
+  // Pushes the current state to every WebSocket client that is connected and ready.
   turnouts.on('change', state => {
     const msg = stateMessage(state)
     for (const c of wss.clients) {
@@ -51,7 +49,6 @@ export function createWebServer({
     }
   })
 
-  app.use(express.static(path.join(import.meta.dirname, '..', 'public')))
   app.get('/api/config', (_req, res) => res.json(config))
 
   // Read on every request, so a newly saved file shows up without a restart.
@@ -77,7 +74,7 @@ export function createWebServer({
     }
   }
 
-  // Full validation happens in the panel (parseLayout).
+  // Full validation happens in the desk app (parseLayout).
   app.get('/api/layout', (_req, res) => sendJsonFile(res, 'Layout', layoutFile))
 
   // Validated by the desk app, which knows the turnouts and routes they name.

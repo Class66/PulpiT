@@ -165,18 +165,24 @@ module locks its route - then all signals of that route change together. On the 
 
 1. Switch on the z21 and (if you use signals) the SemafoR program
 
-2. Open a console window in the application folder (as in step 4 of the installation) and run:
+2. Open a console window in the application folder (as in step 4 of the installation) and start the server:
 
 ```
 npm start
 ```
 
-3. Open a web browser and go to http://localhost:3000. You will see a panel with turnout buttons.
+3. Open a second console window the same way and start the desk:
 
-4. To finish, click the console window and press **Ctrl+C**. The application first switches the motor off
-   safely, then closes.
+```
+npm run dev
+```
 
-> The console window must stay open the whole time you use the panel.
+4. Open a web browser and go to http://localhost:5173. You will see the desk (see
+   [How to operate the desk](#how-to-operate-the-desk)).
+
+5. To finish, press **Ctrl+C** in both console windows. The server first switches the motor off safely, then closes.
+
+> Both console windows must stay open the whole time you use the desk.
 
 ## How to operate the desk
 
@@ -185,7 +191,7 @@ turnouts on the layout through the z21 (see [Real turnouts](#real-turnouts)).
 
 1. Copy the `desk-layout.json` saved by the designer to `apps/server/data/desk-layout.json`.
 
-2. Run `npm start` in one console window and `npm run dev` in another, then go to http://localhost:5173
+2. Start the application and open the desk in a browser (see [How to run the application](#how-to-run-the-application)).
 
 3. A turnout button throws the points in 1 s. A button of a signal (green `A`, white `Am`, a shunting signal,
    substitute `SzA`) gives the aspect and stays pressed; press it again to set stop. A signal changes 1 s after
@@ -254,10 +260,10 @@ The button **Set default turnouts** at the top of the desk:
 
 ## Turnout numbers
 
-Turnouts 1–4 in the panel, and the `z21` numbers in `turnout.json`, are the consecutive outputs of the LS100 decoder
-(the decoder must be set to addresses 1–4). If you swap the cables of two motors on the decoder, their buttons swap
-too. The symbols of the turnouts on the desk need not match these numbers: `turnout.json` connects them. If a motor
-goes to the wrong side, swap its two wires on the decoder.
+The `z21` numbers (1–4) in `turnout.json` are the consecutive outputs of the LS100 decoder (the decoder must be set to
+addresses 1–4). If you swap the cables of two motors on the decoder, swap their numbers in `turnout.json` too. The
+symbols of the turnouts on the desk need not match these numbers: `turnout.json` connects them. If a motor goes to the
+wrong side, swap its two wires on the decoder.
 
 ## How to design the desk
 
@@ -306,8 +312,7 @@ npm run dev:designer
 Clicking a button again before the turnout has finished moving changes nothing. Turnouts are thrown one
 after another.
 
-The panel shows the last command sent to a turnout and what the command station reported. It cannot see
-where the turnout on the layout really is.
+The desk shows the position it set a turnout to. It cannot see where the turnout on the layout really is.
 
 Wire the frog polarity through the Tillig motor's contacts according to the motor's manual.
 

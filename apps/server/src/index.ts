@@ -42,7 +42,7 @@ z21.on('ready', turnouts.refresh)
 z21.start()
 
 server.listen(HTTP_PORT, () => {
-  console.log(`Steering panel: http://localhost:${HTTP_PORT}`)
+  console.log(`Server: http://localhost:${HTTP_PORT}`)
   console.log(`z21: ${Z21_IP}:${Z21_PORT}`)
   console.log(`SemafoR: http://${SEMAFOR_IP}:${SEMAFOR_PORT}`)
 })

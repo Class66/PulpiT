@@ -168,18 +168,25 @@ prawdziwy semafor dostaje tak jak pulpit, 1 s po naciśnięciu przycisku.
 
 1. Włącz centralę z21 i (jeśli używasz semaforów) program SemafoR
 
-2. Otwórz okno konsoli w folderze aplikacji (jak w punkcie 4 instalacji) i wpisz polecenie:
+2. Otwórz okno konsoli w folderze aplikacji (jak w punkcie 4 instalacji) i wpisz polecenie, które uruchamia serwer:
 
 ```
 npm start
 ```
 
-3. Otwórz przeglądarkę i wejdź na adres http://localhost:3000. Zobaczysz panel z przyciskami zwrotnic.
+3. Otwórz tak samo drugie okno konsoli i wpisz polecenie, które uruchamia pulpit:
 
-4. Żeby zakończyć, kliknij okno konsoli i naciśnij **Ctrl+C**. Aplikacja najpierw bezpiecznie wyłączy napęd,
-   potem się zamknie.
+```
+npm run dev
+```
 
-> Okno konsoli musi być otwarte przez cały czas pracy z panelem.
+4. Otwórz przeglądarkę i wejdź na adres http://localhost:5173. Zobaczysz pulpit (patrz
+   [Jak obsługiwać pulpit](#jak-obsługiwać-pulpit)).
+
+5. Żeby zakończyć, naciśnij **Ctrl+C** w obu oknach konsoli. Serwer najpierw bezpiecznie wyłączy napęd, potem się
+   zamknie.
+
+> Oba okna konsoli muszą być otwarte przez cały czas pracy z pulpitem.
 
 ## Jak obsługiwać pulpit
 
@@ -188,7 +195,7 @@ zwrotnice na makiecie przez z21 (patrz [Zwrotnice na makiecie](#zwrotnice-na-mak
 
 1. Skopiuj plik `desk-layout.json` zapisany w projektancie do `apps/server/data/desk-layout.json`.
 
-2. Uruchom `npm start` w jednym oknie konsoli i `npm run dev` w drugim, potem wejdź na http://localhost:5173
+2. Uruchom aplikację i otwórz pulpit w przeglądarce (patrz [Jak uruchomić tę aplikację](#jak-uruchomić-tę-aplikację)).
 
 3. Przycisk zwrotnicy przestawia ją w 1 s. Przycisk semafora (zielony `A`, biały `Am`, semafor manewrowy, zastępczy
    `SzA`) daje sygnał i zostaje wciśnięty; kolejne naciśnięcie ustawia „stój". Semafor zmienia się 1 s po
@@ -259,10 +266,10 @@ Przycisk **Set default turnouts** na górze pulpitu:
 
 ## Numery zwrotnic
 
-Zwrotnice 1–4 w panelu i numery `z21` w `turnout.json` to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione
-adresy 1–4). Jeśli zamienisz kable dwóch napędów na dekoderze, zamienią się też ich przyciski. Symbole zwrotnic na
-pulpicie nie muszą zgadzać się z tymi numerami: łączy je `turnout.json`. Jeśli napęd przestawia się w złą stronę,
-zamień jego dwa przewody na dekoderze.
+Numery `z21` (1–4) w `turnout.json` to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione adresy 1–4). Jeśli
+zamienisz kable dwóch napędów na dekoderze, zamień też ich numery w `turnout.json`. Symbole zwrotnic na pulpicie nie
+muszą zgadzać się z tymi numerami: łączy je `turnout.json`. Jeśli napęd przestawia się w złą stronę, zamień jego dwa
+przewody na dekoderze.
 
 ## Jak zaprojektować pulpit
 
@@ -311,8 +318,8 @@ npm run dev:designer
 Kliknięcie przycisku drugi raz, zanim zwrotnica skończy się przestawiać, nic nie zmienia. Zwrotnice
 przestawiają się po kolei, jedna po drugiej.
 
-Panel pokazuje ostatnie polecenie wysłane do zwrotnicy i to, co zgłosiła centrala. Nie widzi, w jakim
-położeniu naprawdę jest zwrotnica na makiecie.
+Pulpit pokazuje położenie, w którym sam ustawił zwrotnicę. Nie widzi, w jakim położeniu naprawdę jest zwrotnica na
+makiecie.
 
 Polaryzację krzyżownicy podłącz przez styki napędu Tillig według instrukcji napędu.
 

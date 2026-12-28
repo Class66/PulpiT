@@ -14,7 +14,6 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
   component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
   the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
   apps build their screens from it, no raw controls).
-- `apps/server/public/index.html` - the old panel, still served until the React one replaces it.
 
 Flow: the designer reads and writes desk files through the browser (Save desk / Load desk, `desk-layout.json`);
 the file is copied by hand to `apps/server/data/desk-layout.json` (`LAYOUT_FILE`). The desk app runs in a browser, which
@@ -33,7 +32,7 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - `LAN_X_SET_TURNOUT` is sent with Q=0 on purpose: every activate must be followed by a deactivate, and only one output may be active at a time. Hence the queue, with `PULSE_MS` between activate and deactivate and `GAP_MS` after it. Do not switch to Q=1 (the pulse length would stop working).
 - Debounce: only the latest click per turnout counts; a repeat of the move currently being driven is ignored.
 - Shutdown must release the active output first (`turnouts.stop`) and never exit mid-pulse.
-- `localState` is the last command sent by the panel; `z21State` is what the z21 reported. Neither measures the physical switch position.
+- `localState` is the last command sent by the server; `z21State` is what the z21 reported. Neither measures the physical switch position.
 - WebSocket input and layout files are untrusted: validate them before use.
 - A turnout tile defaults to the straight route and its button throws the points in 1 s (the timer is never in `Tile`: `useTurnout(s)` in the designer, the SRK module in the desk app): `.claude/skills/tile/layers.md` → Turnout.
 
