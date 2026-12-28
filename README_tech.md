@@ -7,11 +7,11 @@ w [README_PL.md](README_PL.md).
 
 Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pakietem:
 
-| Katalog           | Co to jest                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| `apps/server`     | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel                   |
-| `apps/desk`       | pulpit nastawczy (React): obsługuje pulpit z serwera przez moduł SRK, zwrotnice symulowane       |
-| `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek                  |
+| Katalog           | Co to jest                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `apps/server`     | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel                    |
+| `apps/desk`       | pulpit nastawczy (React): obsługuje pulpit z serwera przez SRK i przestawia zwrotnice             |
+| `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek                   |
 | `packages/layout` | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
 
 | Polecenie              | Co robi                                                                     |
@@ -28,7 +28,7 @@ Kod serwera jest w `apps/server/src/` (punkt startowy: `apps/server/src/index.ts
 
 Projektant zapisuje pulpit do pliku `desk-layout.json` (**Options → Save desk**). Plik trzeba skopiować ręcznie do
 `apps/server/data/desk-layout.json` (zmienna `LAYOUT_FILE`). Pulpit pobiera układ z serwera przez `GET /api/layout`,
-a polecenia przestawienia ma wysyłać przez WebSocket (na razie zwrotnice są symulowane w przeglądarce).
+a polecenia przestawienia zwrotnic wysyła przez WebSocket (patrz [Zwrotnice z pulpitu](#zwrotnice-z-pulpitu)).
 
 Przebiegi (trasy pociągowe i manewrowe) nagrane w projektancie trafiają do tego samego pliku `desk-layout.json`, w
 opcjonalnym polu `routes` (edytor przebiegów w projektancie). **Save desk** zapisuje je razem z układem, a
@@ -70,14 +70,16 @@ postać (reszta pliku bez zmian):
 Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik `apps/server/.env.example` jako
 `apps/server/.env` i wpisać w nim własne wartości. Zmienne ustawione w terminalu mają pierwszeństwo przed `.env`.
 
-| Zmienna       | Znaczenie                                    | Wartość domyślna      |
-| ------------- | -------------------------------------------- | --------------------- |
-| `Z21_IP`      | adres IP centrali z21                        | 192.168.0.111         |
-| `Z21_PORT`    | port UDP z21 LAN                             | 21105                 |
-| `PORT`        | port HTTP panelu                             | 3000                  |
-| `PULSE_MS`    | czas zasilania napędu po kliknięciu [ms]     | 1000                  |
-| `GAP_MS`      | przerwa między kolejnymi zwrotnicami [ms]    | 250                   |
-| `LAYOUT_FILE` | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json |
+| Zmienna               | Znaczenie                                    | Wartość domyślna         |
+| --------------------- | -------------------------------------------- | ------------------------ |
+| `Z21_IP`              | adres IP centrali z21                        | 192.168.0.111            |
+| `Z21_PORT`            | port UDP z21 LAN                             | 21105                    |
+| `PORT`                | port HTTP panelu                             | 3000                     |
+| `PULSE_MS`            | czas zasilania napędu po kliknięciu [ms]     | 1000                     |
+| `GAP_MS`              | przerwa między kolejnymi zwrotnicami [ms]    | 250                      |
+| `LAYOUT_FILE`         | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json    |
+| `TURNOUT_FILE`        | która zwrotnica z21 to która z pulpitu       | data/turnout.json        |
+| `TURNOUT_ROUTES_FILE` | które zwrotnice przestawia przebieg          | data/turnout-routes.json |
 
 Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
 wpisana w kodzie.
@@ -108,6 +110,19 @@ wpisana w kodzie.
   z21 może trzymać wyjście włączone do kolejnego polecenia dla tej samej zwrotnicy.
 - Napęd Tillig i jego styki pomocnicze wymagają osobnego, poprawnego podłączenia
   polaryzacji krzyżownicy zgodnie z instrukcją napędu.
+
+## Zwrotnice z pulpitu
+
+Zasady i format plików opisuje [.claude/reference/real-turnouts.md](.claude/reference/real-turnouts.md).
+
+- Pulpit czyta przy otwarciu `GET /api/turnouts`, `GET /api/turnout-routes` i `GET /api/config` (numery zwrotnic znane
+  serwerowi). Serwer czyta pliki przy każdym żądaniu, więc po zmianie wystarczy odświeżyć stronę.
+- Polecenia idą przez WebSocket `/ws` jako `{ "type": "set", "number": 4, "position": "A" }` (`A` - na wprost, `B` - na
+  skos) i trafiają do tej samej kolejki, co polecenia ze starego panelu.
+- Bez połączenia polecenia przepadają; pulpit łączy się ponownie co 1,5 s.
+- Przerwanie sieci bez zamknięcia połączenia TCP (np. zanik Wi-Fi) nie jest wykrywane i polecenie może dojść z
+  opóźnieniem. Dotyczy tylko pulpitu otwartego z innego urządzenia; serwer deweloperski pulpitu nasłuchuje domyślnie
+  tylko na tym komputerze.
 
 ## Adresy zwrotnic
 

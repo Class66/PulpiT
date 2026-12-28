@@ -5,9 +5,9 @@ without UI, in `apps/desk/src/srk/`. It operates the desk from the layout and it
 `.claude/reference/route-editor.md`): buttons, signals (shown after 1 s), locking and releasing routes. The desk app
 (`apps/desk`) uses it; the designer does not. The UI is in English, like the rest of both apps.
 
-Turnouts are simulated by the module (1 s, as in the designer); nothing goes to the z21 yet. The state lives in the
-browser, separately in each tab. Server and z21 are out of scope; the desk app sends the shown aspects to SemafoR
-(`.claude/reference/semafor.md`).
+Turnouts are simulated by the module (1 s, as in the designer). The state lives in the browser, separately in each
+tab. Server and z21 are out of scope: the desk app throws the real turnouts (`.claude/reference/real-turnouts.md`) and
+sends the shown aspects to SemafoR (`.claude/reference/semafor.md`).
 
 ## Terminology
 
@@ -104,6 +104,8 @@ has no release button.
   (e.g. an opposing one); a signal of the route may get the same aspect again after stop. A substitute signal on a
   `locked` tile is always refused.
 - Setting stop is always allowed.
+- `straightenTurnouts` (the desk's `Set turnouts straight` button) throws every diverging turnout back. It is refused
+  while a route is locked or a signal has a command or shows an aspect.
 - A refused press changes nothing and shows a short notice in the top bar until the next press; a press that changes
   nothing ends the previous notice. Buttons with a target are always clickable.
 
@@ -115,11 +117,11 @@ The core has no React and no DOM; time comes in as `now`, so the tests need no t
 |---|---|
 | `srk-topology.ts` | `buildSrkTopology(layout, routes)`: signals, buttons and what they do, repeaters, turnouts, routes (start signal, signals with commands, turnouts with positions, `lockedStates`) and `problems` |
 | `srk-state.ts` | state types, `initialSrkState`, `SIGNAL_DELAY_MS`, `ROUTE_LOCK_DELAY_MS`, `SUBSTITUTE_FLASH_MS` |
-| `srk-commands.ts` | `pressTile(state, topology, cell, now)`: signals, substitute, release, turnouts; refusals set `notice` |
+| `srk-commands.ts` | `pressTile(state, topology, cell, now)`: signals, substitute, release, turnouts; `straightenTurnouts(state, now)` and `straightenRefusal(state)`; refusals set `notice` |
 | `srk-routes.ts` | matching, choice between colliding routes, pending locks, locking |
 | `srk-time.ts` | `advance(state, topology, now)` applies what fell due (turnouts, signals, locks, flashing) in time order; `nextDueAt(state)` |
 | `srk-tile-states.ts` | `srkTileStates(state, topology)`: the states of the tiles the module operates (a `TileOptions` pick); `createStableTileStates` keeps the previous object of a tile that did not change, so the memoized cells of the grid do not render again |
-| `srk-engine.ts` | `createSrk(topology, clock)`: holds the state and the topology, `press`, `getState`, `subscribe`; one timer for the next due time; the clock `{ now, setTimer }` is injected (`setTimer` returns the function that cancels the call); timers run only while someone subscribes (safe in StrictMode) |
+| `srk-engine.ts` | `createSrk(topology, clock)`: holds the state and the topology, `press`, `straightenTurnouts`, `getState`, `subscribe`; one timer for the next due time; the clock `{ now, setTimer }` is injected (`setTimer` returns the function that cancels the call); timers run only while someone subscribes (safe in StrictMode) |
 | `use-srk.ts` | `useSrk(srk)`: React adapter (`useSyncExternalStore`) of an engine that `app.tsx` creates when the desk loads |
 
 Reused (from `@pulpit/layout`): `desk-layout/desk-symbols.ts` (the prefixes `Sz`, `Sp`, `Z`, `m`, `releaseSymbolFor`, `mainSignalButtons`,
@@ -130,6 +132,7 @@ Reused (from `@pulpit/layout`): `desk-layout/desk-symbols.ts` (the prefixes `Sz`
 
 `apps/desk/src/`: `server-desk.ts` returns the layout with the routes; `app.tsx` loads it and builds the topology;
 `control-desk/` holds the operated desk (`useSrk`, `DeskGrid` with `tileStates` and `onTileButtonPress`, the notice,
-the problems in `ErrorDialog`); `desk-page/` is the page shell (top bar + scrolling main).
+the problems in `ErrorDialog`, the button of the real turnouts); `turnouts/` throws the real turnouts
+(`real-turnouts.md`); `desk-page/` is the page shell (top bar + scrolling main).
 
 Tests sit next to the files; `test-fixtures/` holds a copy of the server desk (`desk-layout.json`).
