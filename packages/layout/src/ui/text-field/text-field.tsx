@@ -7,8 +7,6 @@ type TextFieldProps = {
   value: string
   maxLength?: number
   hint?: string
-  // The label beside the input, as in a toolbar; above it by default.
-  inline?: boolean
   onChange: (value: string) => void
 }
 
@@ -17,12 +15,11 @@ export function TextField({
   value,
   maxLength,
   hint,
-  inline,
   onChange
 }: TextFieldProps): ReactElement {
   const hintId = useId()
   return (
-    <label className={inline ? fieldStyles.row : styles.field}>
+    <label className={styles.field}>
       <span className={fieldStyles.label}>{label}</span>
       <input
         className={fieldStyles.control}

@@ -34,11 +34,12 @@ Change `Tile` itself only when a new preset cannot be expressed with it, and the
    and hit area. Add a case for anything new a preset relies on (e.g. a layer or colour used for the first time),
    and check that the props of each new preset are narrowed as `layers.md` requires.
 3. **Verification.** Run `npm run typecheck`, `npm test`, `npm run lint`, `npm run format`.
-   Then `npm run dev:designer` and open **Options → Tile gallery** in a browser:
-   - every new tile looks like the given graphics stacked together,
-   - changing a state or a colour swaps the graphic,
-   - a click works only over the button and only with `clickable`, and `pressed` stays after the click,
-   - a turnout starts on the straight route (`set`); a click turns both routes off for 1 s, then sets the diagonal
+   Then run `npm run dev:designer` and, in a browser, create or load a desk (the drawer needs one) and open the tile drawer (**Tiles**):
+   - every new tile looks like the given graphics stacked together and shows its preset name on hover,
+   - a tile with a place for a symbol, put on the desk, shows the symbol clear of the graphics,
+   - a turnout, put on the desk and clicked while a route is recorded (**Add route**), starts on the straight route (`set`); a click turns both routes off for 1 s, then sets the diagonal
      one; a click during that second changes nothing.
+
+   States, colours, `pressed` and hit areas of the other tiles are covered by the tests from step 2.
 4. **Report.** List the presets added or changed (name → layers) and the verification results.
    If something could not be checked, say so plainly.

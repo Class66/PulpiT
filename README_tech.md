@@ -11,7 +11,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | ----------------- | ------------------------------------------------------------------------------------------------- |
 | `apps/server`     | serwer: steruje zwrotnicami przez z21, udostępnia API i WebSocket                                 |
 | `apps/desk`       | pulpit nastawczy (React): obsługuje pulpit z serwera przez SRK i przestawia zwrotnice             |
-| `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek                   |
+| `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, szuflada z kostkami              |
 | `packages/layout` | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
 
 | Polecenie              | Co robi                                                                     |
@@ -195,8 +195,7 @@ SIL OFL 1.1 (`packages/layout/assets/fonts/`, licencja w `OFL.txt` obok). Gotowe
 [.claude/skills/tile/layers.md](.claude/skills/tile/layers.md).
 
 Wszystkie presety zobaczysz po uruchomieniu `npm run dev:designer` pod http://localhost:5174,
-w menu **Options → Tile gallery**. Galeria ma przełączniki tła, stanów przebiegu, kolorów sygnałów i klikalności
-oraz pole napisu dla wszystkich kostek; kliknięcie w przycisk go wciska.
+w szufladzie po prawej stronie pulpitu (przycisk **Tiles**, po utworzeniu lub wczytaniu pulpitu). Po najechaniu kursorem na kostkę widać nazwę presetu.
 
 ### Dodawanie kostki z asystentem AI
 
@@ -212,7 +211,7 @@ W repozytorium jest skill agenta `/tile` do tworzenia nowych kostek. Podaj mu gr
 
 Tło to `tile-teal-real.png`, chyba że podasz inne. Podawaj podstawowy wariant każdej grafiki: przebieg jako `-off.png`
 (albo bez stanu), sygnał w dowolnym kolorze, przycisk bez `-pressed` i `-locked`. Skill dodaje presety, testuje je,
-sprawdza i pokazuje w galerii. Zatrzymuje się i pyta, gdy plik nie istnieje, dwie grafiki trafiają na tę
+sprawdza i ogląda w szufladzie projektanta. Zatrzymuje się i pyta, gdy plik nie istnieje, dwie grafiki trafiają na tę
 samą warstwę albo kostka miałaby dwa przyciski (przycisk, tarcza manewrowa, przycisk zwolnienia, przycisk
 sygnału zastępczego).
 
@@ -245,7 +244,7 @@ Przykład: skośna tarcza manewrowa istnieje tylko w lewym dolnym rogu, a chcesz
    to przycisk.
 5. Uruchom `npm run typecheck` i `npm test`. Testy sprawdzają, że lista zgadza się z plikami na dysku, że
    istnieje każdy wariant stanu, koloru i wciśnięcia oraz że każdy przycisk ma obszar klikalny.
-6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w galerii.
+6. Dodaj preset z nową grafiką (`/tile dodaj …`) i sprawdź go w szufladzie projektanta.
 
 Nowy rodzaj warstwy (inny niż trzynaście z [layers.md](.claude/skills/tile/layers.md)) wymaga zmiany w samym
 komponencie `Tile`.

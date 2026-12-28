@@ -20,7 +20,6 @@ import {
   routesAfterDeskChange,
   type DeskLine
 } from '@pulpit/layout/desk-routes/routes-after-desk-change.ts'
-import { TileGallery } from '@pulpit/layout/tile-gallery/tile-gallery.tsx'
 import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import { ConfirmDialog } from '@pulpit/layout/ui/confirm-dialog/confirm-dialog.tsx'
 import { Dialog, DialogActions } from '@pulpit/layout/ui/dialog/dialog.tsx'
@@ -100,7 +99,6 @@ export function App({ storage, download }: AppProps): ReactElement {
       ? { kind: 'stored-routes-errors', errors: storedRoutes.errors }
       : undefined
   )
-  const [galleryOpen, setGalleryOpen] = useState(false)
   const [tilesOpen, setTilesOpen] = useState(true)
   const openTiles = useCallback(() => setTilesOpen(true), [])
   // The desk and the routes are saved separately: a good save of one must not hide the failure of the other.
@@ -134,7 +132,6 @@ export function App({ storage, download }: AppProps): ReactElement {
     if (nextRoutes !== routes) {
       setIsRoutesSaveFailed(!saveRoutes(storage, nextRoutes))
     }
-    setGalleryOpen(false)
   }
 
   // An edit that breaks routes is applied only after the user agrees to delete them.
@@ -207,25 +204,13 @@ export function App({ storage, download }: AppProps): ReactElement {
       onSelect: () => desk && requestSaveDesk(desk),
       disabled: !desk
     },
-    { label: 'Load desk', onSelect: requestLoadDesk, disabled: isRecording },
-    {
-      label: galleryOpen ? 'Close tile gallery' : 'Tile gallery',
-      separatorBefore: true,
-      disabled: isRecording,
-      onSelect: () => setGalleryOpen(open => !open)
-    }
+    { label: 'Load desk', onSelect: requestLoadDesk, disabled: isRecording }
   ]
 
   const closeDialog = () => setDialog(undefined)
 
   let content: ReactElement
-  if (galleryOpen) {
-    content = (
-      <div className={styles.gallery}>
-        <TileGallery />
-      </div>
-    )
-  } else if (desk && isRecording) {
+  if (desk && isRecording) {
     content = (
       <RouteDesk
         layout={desk}
@@ -266,8 +251,7 @@ export function App({ storage, download }: AppProps): ReactElement {
             : routeNotice
         }
         actions={
-          desk &&
-          !galleryOpen && (
+          desk && (
             <>
               <RouteActions
                 recordingKind={routeEditing.kind}

@@ -1,12 +1,5 @@
 /* The look shared by the form fields. */
 
-/* The label beside its control. */
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
 .label {
   font-weight: var(--font-weight-semibold);
 }

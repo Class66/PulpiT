@@ -62,12 +62,11 @@
 
 - A click flips `pressed` at once; the routes stay `off` for `TURNOUT_MOVE_MS` (1000 ms, the simulated time to
   throw the points), then show the new direction. Clicks while the points move are ignored.
-- The timer lives outside `Tile`, which stays stateless: in the hook `useTurnout()` (`use-turnout.ts`), used by the
-  parent, and in the desk app in the SRK module (`apps/desk/src/srk/`).
-- Many turnouts on one desk: `useTurnouts()` (`use-turnouts.ts`) keeps `{ pressed, moving }` by cell key (`cellKey`),
-  one timer per turnout; `press(key)`, `reset()`. The pure parts are in `turnout-position.ts`, without React (also
-  used by the SRK module): `TURNOUT_MOVE_MS`, the transitions `pressTurnout` / `settleTurnout` and `positionOf`,
-  which reads a turnout that was never thrown as straight.
+- The timer lives outside `Tile`, which stays stateless: in the designer in the hook `useTurnouts()`
+  (`use-turnouts.ts`), in the desk app in the SRK module (`apps/desk/src/srk/`).
+- `useTurnouts()` keeps `{ pressed, moving }` by cell key (`cellKey`), one timer per turnout;
+  `press(key)`, `reset()`. The pure parts are in `turnout-position.ts`, without React (also used by the SRK module):
+  `TURNOUT_MOVE_MS`, the transitions `pressTurnout` / `settleTurnout` and `positionOf`, which reads a turnout that was never thrown as straight.
 
 ## Signal colour (layers 6–8)
 
@@ -169,16 +168,13 @@ type TileProps = {
 
 - Code in `packages/layout/src/tile/`: `tile.tsx`, `tile.module.css` (also the `@font-face`), `layers.ts`, `hit-areas.ts`,
   `symbol-placement.ts`, `tile-images.ts` (graphic URLs), `resource-tile-files.ts`,
-  `turnout-position.ts` (turnout positions), `use-turnout.ts` and `use-turnouts.ts` (turnout timers). Presets are in `packages/layout/src/tile-presets/`, the gallery in
-  `packages/layout/src/tile-gallery/`: one directory per component. `tile/` must not import presets, even in tests. Export directly from the specific file; no barrel files.
+  `turnout-position.ts` (turnout positions), `use-turnouts.ts` (turnout timers). Presets are in `packages/layout/src/tile-presets/`: one directory per component. `tile/` must not import presets, even in tests. Export directly from the specific file; no barrel files.
 - `packages/layout/package.json` exports `"./*": "./src/*"`, so apps import a file by its path with the extension,
   e.g. `import { Tile } from '@pulpit/layout/tile/tile.tsx'`. Do not add an `index.ts` or a `"."` export.
 - Import the graphics with `import.meta.glob` (`eager`, `query: '?url'`, `import: 'default'`) from a relative path
   to `packages/layout/assets/tiles` (from `src/tile/` that is `../../assets/tiles`), and map file names to URLs.
 - `packages/layout` needs `react` in `peerDependencies` (the same library as in the apps).
   Do not add other dependencies without asking.
-- The gallery (`TileGallery`) shows all presets. It keeps its own state so the tile can be tested:
-  a click toggles `pressed` (on a turnout through `useTurnout`, so the points move for 1 s), switches change
-  states and colours, and a text field sets the symbol of every tile; each route switch other than `default` overrides the turnout's state of its own layer only. It is rendered by `apps/designer/src/app.tsx`.
+- The tile drawer (`apps/designer/src/tile-drawer`) shows all presets in their default state, with the name in a tooltip.
 - Other rules (CSS modules, oxfmt, braces on one-line `if`s, TypeScript, comments in English):
   `CLAUDE.md` and `.claude/rules/pulpit-frontend.md`.

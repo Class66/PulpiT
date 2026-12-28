@@ -29,7 +29,6 @@ A narrow black bar across the top with the name **PulpiT Designer** and a dropdo
 - **New desk** - opens the New desk modal.
 - **Save desk** - downloads the current desk as `desk-layout.json`.
 - **Load desk** - picks a `.json` file from disk and loads it.
-- **Tile gallery** - shows `TileGallery`. The `tile` skill checks new presets there, so it must stay reachable.
 
 **Add route** and **Add shunting route** (right side of the bar) start the route editor, a recording mode with its own
 rules, and **All routes** lists the recorded routes (Show, Rename, Delete): see `.claude/reference/route-editor.md`. The recorded routes are saved and loaded with the desk: **Save desk** adds
@@ -60,7 +59,8 @@ its routes will be replaced. Use Save desk first to keep them."). Esc and a clic
   shrinks to the strip alone, looking the same, and the strip is a button (**Show tiles**) that expands it again; the
   width chosen by resizing survives collapsing.
 - Lists every preset in `tilePresets`, in its default state (`<Tile layers={preset} />` with no state props),
-  without a visible name. Smaller thumbnails are fine.
+  without a visible name: the browser tooltip (`title`) shows it on hover. Smaller thumbnails are fine. The `tile`
+  skill checks new presets here.
 - The drawer is a catalogue: dragging a preset out never removes it, and a preset can be placed any number of times.
 
 ## Drag and drop
@@ -185,7 +185,7 @@ count), not at preset names:
   the designer passes them, the desk app does not (it passes `tileStates` and `onTileButtonPress` from the SRK module,
   `.claude/reference/srk.md`).
 - `packages/layout/src/ui/` - the UI kit shared by the designer and the desk app: `Button`, `Dialog` + `DialogActions`,
-  `ConfirmDialog`, `NumberField`, `SelectField`, `Checkbox`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`, `ActionList`, `ActionListItem`.
+  `ConfirmDialog`, `NumberField`, `TilePicker`, `DropdownMenu`, `Alert`, `ErrorList`, `ErrorDialog`, `FileInput`, `TopBar`, `RecordingIndicator`, `ActionList`, `ActionListItem`.
   One folder per component (`button/button.tsx` + `button/button.module.css`). `field.module.css` (next to `tokens.css`) is not
   a component: it holds the look the form fields share.
 - `apps/designer/src/` - screens, modals, drawer, drag and drop, persistence. Built from the UI kit.

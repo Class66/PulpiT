@@ -7,11 +7,11 @@ using a Lenz LS100 decoder. npm workspaces monorepo; commands are in [package.js
 
 - `apps/server` - z21 client, turnout queue, Express + WebSocket. Run directly by Node (type stripping, no build): only erasable syntax (no `enum`), relative imports end in `.ts`.
 - `apps/desk` (control desk) - operates the server's desk (`GET /api/layout`) through the SRK module (`apps/desk/src/srk`: the interlocking that operates the desk, no UI; rules in `.claude/reference/srk.md`), without the symbols of main signals (designer only). The real turnouts follow the desk over the WebSocket (`apps/desk/src/turnouts`, `.claude/reference/real-turnouts.md`); signal aspects go to SemafoR over HTTP (`.claude/reference/semafor.md`). `apps/designer` (layout designer) - desk editor, described
-  per `.claude/reference/desk-designer.md`; the tile gallery is under Options → Tile gallery. It also records routes
+  per `.claude/reference/desk-designer.md`. It also records routes
   (route editor, described in `.claude/reference/route-editor.md`).
 - `packages/layout` - shared code of the two apps, consumed as TS source: tile graphics (`assets/tiles`), the tile
   symbol font (`assets/fonts`, SIL OFL: keep `OFL.txt` with it), the `Tile`
-  component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`), the gallery (`src/tile-gallery`),
+  component (`src/tile`, spec in `.claude/skills/tile/layers.md`), presets (`src/tile-presets`),
   the desk format and its rules (`src/desk-layout`), the desk grid (`src/desk-grid`, editing props optional), the UI kit (`src/ui`: buttons, dialogs, fields, menu, top bar;
   apps build their screens from it, no raw controls).
 
@@ -34,7 +34,7 @@ The desk dev server (`npm run dev`) proxies to the server, so run `npm start` to
 - Shutdown must release the active output first (`turnouts.stop`) and never exit mid-pulse.
 - `localState` is the last command sent by the server; `z21State` is what the z21 reported. Neither measures the physical switch position.
 - WebSocket input and layout files are untrusted: validate them before use.
-- A turnout tile defaults to the straight route and its button throws the points in 1 s (the timer is never in `Tile`: `useTurnout(s)` in the designer, the SRK module in the desk app): `.claude/skills/tile/layers.md` → Turnout.
+- A turnout tile defaults to the straight route and its button throws the points in 1 s (the timer is never in `Tile`: `useTurnouts` in the designer, the SRK module in the desk app): `.claude/skills/tile/layers.md` → Turnout.
 
 ## Conventions
 

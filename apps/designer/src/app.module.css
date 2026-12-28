@@ -4,14 +4,10 @@
   height: 100dvh;
 }
 
-/* Scrolls the gallery; the desk scrolls in the editor's own area. */
+/* Scrolls the start screen; the desk scrolls in its own area. */
 .main {
   flex: 1;
   min-height: 0;
   overflow: auto;
   background: var(--color-page);
-}
-
-.gallery {
-  padding: var(--space-6);
 }

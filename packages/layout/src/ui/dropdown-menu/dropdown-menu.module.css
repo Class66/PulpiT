@@ -22,6 +22,12 @@
   background: var(--glass-overlay-hover);
 }
 
+.trigger:active {
+  background: var(--glass-overlay-pressed);
+  box-shadow: var(--glass-pressed);
+  transform: translateY(var(--press-offset));
+}
+
 /* Drawn inside the element, so the list does not clip it. */
 .trigger:focus-visible,
 .item:focus-visible {
@@ -46,11 +52,6 @@
   list-style: none;
 }
 
-.separator {
-  margin: var(--space-2) 0;
-  border-top: var(--border-width) solid var(--color-border);
-}
-
 .item {
   display: block;
   width: 100%;
@@ -65,6 +66,11 @@
 
 .item:hover:not(:disabled) {
   background: var(--glass-surface-hover);
+}
+
+.item:active:not(:disabled) {
+  background: var(--glass-surface-pressed);
+  box-shadow: var(--glass-pressed);
 }
 
 .item:disabled {
