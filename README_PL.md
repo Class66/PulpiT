@@ -218,7 +218,7 @@ symbol zwrotnicy na pulpicie:
 {
   "turnouts": {
     "2": { "z21": 4 },
-    "3": { "z21": 2, "throwsOnClick": false }
+    "3": { "z21": 2, "throwsOnClick": false, "default": "diverging" }
   }
 }
 ```
@@ -226,6 +226,8 @@ symbol zwrotnicy na pulpicie:
 - Zwrotnica, której nie ma w pliku, działa tylko na pulpicie.
 - Przy `"throwsOnClick": false` czarny przycisk zmienia tylko światełko na pulpicie. Napęd rusza dopiero, gdy zamknie
   się przebieg wpisany w `turnout-routes.json`. Bez tego ustawienia napęd rusza po każdym kliknięciu.
+- `"default"` to domyślne położenie zwrotnicy, `"straight"` lub `"diverging"`: pulpit pokazuje je po otwarciu, a
+  przycisk opisany niżej je ustawia. Bez tego ustawienia, i dla zwrotnicy spoza pliku, jest to `straight`.
 
 **`turnout-routes.json`** mówi, jak zamknięty przebieg ustawia zwrotnice, które na nim leżą: `straight` (na wprost) lub
 `diverging` (na skos). Nazwa przebiegu musi być dokładnie taka jak w projektancie:
@@ -238,11 +240,12 @@ symbol zwrotnicy na pulpicie:
 }
 ```
 
-Przycisk **Set turnouts straight** na górze pulpitu:
+Przycisk **Set default turnouts** na górze pulpitu:
 
 - Program nie widzi, w jakim położeniu są iglice. Naciśnij go po uruchomieniu lub odświeżeniu pulpitu: ustawia wszystkie
-  zwrotnice pulpitu na wprost i wysyła „na wprost” do każdej zmapowanej zwrotnicy na makiecie.
-- Jest odrzucany, gdy jakiś przebieg jest zamknięty albo jakiś semafor nie pokazuje „stój”.
+  zwrotnice pulpitu w położeniach domyślnych i wysyła je do każdej zmapowanej zwrotnicy na makiecie. Samo otwarcie
+  pulpitu niczego nie wysyła.
+- Jest nieaktywny, gdy jakiś przebieg jest zamknięty albo jakiś semafor nie pokazuje „stój”.
 - Napędy przestawiają się po kolei, więc przed podaniem przebiegu odczekaj ok. 5 sekund.
 - Naciskaj go tylko wtedy, gdy na zwrotnicach nie stoi pociąg: pulpit nie wie o przebiegach zamkniętych w innej karcie
   przeglądarki ani sprzed odświeżenia strony.
@@ -297,7 +300,7 @@ npm run dev:designer
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Zwrotnice nie reagują                    | Sprawdź, czy z21 jest włączona, a w pliku `.env` jest jej właściwy adres.                               |
 | Pulpit nie rusza napędem                 | Sprawdź `turnout.json`, błędy wypisane po otwarciu pulpitu i czy działa `npm start`.                    |
-| Makieta nie zgadza się z pulpitem        | Naciśnij **Set turnouts straight**.                                                                     |
+| Makieta nie zgadza się z pulpitem        | Naciśnij **Set default turnouts**.                                                                      |
 | Komputer nie łączy się z z21             | Połącz komputer z tą samą siecią co z21 (nie z siecią dla gości).                                       |
 | z21 Start zgłasza blokadę sterowania LAN | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                           |
 | Napęd tylko drgnie albo nie dochodzi     | Zwiększ `PULSE_MS` w pliku `.env`.                                                                      |

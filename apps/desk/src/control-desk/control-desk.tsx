@@ -20,7 +20,7 @@ const DISCONNECTED_NOTICE =
 
 // The desk operated through the SRK module. What cannot be operated is listed once, after loading.
 export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
-  const { tileStates, notice, press } = useSrk(srk)
+  const { tileStates, notice, press, canSetTurnouts } = useSrk(srk)
   // The real turnouts follow the desk ones.
   const turnouts = useTurnouts(srk)
   const problems = [...srk.topology.problems, ...turnouts.problems]
@@ -36,13 +36,13 @@ export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
   return (
     <DeskPage
       menu={
-        turnouts.straighten && (
+        turnouts.setDefaults && (
           <Button
             size="small"
-            disabled={turnouts.isDisconnected}
-            onClick={turnouts.straighten}
+            disabled={turnouts.isDisconnected || !canSetTurnouts}
+            onClick={turnouts.setDefaults}
           >
-            Set turnouts straight
+            Set default turnouts
           </Button>
         )
       }

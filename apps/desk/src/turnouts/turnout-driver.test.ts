@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
+import { cellKey } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import { positionOf } from '@pulpit/layout/tile/turnout-position.ts'
 import { createSrk, type SrkClock } from '../srk/srk-engine.ts'
 import { buildSrkTopology } from '../srk/srk-topology.ts'
 import { serverDesk } from '../srk/test-fixtures/server-desk.ts'
 import { parseTurnoutDrives, parseTurnoutRoutes } from './turnout-config.ts'
-import { connectTurnouts, straightenAll } from './turnout-driver.ts'
+import {
+  connectTurnouts,
+  setDefaultTurnouts,
+  showDefaultTurnouts
+} from './turnout-driver.ts'
 
 const { layout, routes } = serverDesk()
 const topology = buildSrkTopology(layout, routes)
@@ -12,7 +18,7 @@ const { drives } = parseTurnoutDrives(
     turnouts: {
       '2': { z21: 4 },
       '3': { z21: 2, throwsOnClick: false },
-      '4': { z21: 3, throwsOnClick: false },
+      '4': { z21: 3, throwsOnClick: false, default: 'diverging' },
       '5': { z21: 1 }
     }
   },
@@ -226,43 +232,73 @@ describe('connectTurnouts with routes', () => {
   })
 })
 
-describe('straightenAll', () => {
-  const ALL_STRAIGHT = [
+// Whether the desk shows the turnout diverging.
+function isDiverging(srk: ReturnType<typeof createSrk>, symbol: string) {
+  return positionOf(srk.getState().turnouts, cellKey(cellOf(symbol))).pressed
+}
+
+describe('showDefaultTurnouts', () => {
+  it('shows the default positions on the desk; a driver connected after it sends nothing', () => {
+    const { clock, pass } = fakeClock()
+    const srk = createSrk(topology, clock)
+    const send = vi.fn()
+    // Turnout 2 is thrown by a click, so a driver connected before would send its move.
+    const loadedDrives = new Map(drives).set(cellKey(cellOf('2')), {
+      address: 4,
+      throwsOnClick: true,
+      defaultPosition: 'B'
+    })
+
+    showDefaultTurnouts(srk, loadedDrives)
+    connectTurnouts(srk, { drives: loadedDrives, routeMoves }, send)
+    pass(1000)
+
+    expect(isDiverging(srk, '2')).toBe(true)
+    expect(isDiverging(srk, '4')).toBe(true)
+    expect(isDiverging(srk, '5')).toBe(false)
+    expect(send).not.toHaveBeenCalled()
+  })
+})
+
+describe('setDefaultTurnouts', () => {
+  const DEFAULTS = [
     [4, 'A'],
     [2, 'A'],
-    [3, 'A'],
+    [3, 'B'],
     [1, 'A']
   ]
 
-  it('sends every mapped turnout straight, also one that only a route throws', () => {
+  it('sends every mapped turnout its default, also one that only a route throws', () => {
     const { srk, send } = connected()
 
-    straightenAll(srk, drives, send)
+    setDefaultTurnouts(srk, drives, send)
 
-    expect(send.mock.calls).toEqual(ALL_STRAIGHT)
+    expect(send.mock.calls).toEqual(DEFAULTS)
   })
 
-  it('sets the desk turnouts straight, the unmapped one too', () => {
+  it('sets the desk turnouts to their defaults, the unmapped one straight', () => {
     const { srk, send, pass } = connected()
     srk.press(cellOf('1'))
     srk.press(cellOf('2'))
     pass(1000)
     send.mockClear()
 
-    straightenAll(srk, drives, send)
+    setDefaultTurnouts(srk, drives, send)
 
-    expect(
-      [...srk.getState().turnouts.values()].map(({ pressed }) => pressed)
-    ).toEqual([false, false])
+    expect(['1', '2', '4'].map(symbol => isDiverging(srk, symbol))).toEqual([
+      false,
+      false,
+      true
+    ])
     // Turnout 2 goes twice: as thrown on the desk and by the button. The server drives it once.
-    expect(send.mock.calls).toEqual([[4, 'A'], ...ALL_STRAIGHT])
+    expect(send.mock.calls).toEqual([[4, 'A'], ...DEFAULTS])
   })
 
   it('sends nothing while a signal is set and its route not locked yet', () => {
     const { srk, send } = connected()
     srk.press(buttonOf('proceed', 'A'))
 
-    straightenAll(srk, drives, send)
+    setDefaultTurnouts(srk, drives, send)
 
     expect(send).not.toHaveBeenCalled()
   })
@@ -272,7 +308,7 @@ describe('straightenAll', () => {
     srk.press(buttonOf('proceed', 'A'))
     pass(1000)
 
-    straightenAll(srk, drives, send)
+    setDefaultTurnouts(srk, drives, send)
 
     expect(send).not.toHaveBeenCalled()
   })

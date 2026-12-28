@@ -190,34 +190,42 @@ function press(
   return pressSignalButton(state, topology, button.signal, button.action, now)
 }
 
-// Why the turnouts cannot all be set straight now; undefined when they can. Not while a route is locked (the
+// Why the turnouts cannot all be set at once now; undefined when they can. Not while a route is locked (the
 // points could move under a train), nor while a signal is not at stop (its route could lock while the
 // drives still move).
-export function straightenRefusal(state: SrkState): string | undefined {
+export function setTurnoutsRefusal(state: SrkState): string | undefined {
   if (state.lockedRoutes.size > 0) {
-    return 'Turnouts cannot be set straight while a route is locked'
+    return 'Turnouts cannot be set while a route is locked'
   }
   if (state.commands.size > 0 || state.shown.size > 0) {
-    return 'Turnouts cannot be set straight while a signal is not at stop'
+    return 'Turnouts cannot be set while a signal is not at stop'
   }
   return undefined
 }
 
-// Throws every diverging turnout back to straight, those that still move included.
-// With every signal at stop no route is about to lock, so none is rescheduled.
-export function straightenTurnouts(state: SrkState, now: number): SrkState {
-  const refusal = straightenRefusal(state)
+// Throws every turnout that lies otherwise, those that still move included: diverging for those in
+// `diverging` (cell keys), straight for the rest. With every signal at stop no route is about to lock, so
+// none is rescheduled.
+export function setTurnouts(
+  state: SrkState,
+  topology: SrkTopology,
+  diverging: ReadonlySet<string>,
+  now: number
+): SrkState {
+  const refusal = setTurnoutsRefusal(state)
   if (refusal !== undefined) {
     return refuse(state, refusal)
   }
-  const diverging = [...state.turnouts].filter(([, { pressed }]) => pressed)
-  if (diverging.length === 0) {
+  const thrown = [...topology.turnouts.keys()].filter(
+    key => positionOf(state.turnouts, key).pressed !== diverging.has(key)
+  )
+  if (thrown.length === 0) {
     return ignore(state)
   }
   const turnouts = new Map(state.turnouts)
   const turnoutsArriveAt = new Map(state.turnoutsArriveAt)
-  for (const [key] of diverging) {
-    turnouts.set(key, { pressed: false, moving: true })
+  for (const key of thrown) {
+    turnouts.set(key, { pressed: diverging.has(key), moving: true })
     turnoutsArriveAt.set(key, now + TURNOUT_MOVE_MS)
   }
   return { ...state, turnouts, turnoutsArriveAt, notice: undefined }

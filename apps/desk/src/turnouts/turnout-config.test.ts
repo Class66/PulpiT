@@ -18,8 +18,8 @@ const FILE = {
   turnouts: {
     '2': { z21: 4 },
     '3': { z21: 2, throwsOnClick: false },
-    '4': { z21: 3, throwsOnClick: false },
-    '5': { z21: 1 }
+    '4': { z21: 3, throwsOnClick: false, default: 'diverging' },
+    '5': { z21: 1, default: 'straight' }
   }
 }
 
@@ -37,16 +37,22 @@ function parse(entries: unknown) {
 }
 
 describe('parseTurnoutDrives', () => {
-  it('maps the desk turnouts to z21 addresses, clicks throwing them by default', () => {
+  it('maps the desk turnouts to z21 addresses, straight and thrown by a click if not said otherwise', () => {
     const { drives, problems } = parseTurnoutDrives(FILE, turnouts, ADDRESSES)
 
     expect(problems).toEqual([])
     expect(drives).toEqual(
       new Map([
-        [keyOf('2'), { address: 4, throwsOnClick: true }],
-        [keyOf('3'), { address: 2, throwsOnClick: false }],
-        [keyOf('4'), { address: 3, throwsOnClick: false }],
-        [keyOf('5'), { address: 1, throwsOnClick: true }]
+        [keyOf('2'), { address: 4, throwsOnClick: true, defaultPosition: 'A' }],
+        [
+          keyOf('3'),
+          { address: 2, throwsOnClick: false, defaultPosition: 'A' }
+        ],
+        [
+          keyOf('4'),
+          { address: 3, throwsOnClick: false, defaultPosition: 'B' }
+        ],
+        [keyOf('5'), { address: 1, throwsOnClick: true, defaultPosition: 'A' }]
       ])
     )
   })
@@ -78,6 +84,10 @@ describe('parseTurnoutDrives', () => {
     [
       { '2': { z21: 1, throwsOnClick: 'no' } },
       'throwsOnClick of turnout 2 is neither true nor false'
+    ],
+    [
+      { '2': { z21: 1, default: 'left' } },
+      'the default of turnout 2 is neither straight nor diverging'
     ]
   ])('leaves out the entry %j', (entries, problem) => {
     const { drives, problems } = parse({ ...entries, '5': { z21: 4 } })

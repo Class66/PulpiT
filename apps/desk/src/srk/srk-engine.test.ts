@@ -98,21 +98,21 @@ describe('createSrk', () => {
     expect(timers.size).toBe(0)
   })
 
-  it('sets the turnouts straight and says whether it did', () => {
+  it('sets the turnouts and says whether it did', () => {
     const { clock, runUntil } = fakeClock()
     const srk = createSrk(TOPOLOGY, clock)
     countChanges(srk)
     srk.press(TURNOUT_1)
     runUntil(TURNOUT_MOVE_MS)
 
-    expect(srk.straightenTurnouts()).toBe(true)
+    expect(srk.setTurnouts(new Set())).toBe(true)
     expect(turnout1(srk)).toEqual({ pressed: false, moving: true })
     runUntil(2 * TURNOUT_MOVE_MS)
     expect(turnout1(srk)).toEqual({ pressed: false, moving: false })
 
     srk.press(GREEN_A)
     runUntil(5 * TURNOUT_MOVE_MS)
-    expect(srk.straightenTurnouts()).toBe(false)
+    expect(srk.setTurnouts(new Set())).toBe(false)
   })
 
   it('tells nobody about a press that changes nothing', () => {

@@ -11,6 +11,8 @@ export type TurnoutDrive = {
   address: number
   // Whether a click on the desk throws it; otherwise only a locked route does.
   throwsOnClick: boolean
+  // Where the desk shows it on load and where its button sets it.
+  defaultPosition: TurnoutPosition
 }
 
 // What a locked route sends to one z21 turnout.
@@ -80,7 +82,12 @@ export function parseTurnoutDrives(
       )
       continue
     }
-    const { z21, throwsOnClick = true } = isRecord(entry) ? entry : {}
+    const {
+      z21,
+      throwsOnClick = true,
+      default: position = 'straight'
+    } = isRecord(entry) ? entry : {}
+    const defaultPosition = POSITIONS.get(position)
     if (typeof z21 !== 'number' || !addresses.includes(z21)) {
       problems.push(
         `${FILE}: turnout ${symbol} has no z21 address known to the server (${addresses.join(', ')})`
@@ -93,10 +100,16 @@ export function parseTurnoutDrives(
       )
       continue
     }
+    if (!defaultPosition) {
+      problems.push(
+        `${FILE}: the default of turnout ${symbol} is neither straight nor diverging`
+      )
+      continue
+    }
     found.push({
       symbol,
       key: keys[0],
-      drive: { address: z21, throwsOnClick }
+      drive: { address: z21, throwsOnClick, defaultPosition }
     })
   }
 

@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { Srk } from '../srk/srk-engine.ts'
 import { fetchTurnoutSetup, type TurnoutSetup } from './turnout-config.ts'
-import { connectTurnouts, straightenAll } from './turnout-driver.ts'
+import {
+  connectTurnouts,
+  setDefaultTurnouts,
+  showDefaultTurnouts
+} from './turnout-driver.ts'
 import { openTurnoutLink, type TurnoutLink } from './turnout-link.ts'
 
 export type Turnouts = {
@@ -9,8 +13,8 @@ export type Turnouts = {
   problems: readonly string[]
   // Whether the connection that carries the moves to the server is lost.
   isDisconnected: boolean
-  // Sets all turnouts straight; undefined while the desk drives no real turnout.
-  straighten?: () => void
+  // Sets all turnouts to their default positions; undefined while the desk drives no real turnout.
+  setDefaults?: () => void
 }
 
 type Moves = Pick<TurnoutSetup, 'drives'> & Pick<TurnoutLink, 'send'>
@@ -32,6 +36,8 @@ export function useTurnouts(srk: Srk): Turnouts {
       if (setup.drives.size === 0) {
         return
       }
+      // Before the driver connects, so that showing the defaults sends nothing.
+      showDefaultTurnouts(srk, setup.drives)
       const link = openTurnoutLink(setIsDisconnected)
       const disconnect = connectTurnouts(srk, setup, link.send)
       setMoves({ drives: setup.drives, send: link.send })
@@ -49,6 +55,7 @@ export function useTurnouts(srk: Srk): Turnouts {
   return {
     problems,
     isDisconnected,
-    straighten: moves && (() => straightenAll(srk, moves.drives, moves.send))
+    setDefaults:
+      moves && (() => setDefaultTurnouts(srk, moves.drives, moves.send))
   }
 }

@@ -7,18 +7,30 @@ import type { SrkState } from '../srk/srk-state.ts'
 import type { TurnoutSetup } from './turnout-config.ts'
 import type { TurnoutLink } from './turnout-link.ts'
 
-// Sets the desk turnouts straight and, unless the desk refuses that, every mapped real turnout too: also
-// those the desk already shows straight, as nothing tells where their points lie.
-export function straightenAll(
-  srk: Pick<Srk, 'straightenTurnouts'>,
+// Sets the desk turnouts to their default positions (straight for one that is not mapped), without moving
+// anything on the layout; false when the desk refuses.
+export function showDefaultTurnouts(
+  srk: Pick<Srk, 'setTurnouts'>,
+  drives: TurnoutSetup['drives']
+): boolean {
+  const diverging = [...drives].filter(
+    ([, { defaultPosition }]) => defaultPosition === 'B'
+  )
+  return srk.setTurnouts(new Set(diverging.map(([key]) => key)))
+}
+
+// Sets the desk turnouts to their default positions and, unless the desk refuses that, every mapped real
+// turnout too: also those the desk already shows so, as nothing tells where their points lie.
+export function setDefaultTurnouts(
+  srk: Pick<Srk, 'setTurnouts'>,
   drives: TurnoutSetup['drives'],
   send: TurnoutLink['send']
 ): void {
-  if (!srk.straightenTurnouts()) {
+  if (!showDefaultTurnouts(srk, drives)) {
     return
   }
-  for (const { address } of drives.values()) {
-    send(address, 'A')
+  for (const { address, defaultPosition } of drives.values()) {
+    send(address, defaultPosition)
   }
 }
 

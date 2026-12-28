@@ -104,8 +104,9 @@ has no release button.
   (e.g. an opposing one); a signal of the route may get the same aspect again after stop. A substitute signal on a
   `locked` tile is always refused.
 - Setting stop is always allowed.
-- `straightenTurnouts` (the desk's `Set turnouts straight` button) throws every diverging turnout back. It is refused
-  while a route is locked or a signal has a command or shows an aspect.
+- `setTurnouts` throws every turnout to the given position at once (the desk app's default turnouts, on load and by
+  the `Set default turnouts` button). It is refused while a route is locked or a signal has a command or shows an
+  aspect.
 - A refused press changes nothing and shows a short notice in the top bar until the next press; a press that changes
   nothing ends the previous notice. Buttons with a target are always clickable.
 
@@ -117,11 +118,11 @@ The core has no React and no DOM; time comes in as `now`, so the tests need no t
 |---|---|
 | `srk-topology.ts` | `buildSrkTopology(layout, routes)`: signals, buttons and what they do, repeaters, turnouts, routes (start signal, signals with commands, turnouts with positions, `lockedStates`) and `problems` |
 | `srk-state.ts` | state types, `initialSrkState`, `SIGNAL_DELAY_MS`, `ROUTE_LOCK_DELAY_MS`, `SUBSTITUTE_FLASH_MS` |
-| `srk-commands.ts` | `pressTile(state, topology, cell, now)`: signals, substitute, release, turnouts; `straightenTurnouts(state, now)` and `straightenRefusal(state)`; refusals set `notice` |
+| `srk-commands.ts` | `pressTile(state, topology, cell, now)`: signals, substitute, release, turnouts; `setTurnouts(state, topology, diverging, now)` and `setTurnoutsRefusal(state)`; refusals set `notice` |
 | `srk-routes.ts` | matching, choice between colliding routes, pending locks, locking |
 | `srk-time.ts` | `advance(state, topology, now)` applies what fell due (turnouts, signals, locks, flashing) in time order; `nextDueAt(state)` |
 | `srk-tile-states.ts` | `srkTileStates(state, topology)`: the states of the tiles the module operates (a `TileOptions` pick); `createStableTileStates` keeps the previous object of a tile that did not change, so the memoized cells of the grid do not render again |
-| `srk-engine.ts` | `createSrk(topology, clock)`: holds the state and the topology, `press`, `straightenTurnouts`, `getState`, `subscribe`; one timer for the next due time; the clock `{ now, setTimer }` is injected (`setTimer` returns the function that cancels the call); timers run only while someone subscribes (safe in StrictMode) |
+| `srk-engine.ts` | `createSrk(topology, clock)`: holds the state and the topology, `press`, `setTurnouts`, `getState`, `subscribe`; one timer for the next due time; the clock `{ now, setTimer }` is injected (`setTimer` returns the function that cancels the call); timers run only while someone subscribes (safe in StrictMode) |
 | `use-srk.ts` | `useSrk(srk)`: React adapter (`useSyncExternalStore`) of an engine that `app.tsx` creates when the desk loads |
 
 Reused (from `@pulpit/layout`): `desk-layout/desk-symbols.ts` (the prefixes `Sz`, `Sp`, `Z`, `m`, `releaseSymbolFor`, `mainSignalButtons`,
