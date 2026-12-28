@@ -17,8 +17,15 @@
   background: var(--glass-overlay-hover);
 }
 
+/* It fills its cell, so it does not move. */
+.button:active:not(:disabled) {
+  background: var(--glass-overlay-pressed);
+  box-shadow: var(--glass-pressed);
+}
+
 .bare,
-.bare:hover:not(:disabled) {
+.bare:hover:not(:disabled),
+.bare:active:not(:disabled) {
   background: none;
 }
 

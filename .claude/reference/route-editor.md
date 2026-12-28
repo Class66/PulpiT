@@ -35,9 +35,9 @@ Load desk reads them, the user copies the file by hand to `apps/server/data/` an
 ### Recording mode (common)
 
 - While a route is recorded the designer does not edit: no tile can be added, removed, moved or given a symbol; the
-  tile drawer, the tile menu, the column and row menus and the + buttons are gone, and New desk, Load desk and Tile
-  gallery in **Options** are disabled. Every button except the black buttons of turnout tiles is blocked.
-- The only interactive areas are the black turnout buttons (as in the Tile gallery). A click on a tile outside them
+  tile drawer, the tile menu, the column and row menus and the + buttons are gone, and New desk and Load desk
+  in **Options** are disabled. Every button except the black buttons of turnout tiles is blocked.
+- The only interactive areas are the black turnout buttons. A click on a tile outside them
   toggles the tile between `locked` and its default state.
 - Locking adds the tile and its desk position to the route being recorded; unlocking removes it.
 - **Only the last tile of the route can be unlocked** (a click on it); a click on a locked tile elsewhere in the
@@ -56,7 +56,7 @@ Load desk reads them, the user copies the file by hand to `apps/server/data/` an
   of graphic.
 - **A locked turnout** has its black button blocked (unlock the tile first to throw it). A click on the tile while the
   points move (1 s) is ignored. A turnout without `points` is shown set straight.
-- **Turnouts are simulated while recording** (1 s timer, as in the gallery), with no commands to the z21: the designer
+- **Turnouts are simulated while recording** (1 s timer), with no commands to the z21: the designer
   never talks to the z21.
 - Signals `-top-left` / `-bottom-right` on a straight route match no direction, so they never change. The T→B
   (`-left-top`) and B→T (`-right-bottom`) rules are in the table below, but without graphics nothing matches them.

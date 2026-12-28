@@ -299,7 +299,7 @@ npm run dev:designer
 > **Uwaga:** obecnie semafory można ustawiać tylko na przebiegu poziomym lub pionowym. Aplikacja nie pozwala
 > zdefiniować semafora na przebiegu skośnym.
 
-> Wszystkie dostępne kostki zobaczysz w menu **Options → Tile gallery**.
+> Wszystkie dostępne kostki są w panelu po prawej (przycisk **Tiles**). Najedź kursorem na kostkę, a zobaczysz jej nazwę.
 
 ## Gdy coś nie działa
 

@@ -14,6 +14,9 @@ under the new version number, and they become the description of the GitHub rele
 - Server: `GET /api/turnouts` and `GET /api/turnout-routes`; new variables `TURNOUT_FILE` and `TURNOUT_ROUTES_FILE`.
 - Server: the old turnout panel at http://localhost:3000 is gone; use the desk app (`npm start` and `npm run dev`,
   http://localhost:5173). `README_tech.md` shows how to throw a turnout from a short JavaScript file.
+- Desk designer: hovering a tile in the drawer shows its name in a tooltip.
+- Desk designer: the Tile gallery is gone; the tile drawer lists every tile.
+- Both apps: buttons, menus and desk headers look pushed in while they are pressed.
 
 ## 1.1.1 — 2026-12-27
 

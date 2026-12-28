@@ -293,7 +293,7 @@ npm run dev:designer
 > **Note:** main signals can currently be placed on a horizontal or vertical route only. The application does not
 > let you define a main signal on a diagonal route.
 
-> You can see all available tiles under **Options → Tile gallery**.
+> All available tiles are in the panel on the right (**Tiles** button). Hover over a tile to see its name.
 
 ## When something does not work
 

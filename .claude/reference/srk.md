@@ -128,7 +128,7 @@ The core has no React and no DOM; time comes in as `now`, so the tests need no t
 Reused (from `@pulpit/layout`): `desk-layout/desk-symbols.ts` (the prefixes `Sz`, `Sp`, `Z`, `m`, `releaseSymbolFor`, `mainSignalButtons`,
 `mainSignalsBeside`, `routeAxis`, `hasButtonColour`), `desk-routes/route-recording.ts` (`lockedRoute`),
 `tile/layers.ts` (`isTurnout`, `turnoutRouteStates`), `tile/turnout-position.ts` (`TURNOUT_MOVE_MS`, `positionOf`,
-`pressTurnout`, `settleTurnout`, shared with the designer's `useTurnout(s)`), `desk-routes/desk-with-routes.ts`
+`pressTurnout`, `settleTurnout`, shared with the designer's `useTurnouts`), `desk-routes/desk-with-routes.ts`
 (`deskWithRoutesFromText`), the UI kit (`TopBar` with `notice`, `ErrorDialog`).
 
 `apps/desk/src/`: `server-desk.ts` returns the layout with the routes; `app.tsx` loads it and builds the topology;

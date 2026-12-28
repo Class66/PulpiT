@@ -152,7 +152,12 @@ export const TileDrawer = memo(function TileDrawer({
         style={width === null ? undefined : { width }}
       >
         {PRESET_NAMES.map(name => (
-          <figure key={name} className={styles.item} aria-label={name}>
+          <figure
+            key={name}
+            className={styles.item}
+            aria-label={name}
+            title={name}
+          >
             <div
               className={styles.handle}
               onPointerDown={event => onTilePointerDown(name, event)}

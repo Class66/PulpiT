@@ -95,8 +95,6 @@ export const BUTTON_LAYERS: readonly ButtonLayerName[] = [
   'buttonSignalSubstitute'
 ]
 
-export const BACKGROUND_FILES: readonly BackgroundFile[] =
-  resourceTileFiles['assets/tiles/background']
 export const DEFAULT_BACKGROUND: BackgroundFile = 'tile-gray.png'
 
 export type RouteState = 'off' | 'busy' | 'locked' | 'set'

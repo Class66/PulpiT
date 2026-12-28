@@ -18,6 +18,12 @@
   background: var(--glass-surface-hover);
 }
 
+.button:active:not(:disabled) {
+  background: var(--glass-surface-pressed);
+  box-shadow: var(--glass-pressed);
+  transform: translateY(var(--press-offset));
+}
+
 .button:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
@@ -45,6 +51,10 @@
   background: var(--glass-primary-hover);
 }
 
+.primary:active:not(:disabled) {
+  background: var(--glass-primary-pressed);
+}
+
 .danger {
   border-color: var(--color-danger);
   background: var(--glass-danger);
@@ -54,4 +64,8 @@
 
 .danger:hover:not(:disabled) {
   background: var(--glass-danger-hover);
+}
+
+.danger:active:not(:disabled) {
+  background: var(--glass-danger-pressed);
 }
