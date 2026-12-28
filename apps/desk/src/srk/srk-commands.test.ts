@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TURNOUT_MOVE_MS } from '@pulpit/layout/tile/turnout-position.ts'
 import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
-import { pressTile } from './srk-commands.ts'
+import { pressTile, straightenTurnouts } from './srk-commands.ts'
 import { initialSrkState, SIGNAL_DELAY_MS } from './srk-state.ts'
 import { advance } from './srk-time.ts'
 import { buildSrkTopology } from './srk-topology.ts'
@@ -24,6 +24,62 @@ const RELEASE_A: Cell = { column: 1, row: 1 }
 const GREEN_F: Cell = { column: 17, row: 3 }
 const TM1: Cell = { column: 12, row: 6 }
 const RELEASE_TM1: Cell = { column: 15, row: 7 }
+
+describe('straightenTurnouts', () => {
+  const thrown = pressTile(initialSrkState(), TOPOLOGY, TURNOUT_1, 0)
+
+  it('throws the diverging turnouts back, those that still move included', () => {
+    const state = straightenTurnouts(thrown, 500)
+
+    expect(state.turnouts.get('4,3')).toEqual({ pressed: false, moving: true })
+    expect(state.turnoutsArriveAt).toEqual(
+      new Map([['4,3', 500 + TURNOUT_MOVE_MS]])
+    )
+  })
+
+  it('changes nothing when every turnout is straight', () => {
+    const state = initialSrkState()
+
+    expect(straightenTurnouts(state, 0)).toBe(state)
+  })
+
+  it('is refused once a signal has a command', () => {
+    const state = pressTile(initialSrkState(), TOPOLOGY, GREEN_A, 0)
+
+    expect(straightenTurnouts(state, 0)).toEqual({
+      ...state,
+      notice: 'Turnouts cannot be set straight while a signal is not at stop'
+    })
+  })
+
+  it('is refused while a signal set back to stop still shows its aspect', () => {
+    const state = {
+      ...initialSrkState(),
+      shown: new Map([['A', 'substitute' as const]])
+    }
+
+    expect(straightenTurnouts(state, 0).notice).toBe(
+      'Turnouts cannot be set straight while a signal is not at stop'
+    )
+  })
+
+  it('is refused while a route is locked', () => {
+    const locked = advance(
+      pressTile(thrown, TOPOLOGY, GREEN_A, 0),
+      TOPOLOGY,
+      5000
+    )
+    expect(locked.lockedRoutes.size).toBe(1)
+    expect(locked.turnouts.get('4,3')?.pressed).toBe(true)
+
+    const state = straightenTurnouts(locked, 5000)
+
+    expect(state).toEqual({
+      ...locked,
+      notice: 'Turnouts cannot be set straight while a route is locked'
+    })
+  })
+})
 
 describe('pressTile', () => {
   it('throws a turnout at once and lets the points move for TURNOUT_MOVE_MS', () => {

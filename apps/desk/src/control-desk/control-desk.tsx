@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react'
 import { DeskGrid } from '@pulpit/layout/desk-grid/desk-grid.tsx'
 import type { DeskLayout } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import { Button } from '@pulpit/layout/ui/button/button.tsx'
 import { ErrorDialog } from '@pulpit/layout/ui/error-dialog/error-dialog.tsx'
 import { DeskPage } from '../desk-page/desk-page.tsx'
 import { connectRouteLog } from '../route-log.ts'
@@ -34,6 +35,17 @@ export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
 
   return (
     <DeskPage
+      menu={
+        turnouts.straighten && (
+          <Button
+            size="small"
+            disabled={turnouts.isDisconnected}
+            onClick={turnouts.straighten}
+          >
+            Set turnouts straight
+          </Button>
+        )
+      }
       notice={
         notice ?? (turnouts.isDisconnected ? DISCONNECTED_NOTICE : undefined)
       }

@@ -25,7 +25,8 @@ The turnout lamp on the tile and the 1 s simulated move stay exactly as they are
 - Label: `Set turnouts straight` (the UI is in English).
 - The button also puts all turnouts on the desk straight (desk turnout 1 included), so desk and layout agree. It moves
   the drives of all mapped turnouts, also 3 and 4.
-- While any route is locked the button is refused with a notice: points could move under a train.
+- While any route is locked, or any signal is not at stop, the button is refused with a notice: points could move under
+  a train.
 
 ## Config files (`apps/server/data/`)
 
@@ -121,7 +122,7 @@ Every stage ends with: tests, `npm run format`, `lint`, `typecheck`, `test`, `co
 - Known limit for stage 5: a route that locks with no connection stays locked with its drives unmoved (SemafoR still
   shows proceed); release it and set it again.
 
-### Stage 4: the button (`feat/real-turnouts-straighten`)
+### Stage 4: the button (`feat/real-turnouts-straighten`) - done 2026-12-28
 - SRK: `straightenTurnouts(state, topology, now)` in `srk-commands.ts` (refused while a route is locked; diverging
   turnouts move for `TURNOUT_MOVE_MS`; locks rescheduled) and `straightenTurnouts()` on `Srk` in `srk-engine.ts`,
   returning whether it was accepted.
@@ -130,6 +131,11 @@ Every stage ends with: tests, `npm run format`, `lint`, `typecheck`, `test`, `co
 - `desk-page.tsx`: pass a `menu` slot to `TopBar`; `control-desk.tsx`: the existing `Button`, size `small`.
 - Done when: a press sends `A` to all four addresses and the desk shows all straight; with a locked route nothing is
   sent.
+
+- Changed after review (user's decision): refused also while a signal has a command or shows an aspect, so a route
+  cannot lock right after the press. No lock is pending then, so the command reschedules none.
+- Known limits for stage 5: wait about 5 s after the button before setting a route; the button does not know about
+  routes locked in another tab or before a reload, so press it only with no train on the points.
 
 ### Stage 5: docs and layout test (`docs/real-turnouts`)
 - `README.md`, `README_PL.md`, `README_tech.md`: the button, both files, new variables, the limits.

@@ -3,7 +3,7 @@ import { createSrk, type SrkClock } from '../srk/srk-engine.ts'
 import { buildSrkTopology } from '../srk/srk-topology.ts'
 import { serverDesk } from '../srk/test-fixtures/server-desk.ts'
 import { parseTurnoutDrives, parseTurnoutRoutes } from './turnout-config.ts'
-import { connectTurnouts } from './turnout-driver.ts'
+import { connectTurnouts, straightenAll } from './turnout-driver.ts'
 
 const { layout, routes } = serverDesk()
 const topology = buildSrkTopology(layout, routes)
@@ -222,6 +222,58 @@ describe('connectTurnouts with routes', () => {
     pass(1000)
 
     expect(lockedNames(srk)).toEqual(['<A -> B -> D)'])
+    expect(send).not.toHaveBeenCalled()
+  })
+})
+
+describe('straightenAll', () => {
+  const ALL_STRAIGHT = [
+    [4, 'A'],
+    [2, 'A'],
+    [3, 'A'],
+    [1, 'A']
+  ]
+
+  it('sends every mapped turnout straight, also one that only a route throws', () => {
+    const { srk, send } = connected()
+
+    straightenAll(srk, drives, send)
+
+    expect(send.mock.calls).toEqual(ALL_STRAIGHT)
+  })
+
+  it('sets the desk turnouts straight, the unmapped one too', () => {
+    const { srk, send, pass } = connected()
+    srk.press(cellOf('1'))
+    srk.press(cellOf('2'))
+    pass(1000)
+    send.mockClear()
+
+    straightenAll(srk, drives, send)
+
+    expect(
+      [...srk.getState().turnouts.values()].map(({ pressed }) => pressed)
+    ).toEqual([false, false])
+    // Turnout 2 goes twice: as thrown on the desk and by the button. The server drives it once.
+    expect(send.mock.calls).toEqual([[4, 'A'], ...ALL_STRAIGHT])
+  })
+
+  it('sends nothing while a signal is set and its route not locked yet', () => {
+    const { srk, send } = connected()
+    srk.press(buttonOf('proceed', 'A'))
+
+    straightenAll(srk, drives, send)
+
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('sends nothing while a route is locked', () => {
+    const { srk, send, pass } = connected()
+    srk.press(buttonOf('proceed', 'A'))
+    pass(1000)
+
+    straightenAll(srk, drives, send)
+
     expect(send).not.toHaveBeenCalled()
   })
 })

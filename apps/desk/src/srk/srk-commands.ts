@@ -190,6 +190,39 @@ function press(
   return pressSignalButton(state, topology, button.signal, button.action, now)
 }
 
+// Why the turnouts cannot all be set straight now; undefined when they can. Not while a route is locked (the
+// points could move under a train), nor while a signal is not at stop (its route could lock while the
+// drives still move).
+export function straightenRefusal(state: SrkState): string | undefined {
+  if (state.lockedRoutes.size > 0) {
+    return 'Turnouts cannot be set straight while a route is locked'
+  }
+  if (state.commands.size > 0 || state.shown.size > 0) {
+    return 'Turnouts cannot be set straight while a signal is not at stop'
+  }
+  return undefined
+}
+
+// Throws every diverging turnout back to straight, those that still move included.
+// With every signal at stop no route is about to lock, so none is rescheduled.
+export function straightenTurnouts(state: SrkState, now: number): SrkState {
+  const refusal = straightenRefusal(state)
+  if (refusal !== undefined) {
+    return refuse(state, refusal)
+  }
+  const diverging = [...state.turnouts].filter(([, { pressed }]) => pressed)
+  if (diverging.length === 0) {
+    return ignore(state)
+  }
+  const turnouts = new Map(state.turnouts)
+  const turnoutsArriveAt = new Map(state.turnoutsArriveAt)
+  for (const [key] of diverging) {
+    turnouts.set(key, { pressed: false, moving: true })
+    turnoutsArriveAt.set(key, now + TURNOUT_MOVE_MS)
+  }
+  return { ...state, turnouts, turnoutsArriveAt, notice: undefined }
+}
+
 // A press of the button on the tile at `cell` at `now` (ms), on a state advanced to `now`.
 export function pressTile(
   state: SrkState,

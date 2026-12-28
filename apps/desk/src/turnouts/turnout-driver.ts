@@ -7,6 +7,21 @@ import type { SrkState } from '../srk/srk-state.ts'
 import type { TurnoutSetup } from './turnout-config.ts'
 import type { TurnoutLink } from './turnout-link.ts'
 
+// Sets the desk turnouts straight and, unless the desk refuses that, every mapped real turnout too: also
+// those the desk already shows straight, as nothing tells where their points lie.
+export function straightenAll(
+  srk: Pick<Srk, 'straightenTurnouts'>,
+  drives: TurnoutSetup['drives'],
+  send: TurnoutLink['send']
+): void {
+  if (!srk.straightenTurnouts()) {
+    return
+  }
+  for (const { address } of drives.values()) {
+    send(address, 'A')
+  }
+}
+
 // Throws the real turnouts: as the desk ones are thrown, for those that a click throws, and as a route
 // that has just locked lists them. A press the desk refused or ignored changes no position, and releasing
 // a route moves nothing. Returns the function that stops it.

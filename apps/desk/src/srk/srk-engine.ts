@@ -1,5 +1,9 @@
 import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
-import { pressTile } from './srk-commands.ts'
+import {
+  pressTile,
+  straightenRefusal,
+  straightenTurnouts
+} from './srk-commands.ts'
 import { initialSrkState, type SrkState } from './srk-state.ts'
 import { advance, nextDueAt } from './srk-time.ts'
 import type { SrkTopology } from './srk-topology.ts'
@@ -24,6 +28,8 @@ export type Srk = {
   topology: SrkTopology
   getState: () => SrkState
   press: (cell: Cell) => void
+  // Sets every turnout straight; false when refused.
+  straightenTurnouts: () => boolean
   // Time runs only while someone listens; returns the function that stops listening.
   subscribe: (listener: () => void) => () => void
 }
@@ -74,6 +80,13 @@ export function createSrk(
     press: cell => {
       const now = clock.now()
       update(pressTile(advance(state, topology, now), topology, cell, now))
+    },
+    straightenTurnouts: () => {
+      const now = clock.now()
+      const current = advance(state, topology, now)
+      const isAccepted = straightenRefusal(current) === undefined
+      update(straightenTurnouts(current, now))
+      return isAccepted
     },
     subscribe: listener => {
       listeners.add(listener)
