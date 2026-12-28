@@ -12,6 +12,8 @@ under the new version number, and they become the description of the GitHub rele
   disabled while a route is locked, a signal is not at stop or the server is not reachable. The desk opens with the
   default positions and sends nothing on load.
 - Server: `GET /api/turnouts` and `GET /api/turnout-routes`; new variables `TURNOUT_FILE` and `TURNOUT_ROUTES_FILE`.
+- Server: the old turnout panel at http://localhost:3000 is gone; use the desk app (`npm start` and `npm run dev`,
+  http://localhost:5173). `README_tech.md` shows how to throw a turnout from a short JavaScript file.
 
 ## 1.1.1 — 2026-12-27
 

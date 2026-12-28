@@ -9,7 +9,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 
 | Katalog           | Co to jest                                                                                        |
 | ----------------- | ------------------------------------------------------------------------------------------------- |
-| `apps/server`     | serwer: steruje zwrotnicami przez z21, udostępnia API, WebSocket i stary panel                    |
+| `apps/server`     | serwer: steruje zwrotnicami przez z21, udostępnia API i WebSocket                                 |
 | `apps/desk`       | pulpit nastawczy (React): obsługuje pulpit z serwera przez SRK i przestawia zwrotnice             |
 | `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, galeria kostek                   |
 | `packages/layout` | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
@@ -17,7 +17,7 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | Polecenie              | Co robi                                                                     |
 | ---------------------- | --------------------------------------------------------------------------- |
 | `npm install`          | instaluje zależności i hooki Git                                            |
-| `npm start`            | serwer i stary panel (same zwrotnice) pod http://localhost:3000             |
+| `npm start`            | serwer (API i WebSocket) pod http://localhost:3000                          |
 | `npm run dev`          | pulpit pod http://localhost:5173, wymaga `npm start`                        |
 | `npm run dev:designer` | projektant pod http://localhost:5174                                        |
 | `npm run typecheck`    | sprawdzenie typów                                                           |
@@ -74,7 +74,7 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | --------------------- | -------------------------------------------- | ------------------------ |
 | `Z21_IP`              | adres IP centrali z21                        | 192.168.0.111            |
 | `Z21_PORT`            | port UDP z21 LAN                             | 21105                    |
-| `PORT`                | port HTTP panelu                             | 3000                     |
+| `PORT`                | port HTTP serwera (pulpit oczekuje 3000)     | 3000                     |
 | `PULSE_MS`            | czas zasilania napędu po kliknięciu [ms]     | 1000                     |
 | `GAP_MS`              | przerwa między kolejnymi zwrotnicami [ms]    | 250                      |
 | `LAYOUT_FILE`         | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json    |
@@ -94,12 +94,12 @@ wpisana w kodzie.
 
 ## Sterowanie zwrotnicami
 
-- Panel wysyła `LAN_X_SET_TURNOUT` i żąda `LAN_X_GET_TURNOUT_INFO`.
-- Stan „lokalny” to ostatnie polecenie wysłane przez panel.
+- Serwer wysyła `LAN_X_SET_TURNOUT` i żąda `LAN_X_GET_TURNOUT_INFO`.
+- Stan „lokalny” to ostatnie polecenie wysłane przez serwer.
 - Stan „z21” to informacja otrzymana z centrali. Nie jest to gwarantowany pomiar
   fizycznego położenia iglic ani bezpośredni odczyt wejść R/S dekodera LS100.
 - Jedno kliknięcie wysyła jeden ciągły impuls: z21 podaje polecenie na tor bez przerwy
-  przez `PULSE_MS` (domyślnie 1000 ms), po czym panel je wyłącza (`LAN_X_SET_TURNOUT` z Q=0).
+  przez `PULSE_MS` (domyślnie 1000 ms), po czym serwer je wyłącza (`LAN_X_SET_TURNOUT` z Q=0).
   Tryb Q=0 jest celowy: w trybie z kolejką (Q=1) z21 wysyła polecenie na tor tylko 4 razy,
   więc LS100 (fabrycznie impuls ok. 0,1 s) tylko szarpie napędem, a `PULSE_MS` nic nie zmienia.
 - Jeśli napęd nie dochodzi do końca, zwiększ `PULSE_MS` (np. `PULSE_MS=1500`); jeśli się grzeje, zmniejsz.
@@ -118,17 +118,52 @@ Zasady i format plików opisuje [.claude/reference/real-turnouts.md](.claude/ref
 - Pulpit czyta przy otwarciu `GET /api/turnouts`, `GET /api/turnout-routes` i `GET /api/config` (numery zwrotnic znane
   serwerowi). Serwer czyta pliki przy każdym żądaniu, więc po zmianie wystarczy odświeżyć stronę.
 - Polecenia idą przez WebSocket `/ws` jako `{ "type": "set", "number": 4, "position": "A" }` (`A` - na wprost, `B` - na
-  skos) i trafiają do tej samej kolejki, co polecenia ze starego panelu.
+  skos) i trafiają do kolejki opisanej w [Sterowanie zwrotnicami](#sterowanie-zwrotnicami).
 - Bez połączenia polecenia przepadają; pulpit łączy się ponownie co 1,5 s.
 - Przerwanie sieci bez zamknięcia połączenia TCP (np. zanik Wi-Fi) nie jest wykrywane i polecenie może dojść z
   opóźnieniem. Dotyczy tylko pulpitu otwartego z innego urządzenia; serwer deweloperski pulpitu nasłuchuje domyślnie
   tylko na tym komputerze.
 
+### Przykład: przestawienie zwrotnicy z JavaScriptu
+
+Zwrotnicę można przestawić bez pulpitu, np. żeby sprawdzić napęd albo okablowanie. Zapisz ten kod jako `zwrotnica.mjs`
+(nie wymaga instalowania bibliotek):
+
+```js
+const [number, position] = process.argv.slice(2)
+const socket = new WebSocket('ws://localhost:3000/ws')
+
+socket.addEventListener('open', () => {
+  socket.send(JSON.stringify({ type: 'set', number: Number(number), position }))
+  socket.close()
+})
+socket.addEventListener('error', () => {
+  console.error('Brak połączenia z serwerem (npm start)')
+})
+```
+
+Przy działającym `npm start` uruchom go w drugim oknie konsoli:
+
+```
+node zwrotnica.mjs 1 B
+node zwrotnica.mjs 1 A
+```
+
+Pierwsze polecenie przestawia zwrotnicę 1 z A (na wprost) na B (na skos), drugie z B na A.
+
+- Numer to numer z21 (1–4, pole `z21` w `turnout.json`), a nie symbol zwrotnicy na pulpicie.
+- Serwer pomija bez komunikatu polecenie z nieznanym numerem albo położeniem innym niż `A` i `B` (wielkie litery).
+- Pulpit nie widzi tego przestawienia, a serwer nie sprawdza zamkniętych przebiegów. Używaj przykładu tylko wtedy, gdy
+  na zwrotnicach nie ma pociągu, a potem naciśnij na pulpicie **Set default turnouts**.
+- Po połączeniu i po każdej zmianie serwer wysyła stan wszystkich zwrotnic (zdarzenie `message`):
+  `{ "type": "state", "localState": { "1": "B", … }, "z21State": { "1": "B", … } }`. Wartości to `A`, `B` lub
+  `unknown`; co znaczą oba stany, opisuje [Sterowanie zwrotnicami](#sterowanie-zwrotnicami).
+
 ## Adresy zwrotnic
 
-### Adres zwrotnicy to numer, pod którym dekoder odbiera polecenia po torze DCC. Panel działa tak:
+### Adres zwrotnicy to numer, pod którym dekoder odbiera polecenia po torze DCC. Serwer działa tak:
 
-**1. Numer z panelu → adres w protokole z21.** Funkcja `toFadr` ([apps/server/src/z21/protocol.ts:56-59](apps/server/src/z21/protocol.ts#L56-L59)) zamienia numer 1-based, jaki widzi użytkownik, na adres 0-based, którego oczekuje z21: `FAdr = n - 1`. Zwrotnica 1 idzie jako FAdr 0, zwrotnica 2 jako FAdr 1 itd. To konwencja protokołu LAN z21, a nie coś, co wynika z sieci.
+**1. Numer zwrotnicy → adres w protokole z21.** Funkcja `toFadr` ([apps/server/src/z21/protocol.ts:56-59](apps/server/src/z21/protocol.ts#L56-L59)) zamienia numer 1-based (pole `z21` w `turnout.json`) na adres 0-based, którego oczekuje z21: `FAdr = n - 1`. Zwrotnica 1 idzie jako FAdr 0, zwrotnica 2 jako FAdr 1 itd. To konwencja protokołu LAN z21, a nie coś, co wynika z sieci.
 
 **2. Adres → pakiet DCC.** `turnoutPacket` ([apps/server/src/z21/protocol.ts:68-88](apps/server/src/z21/protocol.ts#L68-L88)) buduje komendę `0x53` (przełączenie zwrotnicy) z trzema bajtami:
 - `FAdr` w dwóch bajtach (MSB, LSB),
@@ -139,8 +174,8 @@ Zasady i format plików opisuje [.claude/reference/real-turnouts.md](.claude/ref
 
 **3. Po stronie dekodera.** W standardzie NMRA pakiet dla dekodera zwrotnicowego niesie adres 11-bitowy: 9 bitów adresu dekodera i 2 bity wyboru pary wyjść w obrębie dekodera, a bit P wybiera wyjście w parze. Jeden dekoder ma więc cztery pary wyjść, czyli cztery kolejne adresy zwrotnic, a każdy z tych adresów steruje jedną zwrotnicą (dwa wyjścia). W tej instalacji:
 - Jest jeden LS100, który steruje czterema zwrotnicami (przez cztery adaptery LA010 i cztery napędy Tillig). Każda zwrotnica jest podłączona do innej pary wyjść tego samego dekodera.
-- LS100 zajmuje grupę czterech kolejnych adresów: 1–4, 5–8, 9–12 itd. Tutaj jest ustawiony na grupę 1–4, więc zwrotnica 1 w panelu to pierwsza para wyjść, zwrotnica 4 to czwarta.
-- Numer zwrotnicy w panelu musi więc odpowiadać adresowi wyjścia LS100, do którego podłączony jest dany napęd. Zamiana kabli między wyjściami zamienia zwrotnice w panelu.
+- LS100 zajmuje grupę czterech kolejnych adresów: 1–4, 5–8, 9–12 itd. Tutaj jest ustawiony na grupę 1–4, więc zwrotnica 1 to pierwsza para wyjść, zwrotnica 4 to czwarta.
+- Numer zwrotnicy musi więc odpowiadać adresowi wyjścia LS100, do którego podłączony jest dany napęd. Zamiana kabli między wyjściami zamienia zwrotnice, które ruszają.
 - Adresy w grupie nie mogą się powtarzać w innym dekoderze. Drugi dekoder zwrotnicowy musiałby dostać inną grupę (np. 5–8).
 
 **Co to znaczy dla konfiguracji.** Zmiana listy `TURNOUTS` w [apps/server/src/config.ts:13](apps/server/src/config.ts#L13) (lista jest wpisana w kodzie, nie ma jej w `.env`) nie przeprogramowuje dekodera. Obecna lista `[1, 2, 3, 4]` wykorzystuje wszystkie wyjścia jednego LS100. Zwrotnica 5 wymaga drugiego dekodera ustawionego na grupę 5–8. Jeśli LS100 jest ustawiony na inną grupę (np. 9–12), trzeba go przeprogramować albo zmienić numery w `TURNOUTS` (np. na `[9, 10, 11, 12]`).

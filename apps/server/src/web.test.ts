@@ -88,6 +88,12 @@ describe('createWebServer', () => {
       expect(await res.json()).toEqual(CONFIG)
     })
 
+    it('serves no page of its own', async () => {
+      const res = await get('/')
+
+      expect(res.status).toBe(404)
+    })
+
     it('reads the layout file on every request', async () => {
       await writeFile(layoutFile, '{"version":1}')
       expect(await (await get('/api/layout')).json()).toEqual({ version: 1 })
