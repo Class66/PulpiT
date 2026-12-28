@@ -7,17 +7,24 @@ import { connectRouteLog } from '../route-log.ts'
 import { connectSemafor } from '../semafor.ts'
 import type { Srk } from '../srk/srk-engine.ts'
 import { useSrk } from '../srk/use-srk.ts'
+import { useTurnouts } from '../turnouts/use-turnouts.ts'
 
 type ControlDeskProps = {
   layout: DeskLayout
   srk: Srk
 }
 
+const DISCONNECTED_NOTICE =
+  'No connection to the server: real turnouts are not thrown'
+
 // The desk operated through the SRK module. What cannot be operated is listed once, after loading.
 export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
   const { tileStates, notice, press } = useSrk(srk)
-  const { problems } = srk.topology
-  const [areProblemsShown, setAreProblemsShown] = useState(problems.length > 0)
+  // The real turnouts follow the desk ones.
+  const turnouts = useTurnouts(srk)
+  const problems = [...srk.topology.problems, ...turnouts.problems]
+  // The turnout problems come later: the dialog shows again when the list grows.
+  const [dismissedCount, setDismissedCount] = useState(0)
 
   // The real signals (SemafoR program on the LAN) follow what the desk shows.
   useEffect(() => connectSemafor(srk), [srk])
@@ -26,7 +33,11 @@ export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
   useEffect(() => connectRouteLog(srk), [srk])
 
   return (
-    <DeskPage notice={notice}>
+    <DeskPage
+      notice={
+        notice ?? (turnouts.isDisconnected ? DISCONNECTED_NOTICE : undefined)
+      }
+    >
       <DeskGrid
         layout={layout}
         showHeaders
@@ -34,11 +45,11 @@ export function ControlDesk({ layout, srk }: ControlDeskProps): ReactElement {
         tileStates={tileStates}
         onTileButtonPress={press}
       />
-      {areProblemsShown && (
+      {problems.length > dismissedCount && (
         <ErrorDialog
           title="Some desk elements cannot be operated"
           errors={problems}
-          onClose={() => setAreProblemsShown(false)}
+          onClose={() => setDismissedCount(problems.length)}
         />
       )}
     </DeskPage>

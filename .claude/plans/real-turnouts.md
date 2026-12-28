@@ -95,20 +95,23 @@ drives stay where they were, so press the button; several drives move one after 
 
 Every stage ends with: tests, `npm run format`, `lint`, `typecheck`, `test`, `code-critic`, progress updated in the plan.
 
-### Stage 1: config files and server (`feat/real-turnouts-config`) - done 2026-12-28, not committed
+### Stage 1: config files and server (`feat/real-turnouts-config`) - done 2026-12-28
 - Copy this plan to `.claude/plans/real-turnouts.md`.
 - Add both JSON files. `config.ts` and `.env.example`: `TURNOUT_FILE`, `TURNOUT_ROUTES_FILE` (defaults as above).
 - `web.ts`: `GET /api/turnouts`, `GET /api/turnout-routes` through the existing `sendJsonFile`; wire in `index.ts`.
 - Tests in `web.test.ts`: content served, 404 when missing, 500 when not JSON.
 - Done when: both endpoints return the files, and an edited file shows up without a server restart.
 
-### Stage 2: click moves the drive (`feat/real-turnouts-click`)
+### Stage 2: click moves the drive (`feat/real-turnouts-click`) - done 2026-12-28
 - `turnouts/turnout-config.ts`: loads and validates against the topology; returns the config and `problems`.
   Symbols are matched against turnout tiles only: track tiles on the desk also carry the symbols 1 and 2.
 - `turnouts/turnout-link.ts`: WebSocket to `/ws` (already proxied by Vite), reconnect, connection status, `send`.
 - `turnouts/turnout-driver.ts`: `connectTurnouts(srk, config, link)` sends the clicks of `throwsOnClick` turnouts.
 - `control-desk.tsx`: start it, merge the problems, show the connection notice when there is no SRK notice.
 - Done when: a click on 2 sends z21 address 4 and on 5 address 1; clicks on 1, 3, 4 send nothing; lamps work as before.
+- Deviation: a `use-turnouts.ts` hook loads the files and ties the link to the driver, so the driver takes `send` only.
+- Open: on a network cut without a TCP close (desk over the LAN) a socket stays open and may deliver a move late, with
+  no notice. A fix needs a heartbeat in the server and the desk; the user has not decided yet.
 
 ### Stage 3: a locked route moves the drives (`feat/real-turnouts-routes`)
 - `turnout-config.ts` validates `turnout-routes.json`; `turnout-driver.ts` reacts to newly locked routes.
