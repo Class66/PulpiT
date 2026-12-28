@@ -36,6 +36,8 @@ describe('createWebServer', () => {
   let dir: string
   let layoutFile: string
   let semaforFile: string
+  let turnoutFile: string
+  let turnoutRoutesFile: string
   let host: string
   let sockets: WebSocket[]
 
@@ -45,10 +47,14 @@ describe('createWebServer', () => {
     turnouts = createFakeTurnouts()
     sockets = []
     semaforFile = path.join(dir, 'semafor.json')
+    turnoutFile = path.join(dir, 'turnout.json')
+    turnoutRoutesFile = path.join(dir, 'turnout-routes.json')
     server = createWebServer({
       turnouts,
       config: CONFIG,
       layoutFile,
+      turnoutFile,
+      turnoutRoutesFile,
       semafor: { url: SEMAFOR_URL, file: semaforFile }
     })
     server.listen(0, '127.0.0.1')
@@ -105,6 +111,37 @@ describe('createWebServer', () => {
       expect(res.status).toBe(500)
     })
 
+    describe.each([
+      ['/api/turnouts', () => turnoutFile],
+      ['/api/turnout-routes', () => turnoutRoutesFile]
+    ])('%s', (url, file) => {
+      it('reads its file on every request', async () => {
+        await writeFile(file(), '{"version":1}')
+        expect(await (await get(url)).json()).toEqual({ version: 1 })
+
+        await writeFile(file(), '{"version":2}')
+        expect(await (await get(url)).json()).toEqual({ version: 2 })
+      })
+
+      it('answers 404 when its file is missing', async () => {
+        const res = await get(url)
+
+        expect(res.status).toBe(404)
+        expect(await res.json()).toEqual({
+          error: expect.stringContaining(file())
+        })
+      })
+
+      it('answers 500 when its file is not JSON', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        await writeFile(file(), '{broken')
+
+        const res = await get(url)
+
+        expect(res.status).toBe(500)
+      })
+    })
+
     it('serves the SemafoR address with the signals from its file', async () => {
       const signals = { A: { semaphore: 'Sm1', aspects: { stop: 'S1' } } }
       await writeFile(semaforFile, JSON.stringify({ signals }))
@@ -121,7 +158,13 @@ describe('createWebServer', () => {
     })
 
     it('answers 404 when SemafoR is not configured', async () => {
-      const bare = createWebServer({ turnouts, config: CONFIG, layoutFile })
+      const bare = createWebServer({
+        turnouts,
+        config: CONFIG,
+        layoutFile,
+        turnoutFile,
+        turnoutRoutesFile
+      })
       bare.listen(0, '127.0.0.1')
       await once(bare, 'listening')
       const { port } = bare.address() as AddressInfo

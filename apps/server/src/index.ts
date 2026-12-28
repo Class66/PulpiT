@@ -6,6 +6,8 @@ import {
   SEMAFOR_FILE,
   SEMAFOR_IP,
   SEMAFOR_PORT,
+  TURNOUT_FILE,
+  TURNOUT_ROUTES_FILE,
   TURNOUTS,
   Z21_IP,
   Z21_PORT
@@ -27,6 +29,8 @@ const server = createWebServer({
   turnouts,
   config: { z21Ip: Z21_IP, turnouts: TURNOUTS },
   layoutFile: LAYOUT_FILE,
+  turnoutFile: TURNOUT_FILE,
+  turnoutRoutesFile: TURNOUT_ROUTES_FILE,
   semafor: {
     url: `http://${SEMAFOR_IP}:${SEMAFOR_PORT}`,
     file: SEMAFOR_FILE

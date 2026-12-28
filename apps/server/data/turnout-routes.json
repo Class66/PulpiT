@@ -1,0 +1,56 @@
+{
+  "routes": {
+    "<F -> E -> C)": {
+      "3": "straight",
+      "4": "diverging"
+    },
+    "<F -> E -> C -> A>": {
+      "3": "straight",
+      "4": "diverging"
+    },
+    "<A -> C -> E -> Tm3 -> buffer) shunting": {
+      "3": "straight",
+      "4": "straight"
+    },
+    "<E -> Tm3 -> buffer) shunting": {
+      "3": "straight",
+      "4": "straight"
+    },
+    "<F -> E -> C) shunting": {
+      "3": "straight",
+      "4": "diverging"
+    },
+    "<F -> Tm1 -> buffer) shunting": {
+      "3": "diverging",
+      "4": "diverging"
+    },
+    "<Tm1 -> F> shunting": {
+      "3": "diverging",
+      "4": "diverging"
+    },
+    "<E -> F> shunting": {
+      "3": "straight",
+      "4": "diverging"
+    },
+    "<Tm3 -> Tm1 -> buffer) shunting": {
+      "3": "diverging",
+      "4": "straight"
+    },
+    "<Tm3 -> E -> C -> A> shunting": {
+      "3": "straight",
+      "4": "straight"
+    },
+    "<E -> F>": {
+      "3": "straight",
+      "4": "diverging"
+    },
+    "<Tm1 -> Tm3 -> buffer)": {
+      "3": "diverging",
+      "4": "straight"
+    },
+    "<Tm3 -> E -> C) shunting": {
+      "3": "straight",
+      "4": "straight"
+    }
+  }
+}
