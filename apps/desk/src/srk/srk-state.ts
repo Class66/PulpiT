@@ -8,7 +8,7 @@ export const SUBSTITUTE_FLASH_MS = 500
 // A route locks after its signals and turnouts have matched it for this long.
 export const ROUTE_LOCK_DELAY_MS = 1000
 
-// What the SRK module knows at a moment; only pressTile and advance make a new one.
+// What the SRK module knows at a moment; only pressTile, setTurnouts and advance make a new one.
 export type SrkState = {
   // By cell key, as in the designer.
   turnouts: TurnoutPositions

@@ -19,6 +19,20 @@ export const LAYOUT_FILE = path.resolve(
   process.env.LAYOUT_FILE || 'data/desk-layout.json'
 )
 
+// Which z21 turnout each desk turnout is; relative paths are resolved against apps/server.
+export const TURNOUT_FILE = path.resolve(
+  import.meta.dirname,
+  '..',
+  process.env.TURNOUT_FILE || 'data/turnout.json'
+)
+
+// Which desk turnouts a locked route moves on the layout; relative paths are resolved against apps/server.
+export const TURNOUT_ROUTES_FILE = path.resolve(
+  import.meta.dirname,
+  '..',
+  process.env.TURNOUT_ROUTES_FILE || 'data/turnout-routes.json'
+)
+
 // SemafoR (the program that drives the signals), usually on another computer on the LAN.
 export const SEMAFOR_IP = process.env.SEMAFOR_IP || '192.168.100.21'
 export const SEMAFOR_PORT = Number(process.env.SEMAFOR_PORT || 4000)

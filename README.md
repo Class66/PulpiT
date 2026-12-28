@@ -180,8 +180,8 @@ npm start
 
 ## How to operate the desk
 
-The desk app shows the desk saved by the designer and operates it like a real signal box. Turnouts are only
-simulated for now: nothing is sent to the z21 yet.
+The desk app shows the desk saved by the designer and operates it like a real signal box. It also throws the
+turnouts on the layout through the z21 (see [Real turnouts](#real-turnouts)).
 
 1. Copy the `desk-layout.json` saved by the designer to `apps/server/data/desk-layout.json`.
 
@@ -201,13 +201,63 @@ simulated for now: nothing is sent to the z21 yet.
 > A press that is refused changes nothing and shows a short notice in the top bar. If the desk file has errors the
 > desk lists them after loading and leaves out the buttons concerned.
 
+### Real turnouts
+
+Two files in `apps\server\data` say which turnouts the desk drives. The desk reads them when it opens, so reload the
+page after a change.
+
+**`turnout.json`** says which turnout on the layout (`z21`, 1–4) each desk turnout is. The key is the symbol of the
+turnout on the desk:
+
+```json
+{
+  "turnouts": {
+    "2": { "z21": 4 },
+    "3": { "z21": 2, "throwsOnClick": false, "default": "diverging" }
+  }
+}
+```
+
+- A turnout that is not listed exists on the desk only.
+- With `"throwsOnClick": false` the black button changes only the lamp on the desk. The motor moves when a route
+  listed in `turnout-routes.json` locks. Without the setting the motor moves on every click.
+- `"default"` is the turnout's usual position, `"straight"` or `"diverging"`: the desk shows it when it opens, and
+  the button below sets it. Without the setting, and for a turnout that is not listed, it is `straight`.
+
+**`turnout-routes.json`** says how a locked route sets the turnouts that lie on it, `straight` or `diverging`. The
+route name must be exactly as in the designer:
+
+```json
+{
+  "routes": {
+    "<F -> E -> C -> A>": { "3": "straight", "4": "diverging" }
+  }
+}
+```
+
+The button **Set default turnouts** at the top of the desk:
+
+- The program cannot see where the points lie. Press it after you start or reload the desk: it sets every turnout on
+  the desk to its default position and sends that to every mapped turnout on the layout. Opening the desk alone sends
+  nothing.
+- It is disabled while a route is locked or a signal does not show stop.
+- The motors move one after another, so wait about 5 seconds before you set a route.
+- Press it only when no train stands on the turnouts: the desk does not know about routes locked in another browser
+  tab, or locked before the page was reloaded.
+
+> **Important:** when the top bar shows `No connection to the server: real turnouts are not thrown`, the motors do not
+> move, and clicks made then are not sent later. If a route locked meanwhile, release it and set it again. The signals
+> on the layout do not wait for the motors.
+
 [![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
 [![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw8)
 
 ## Turnout numbers
 
-Turnouts 1–4 in the panel are the consecutive outputs of the LS100 decoder (the decoder must be set to
-addresses 1–4). If you swap the cables of two motors on the decoder, their buttons in the panel swap too.
+Turnouts 1–4 in the panel, and the `z21` numbers in `turnout.json`, are the consecutive outputs of the LS100 decoder
+(the decoder must be set to addresses 1–4). If you swap the cables of two motors on the decoder, their buttons swap
+too. The symbols of the turnouts on the desk need not match these numbers: `turnout.json` connects them. If a motor
+goes to the wrong side, swap its two wires on the decoder.
 
 ## How to design the desk
 
@@ -244,6 +294,8 @@ npm run dev:designer
 | Problem                                         | What to do                                                                                   |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Turnouts do not respond                         | Check that the z21 is on and that `.env` holds its correct address.                          |
+| The desk does not move a motor                  | Check `turnout.json`, the errors listed when the desk opens, and that `npm start` runs.      |
+| The layout does not match the desk              | Press **Set default turnouts**.                                                              |
 | The computer cannot reach the z21               | Connect the computer to the same network as the z21 (not a guest network).                   |
 | z21 Start reports that LAN control is blocked   | Unlock it with the Z21 Maintenance tool according to Roco's instructions.                    |
 | A motor only twitches or does not reach the end | Increase `PULSE_MS` in `.env`.                                                               |

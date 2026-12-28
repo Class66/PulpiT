@@ -1,0 +1,22 @@
+{
+  "turnouts": {
+    "2": {
+      "z21": 4,
+      "default": "straight"
+    },
+    "3": {
+      "z21": 3,
+      "throwsOnClick": false,
+      "default": "straight"
+    },
+    "4": {
+      "z21": 2,
+      "throwsOnClick": false,
+      "default": "straight"
+    },
+    "5": {
+      "z21": 1,
+      "default": "straight"
+    }
+  }
+}

@@ -190,6 +190,47 @@ function press(
   return pressSignalButton(state, topology, button.signal, button.action, now)
 }
 
+// Why the turnouts cannot all be set at once now; undefined when they can. Not while a route is locked (the
+// points could move under a train), nor while a signal is not at stop (its route could lock while the
+// drives still move).
+export function setTurnoutsRefusal(state: SrkState): string | undefined {
+  if (state.lockedRoutes.size > 0) {
+    return 'Turnouts cannot be set while a route is locked'
+  }
+  if (state.commands.size > 0 || state.shown.size > 0) {
+    return 'Turnouts cannot be set while a signal is not at stop'
+  }
+  return undefined
+}
+
+// Throws every turnout that lies otherwise, those that still move included: diverging for those in
+// `diverging` (cell keys), straight for the rest. With every signal at stop no route is about to lock, so
+// none is rescheduled.
+export function setTurnouts(
+  state: SrkState,
+  topology: SrkTopology,
+  diverging: ReadonlySet<string>,
+  now: number
+): SrkState {
+  const refusal = setTurnoutsRefusal(state)
+  if (refusal !== undefined) {
+    return refuse(state, refusal)
+  }
+  const thrown = [...topology.turnouts.keys()].filter(
+    key => positionOf(state.turnouts, key).pressed !== diverging.has(key)
+  )
+  if (thrown.length === 0) {
+    return ignore(state)
+  }
+  const turnouts = new Map(state.turnouts)
+  const turnoutsArriveAt = new Map(state.turnoutsArriveAt)
+  for (const key of thrown) {
+    turnouts.set(key, { pressed: diverging.has(key), moving: true })
+    turnoutsArriveAt.set(key, now + TURNOUT_MOVE_MS)
+  }
+  return { ...state, turnouts, turnoutsArriveAt, notice: undefined }
+}
+
 // A press of the button on the tile at `cell` at `now` (ms), on a state advanced to `now`.
 export function pressTile(
   state: SrkState,

@@ -183,8 +183,8 @@ npm start
 
 ## Jak obsługiwać pulpit
 
-Pulpit (aplikacja `desk`) pokazuje pulpit zapisany w projektancie i obsługuje go jak prawdziwa nastawnia. Zwrotnice są na
-razie tylko symulowane: nic nie jest jeszcze wysyłane do z21.
+Pulpit (aplikacja `desk`) pokazuje pulpit zapisany w projektancie i obsługuje go jak prawdziwa nastawnia. Przestawia też
+zwrotnice na makiecie przez z21 (patrz [Zwrotnice na makiecie](#zwrotnice-na-makiecie)).
 
 1. Skopiuj plik `desk-layout.json` zapisany w projektancie do `apps/server/data/desk-layout.json`.
 
@@ -206,13 +206,63 @@ razie tylko symulowane: nic nie jest jeszcze wysyłane do z21.
 > Odrzucone naciśnięcie nic nie zmienia i pokazuje krótką informację na górnym pasku. Jeśli plik pulpitu ma błędy,
 > pulpit wypisze je po wczytaniu i pominie przyciski, których dotyczą.
 
+### Zwrotnice na makiecie
+
+To, które zwrotnice przestawia pulpit, ustawiasz w dwóch plikach w folderze `apps\server\data`. Pulpit czyta je przy
+otwarciu, więc po zmianie odśwież stronę.
+
+**`turnout.json`** mówi, która zwrotnica na makiecie (`z21`, 1–4) odpowiada której zwrotnicy na pulpicie. Kluczem jest
+symbol zwrotnicy na pulpicie:
+
+```json
+{
+  "turnouts": {
+    "2": { "z21": 4 },
+    "3": { "z21": 2, "throwsOnClick": false, "default": "diverging" }
+  }
+}
+```
+
+- Zwrotnica, której nie ma w pliku, działa tylko na pulpicie.
+- Przy `"throwsOnClick": false` czarny przycisk zmienia tylko światełko na pulpicie. Napęd rusza dopiero, gdy zamknie
+  się przebieg wpisany w `turnout-routes.json`. Bez tego ustawienia napęd rusza po każdym kliknięciu.
+- `"default"` to domyślne położenie zwrotnicy, `"straight"` lub `"diverging"`: pulpit pokazuje je po otwarciu, a
+  przycisk opisany niżej je ustawia. Bez tego ustawienia, i dla zwrotnicy spoza pliku, jest to `straight`.
+
+**`turnout-routes.json`** mówi, jak zamknięty przebieg ustawia zwrotnice, które na nim leżą: `straight` (na wprost) lub
+`diverging` (na skos). Nazwa przebiegu musi być dokładnie taka jak w projektancie:
+
+```json
+{
+  "routes": {
+    "<F -> E -> C -> A>": { "3": "straight", "4": "diverging" }
+  }
+}
+```
+
+Przycisk **Set default turnouts** na górze pulpitu:
+
+- Program nie widzi, w jakim położeniu są iglice. Naciśnij go po uruchomieniu lub odświeżeniu pulpitu: ustawia wszystkie
+  zwrotnice pulpitu w położeniach domyślnych i wysyła je do każdej zmapowanej zwrotnicy na makiecie. Samo otwarcie
+  pulpitu niczego nie wysyła.
+- Jest nieaktywny, gdy jakiś przebieg jest zamknięty albo jakiś semafor nie pokazuje „stój”.
+- Napędy przestawiają się po kolei, więc przed podaniem przebiegu odczekaj ok. 5 sekund.
+- Naciskaj go tylko wtedy, gdy na zwrotnicach nie stoi pociąg: pulpit nie wie o przebiegach zamkniętych w innej karcie
+  przeglądarki ani sprzed odświeżenia strony.
+
+> **Ważne:** gdy na górnym pasku widać `No connection to the server: real turnouts are not thrown`, napędy się nie
+> ruszają, a kliknięcia z tego czasu nie są wysyłane później. Jeśli w tym czasie zamknął się przebieg, rozwiąż go i
+> podaj ponownie. Semafory na makiecie nie czekają na napędy.
+
 [![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
 [![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw8)
 
 ## Numery zwrotnic
 
-Zwrotnice 1–4 w panelu to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione adresy 1–4).
-Jeśli zamienisz kable dwóch napędów na dekoderze, w panelu zamienią się też ich przyciski.
+Zwrotnice 1–4 w panelu i numery `z21` w `turnout.json` to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione
+adresy 1–4). Jeśli zamienisz kable dwóch napędów na dekoderze, zamienią się też ich przyciski. Symbole zwrotnic na
+pulpicie nie muszą zgadzać się z tymi numerami: łączy je `turnout.json`. Jeśli napęd przestawia się w złą stronę,
+zamień jego dwa przewody na dekoderze.
 
 ## Jak zaprojektować pulpit
 
@@ -246,14 +296,16 @@ npm run dev:designer
 
 ## Gdy coś nie działa
 
-| Problem                                  | Co zrobić                                                                                             |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Zwrotnice nie reagują                    | Sprawdź, czy z21 jest włączona, a w pliku `.env` jest jej właściwy adres.                             |
-| Komputer nie łączy się z z21             | Połącz komputer z tą samą siecią co z21 (nie z siecią dla gości).                                     |
-| z21 Start zgłasza blokadę sterowania LAN | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                         |
-| Napęd tylko drgnie albo nie dochodzi     | Zwiększ `PULSE_MS` w pliku `.env`.                                                                    |
-| Napęd się grzeje                         | Zmniejsz `PULSE_MS` w pliku `.env`.                                                                   |
-| Semafory nie zmieniają sygnałów          | Uruchom program SemafoR przed PulpiT. Sprawdź `SEMAFOR_IP` w `.env`, plik `semafor.json` i zaporę.    |
+| Problem                                  | Co zrobić                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Zwrotnice nie reagują                    | Sprawdź, czy z21 jest włączona, a w pliku `.env` jest jej właściwy adres.                               |
+| Pulpit nie rusza napędem                 | Sprawdź `turnout.json`, błędy wypisane po otwarciu pulpitu i czy działa `npm start`.                    |
+| Makieta nie zgadza się z pulpitem        | Naciśnij **Set default turnouts**.                                                                      |
+| Komputer nie łączy się z z21             | Połącz komputer z tą samą siecią co z21 (nie z siecią dla gości).                                       |
+| z21 Start zgłasza blokadę sterowania LAN | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                           |
+| Napęd tylko drgnie albo nie dochodzi     | Zwiększ `PULSE_MS` w pliku `.env`.                                                                      |
+| Napęd się grzeje                         | Zmniejsz `PULSE_MS` w pliku `.env`.                                                                     |
+| Semafory nie zmieniają sygnałów          | Uruchom program SemafoR przed PulpiT. Sprawdź `SEMAFOR_IP` w `.env`, plik `semafor.json` i zaporę.      |
 | Po wpisaniu `npm` pojawia się błąd       | Zainstaluj NodeJS (patrz [Wymagane oprogramowanie](#wymagane-oprogramowanie)) i otwórz konsolę na nowo. |
 
 Kliknięcie przycisku drugi raz, zanim zwrotnica skończy się przestawiać, nic nie zmienia. Zwrotnice

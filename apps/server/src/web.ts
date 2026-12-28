@@ -9,6 +9,9 @@ export type WebServerOptions = {
   turnouts: Pick<Turnouts, 'ids' | 'getState' | 'set' | 'on'>
   config: { z21Ip: string; turnouts: number[] }
   layoutFile: string
+  // Which z21 turnout each desk turnout is, and which of them a locked route moves.
+  turnoutFile: string
+  turnoutRoutesFile: string
   // SemafoR's address and the file mapping desk signals to it; absent = /api/semafor answers 404.
   semafor?: { url: string; file: string }
 }
@@ -26,6 +29,8 @@ export function createWebServer({
   turnouts,
   config,
   layoutFile,
+  turnoutFile,
+  turnoutRoutesFile,
   semafor
 }: WebServerOptions): http.Server {
   const app = express()
@@ -74,6 +79,14 @@ export function createWebServer({
 
   // Full validation happens in the panel (parseLayout).
   app.get('/api/layout', (_req, res) => sendJsonFile(res, 'Layout', layoutFile))
+
+  // Validated by the desk app, which knows the turnouts and routes they name.
+  app.get('/api/turnouts', (_req, res) =>
+    sendJsonFile(res, 'Turnout', turnoutFile)
+  )
+  app.get('/api/turnout-routes', (_req, res) =>
+    sendJsonFile(res, 'Turnout routes', turnoutRoutesFile)
+  )
 
   app.get('/api/semafor', (_req, res) => {
     if (!semafor) {

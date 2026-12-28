@@ -8,7 +8,7 @@ export const LAYOUT_URL = '/api/layout'
 type Fetch = (url: string) => Promise<Response>
 
 // The server sends { error } with a failing status; anything else is reported by status.
-async function readServerError(response: Response): Promise<string> {
+export async function readServerError(response: Response): Promise<string> {
   try {
     const body: unknown = await response.json()
     if (

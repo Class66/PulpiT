@@ -5,6 +5,14 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+- Desk app: throws the real turnouts through the z21. `apps/server/data/turnout.json` maps the desk turnouts to the
+  z21 addresses, says which of them move on a click of their button and sets their default positions.
+- Desk app: a locked route throws the turnouts listed for it in `apps/server/data/turnout-routes.json`.
+- Desk app: the **Set default turnouts** button sets the desk and the real turnouts to the default positions; it is
+  disabled while a route is locked, a signal is not at stop or the server is not reachable. The desk opens with the
+  default positions and sends nothing on load.
+- Server: `GET /api/turnouts` and `GET /api/turnout-routes`; new variables `TURNOUT_FILE` and `TURNOUT_ROUTES_FILE`.
+
 ## 1.1.1 — 2026-12-27
 
 The desk app now operates the desk: signals, turnouts and recorded routes work through the new SRK module.

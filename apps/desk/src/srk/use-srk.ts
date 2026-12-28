@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import type { Cell } from '@pulpit/layout/desk-layout/desk-layout.ts'
+import { setTurnoutsRefusal } from './srk-commands.ts'
 import type { Srk } from './srk-engine.ts'
 import {
   createStableTileStates,
@@ -13,6 +14,8 @@ export type SrkDesk = {
   // Why the last press was refused, until the next press.
   notice?: string
   press: (cell: Cell) => void
+  // Whether all turnouts can be set at once: no route locked, every signal at stop.
+  canSetTurnouts: boolean
 }
 
 // The desk as the SRK module shows it; the component renders again whenever the state changes.
@@ -24,5 +27,10 @@ export function useSrk(srk: Srk): SrkDesk {
     () => keepUnchanged(srkTileStates(state, srk.topology)),
     [state, srk, keepUnchanged]
   )
-  return { tileStates, notice: state.notice, press: srk.press }
+  return {
+    tileStates,
+    notice: state.notice,
+    press: srk.press,
+    canSetTurnouts: setTurnoutsRefusal(state) === undefined
+  }
 }
