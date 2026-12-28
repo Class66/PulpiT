@@ -4,12 +4,15 @@ import { buildSrkTopology } from '../srk/srk-topology.ts'
 import {
   fetchTurnoutSetup,
   parseTurnoutDrives,
+  parseTurnoutRoutes,
   SERVER_CONFIG_URL,
+  TURNOUT_ROUTES_URL,
   TURNOUTS_URL
 } from './turnout-config.ts'
 
 const { layout, routes } = serverDesk()
-const { turnouts } = buildSrkTopology(layout, routes)
+const topology = buildSrkTopology(layout, routes)
+const { turnouts } = topology
 const ADDRESSES = [1, 2, 3, 4]
 const FILE = {
   turnouts: {
@@ -115,13 +118,139 @@ describe('parseTurnoutDrives', () => {
   })
 })
 
+const ROUTE = '<F -> E -> C -> A>'
+
+describe('parseTurnoutRoutes', () => {
+  const { drives } = parseTurnoutDrives(FILE, turnouts, ADDRESSES)
+  const parseRoutes = (entries: unknown) =>
+    parseTurnoutRoutes({ routes: entries }, turnouts, drives, topology.routes)
+
+  it('turns the positions of a route into moves of z21 turnouts', () => {
+    const { routeMoves, problems } = parseRoutes({
+      [ROUTE]: { '3': 'straight', '4': 'diverging' }
+    })
+
+    expect(problems).toEqual([])
+    expect(routeMoves).toEqual(
+      new Map([
+        [
+          ROUTE,
+          [
+            { address: 2, position: 'A' },
+            { address: 3, position: 'B' }
+          ]
+        ]
+      ])
+    )
+  })
+
+  it.each([[null], [[]], [{}], [{ routes: [] }]])(
+    'reports a file of the wrong shape: %j',
+    file => {
+      const { routeMoves, problems } = parseTurnoutRoutes(
+        file,
+        turnouts,
+        drives,
+        topology.routes
+      )
+
+      expect(routeMoves.size).toBe(0)
+      expect(problems).toEqual([
+        'turnout-routes.json: it has no "routes" object'
+      ])
+    }
+  )
+
+  it.each([
+    [
+      { '<A -> Z>': { '3': 'straight' } },
+      'the desk cannot lock a route <A -> Z>'
+    ],
+    [{ [ROUTE]: null }, `route ${ROUTE} lists no turnouts`]
+  ])('leaves out the route %j', (entries, problem) => {
+    const { routeMoves, problems } = parseRoutes(entries)
+
+    expect(routeMoves.size).toBe(0)
+    expect(problems).toEqual([`turnout-routes.json: ${problem}`])
+  })
+
+  it.each([
+    ['1', 'straight', 'is not mapped in turnout.json'],
+    ['9', 'straight', 'is not mapped in turnout.json'],
+    ['5', 'straight', 'is not on that route'],
+    ['4', 'left', 'is neither straight nor diverging']
+  ])('leaves out turnout %s set %s', (symbol, position, problem) => {
+    const { routeMoves, problems } = parseRoutes({
+      [ROUTE]: { [symbol]: position, '3': 'straight' }
+    })
+
+    expect(routeMoves.get(ROUTE)).toEqual([{ address: 2, position: 'A' }])
+    expect(problems).toEqual([
+      `turnout-routes.json: turnout ${symbol} of route ${ROUTE} ${problem}`
+    ])
+  })
+})
+
 describe('fetchTurnoutSetup', () => {
   const answers = (responses: Record<string, Response>) =>
-    vi.fn(async (url: string) => responses[url])
+    vi.fn(
+      async (url: string) =>
+        responses[url] ?? new Response(null, { status: 404 })
+    )
+  const files = (routesResponse?: Response) =>
+    answers({
+      [TURNOUTS_URL]: Response.json(FILE),
+      [SERVER_CONFIG_URL]: Response.json({ turnouts: ADDRESSES }),
+      ...(routesResponse && { [TURNOUT_ROUTES_URL]: routesResponse })
+    })
+
+  it('reads the moves of the routes', async () => {
+    const setup = await fetchTurnoutSetup(
+      topology,
+      files(Response.json({ routes: { [ROUTE]: { '4': 'straight' } } }))
+    )
+
+    expect(setup?.routeMoves.get(ROUTE)).toEqual([
+      { address: 3, position: 'A' }
+    ])
+    expect(setup?.problems).toEqual([])
+  })
+
+  it('keeps the clicks when the routes file is broken', async () => {
+    const setup = await fetchTurnoutSetup(
+      topology,
+      files(
+        Response.json(
+          { error: 'Invalid turnout routes file: oops' },
+          { status: 500 }
+        )
+      )
+    )
+
+    expect(setup?.drives.size).toBe(4)
+    expect(setup?.routeMoves.size).toBe(0)
+    expect(setup?.problems).toEqual(['Invalid turnout routes file: oops'])
+  })
+
+  it('keeps the clicks when the server does not answer for the routes', async () => {
+    const answer = files()
+    const setup = await fetchTurnoutSetup(topology, async url => {
+      if (url === TURNOUT_ROUTES_URL) {
+        throw new Error('offline')
+      }
+      return answer(url)
+    })
+
+    expect(setup?.drives.size).toBe(4)
+    expect(setup?.routeMoves.size).toBe(0)
+    expect(setup?.problems).toEqual([
+      'turnout-routes.json: the server did not answer'
+    ])
+  })
 
   it('reads the file and the addresses the server drives', async () => {
     const setup = await fetchTurnoutSetup(
-      turnouts,
+      topology,
       answers({
         [TURNOUTS_URL]: Response.json(FILE),
         [SERVER_CONFIG_URL]: Response.json({ turnouts: ADDRESSES })
@@ -134,7 +263,7 @@ describe('fetchTurnoutSetup', () => {
 
   it('is undefined without a turnout file', async () => {
     const setup = await fetchTurnoutSetup(
-      turnouts,
+      topology,
       answers({ [TURNOUTS_URL]: new Response(null, { status: 404 }) })
     )
 
@@ -143,7 +272,7 @@ describe('fetchTurnoutSetup', () => {
 
   it('reports what the server says about a broken file', async () => {
     const setup = await fetchTurnoutSetup(
-      turnouts,
+      topology,
       answers({
         [TURNOUTS_URL]: Response.json(
           { error: 'Invalid turnout file: oops' },
@@ -157,7 +286,7 @@ describe('fetchTurnoutSetup', () => {
 
   it('reports a server that does not list its turnouts', async () => {
     const setup = await fetchTurnoutSetup(
-      turnouts,
+      topology,
       answers({
         [TURNOUTS_URL]: Response.json(FILE),
         [SERVER_CONFIG_URL]: new Response(null, { status: 500 })
@@ -171,7 +300,7 @@ describe('fetchTurnoutSetup', () => {
   })
 
   it('reports a server that does not answer', async () => {
-    const setup = await fetchTurnoutSetup(turnouts, async () => {
+    const setup = await fetchTurnoutSetup(topology, async () => {
       throw new Error('offline')
     })
 

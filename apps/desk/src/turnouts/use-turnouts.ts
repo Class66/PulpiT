@@ -19,7 +19,7 @@ export function useTurnouts(srk: Srk): Turnouts {
   useEffect(() => {
     let isStopped = false
     let stop: (() => void) | undefined
-    void fetchTurnoutSetup(srk.topology.turnouts).then(setup => {
+    void fetchTurnoutSetup(srk.topology).then(setup => {
       if (isStopped || !setup) {
         return
       }
@@ -28,7 +28,7 @@ export function useTurnouts(srk: Srk): Turnouts {
         return
       }
       const link = openTurnoutLink(setIsDisconnected)
-      const disconnect = connectTurnouts(srk, setup.drives, link.send)
+      const disconnect = connectTurnouts(srk, setup, link.send)
       stop = () => {
         disconnect()
         link.close()

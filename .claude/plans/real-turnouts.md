@@ -74,7 +74,7 @@ desk: click / route locked / button --WebSocket /ws { type:'set', number, positi
 - **Route**: a new index in `SrkState.lockedRoutes` sends the positions listed for that route. Release sends nothing.
 - **Bad config**: invalid entries are skipped and listed in the existing problems `ErrorDialog`. Checked: file shape,
   `z21` a whole number known to the server, one address used twice, a symbol that is no turnout or is ambiguous, an
-  unknown route name, an unmapped turnout in a route, a position other than `straight`/`diverging`.
+  unknown route name, an unmapped turnout in a route or one that does not lie on it, a position other than `straight`/`diverging`.
   A missing `turnout.json` means a simulated desk as today, without the button.
 - **No connection**: moves are dropped, never sent later (late moves could hit a train). The top bar shows
   `No connection to the server: real turnouts are not thrown`, the button is disabled, and the desk reconnects
@@ -113,10 +113,13 @@ Every stage ends with: tests, `npm run format`, `lint`, `typecheck`, `test`, `co
 - Open: on a network cut without a TCP close (desk over the LAN) a socket stays open and may deliver a move late, with
   no notice. A fix needs a heartbeat in the server and the desk; the user has not decided yet.
 
-### Stage 3: a locked route moves the drives (`feat/real-turnouts-routes`)
+### Stage 3: a locked route moves the drives (`feat/real-turnouts-routes`) - done 2026-12-28
 - `turnout-config.ts` validates `turnout-routes.json`; `turnout-driver.ts` reacts to newly locked routes.
 - Done when: locking `<F -> E -> C -> A>` sends 2→`A` (desk 3) and 3→`B` (desk 4) once; release and routes that are not
   listed send nothing; a longer route that replaces a shorter one sends its own list.
+- Added after review: a route may list only turnouts that lie on it (no flank protection).
+- Known limit for stage 5: a route that locks with no connection stays locked with its drives unmoved (SemafoR still
+  shows proceed); release it and set it again.
 
 ### Stage 4: the button (`feat/real-turnouts-straighten`)
 - SRK: `straightenTurnouts(state, topology, now)` in `srk-commands.ts` (refused while a route is locked; diverging
