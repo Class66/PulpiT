@@ -22,7 +22,7 @@
     },
     "<F -> Tm1 -> buffer) shunting": {
       "3": "diverging",
-      "4": "straight"
+      "4": "diverging"
     },
     "<Tm1 -> F> shunting": {
       "3": "diverging",
