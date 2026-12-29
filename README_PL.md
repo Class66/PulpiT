@@ -82,6 +82,9 @@ Pulpit rysujesz w projektancie, z kostek.
 
 2. Kliknij **New desk** i podaj rozmiar pulpitu (do 75 × 25 kostek). Później powiększysz go przyciskami **+** na jego
    brzegach, a kolumnę lub wiersz usuniesz, klikając nagłówek.
+
+   Jeśli masz już gotowy plik układu, kliknij zamiast tego **Load from file** (później: **Options → Load desk**).
+   Wczytają się kostki i nagrane przebiegi. Na początek możesz otworzyć przykładowy `apps\server\data\desk-layout.json`.
 3. Przeciągaj kostki z panelu po prawej na pulpit. Żeby usunąć kostkę, przeciągnij ją poza pulpit.
 4. Kliknij kostkę z semaforem, zwrotnicą lub przyciskiem i wpisz jej nazwę w polu **Symbol**. Przykład dla semafora `A` i
    tarczy manewrowej `Tm1`:
