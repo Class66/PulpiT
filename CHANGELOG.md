@@ -5,6 +5,8 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-29
+
 - Server: serves the built desk app and the designer (`/designer/`), so `npm run build` and `npm start` are enough
   to use them (also from other computers on the network).
 - Desk designer: the browser keeps the desk being edited separately for each address. To move it to
