@@ -14,15 +14,15 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | `apps/designer`   | projektant pulpitu (React): siatka pulpitu, zapis i wczytywanie, szuflada z kostkami              |
 | `packages/layout` | wspólne dla pulpitu i projektanta: grafiki kostek, `Tile`, format i siatka pulpitu, komponenty UI |
 
-| Polecenie              | Co robi                                                                     |
-| ---------------------- | --------------------------------------------------------------------------- |
-| `npm install`          | instaluje zależności i hooki Git                                            |
-| `npm start`            | serwer (API i WebSocket) pod http://localhost:3000                          |
-| `npm run dev`          | pulpit pod http://localhost:5173, wymaga `npm start`                        |
-| `npm run dev:designer` | projektant pod http://localhost:5174                                        |
-| `npm run typecheck`    | sprawdzenie typów                                                           |
-| `npm test`             | testy                                                                       |
-| `npm run format`       | formatowanie kodu                                                           |
+| Polecenie              | Co robi                                              |
+| ---------------------- | ---------------------------------------------------- |
+| `npm install`          | instaluje zależności i hooki Git                     |
+| `npm start`            | serwer (API i WebSocket) pod http://localhost:3000   |
+| `npm run dev`          | pulpit pod http://localhost:5173, wymaga `npm start` |
+| `npm run dev:designer` | projektant pod http://localhost:5174                 |
+| `npm run typecheck`    | sprawdzenie typów                                    |
+| `npm test`             | testy                                                |
+| `npm run format`       | formatowanie kodu                                    |
 
 Kod serwera jest w `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).
 
@@ -80,6 +80,9 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | `LAYOUT_FILE`         | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json    |
 | `TURNOUT_FILE`        | która zwrotnica z21 to która z pulpitu       | data/turnout.json        |
 | `TURNOUT_ROUTES_FILE` | które zwrotnice przestawia przebieg          | data/turnout-routes.json |
+| `SEMAFOR_IP`          | adres IP komputera z programem SemafoR       | 192.168.100.21           |
+| `SEMAFOR_PORT`        | port HTTP programu SemafoR                   | 4000                     |
+| `SEMAFOR_FILE`        | który semafor z pulpitu to który w SemafoR   | data/semafor.json        |
 
 Wartości domyślne są w pliku `apps/server/src/config.ts`. Tam też jest lista zwrotnic `TURNOUTS` (obecnie 1–4),
 wpisana w kodzie.
@@ -113,13 +116,62 @@ wpisana w kodzie.
 
 ## Zwrotnice z pulpitu
 
-Zasady i format plików opisuje [.claude/reference/real-turnouts.md](.claude/reference/real-turnouts.md).
+To, które zwrotnice na makiecie przestawia pulpit, ustawia się w dwóch plikach w `apps/server/data`. Pliki w repozytorium
+opisują makietę autora, więc dopasuj je do swojej. Po zmianie odśwież stronę pulpitu; błędne wpisy pulpit pomija i
+wypisuje po otwarciu. Pełne zasady: [.claude/reference/real-turnouts.md](.claude/reference/real-turnouts.md).
+
+### Plik turnout.json
+
+Mówi, która zwrotnica na makiecie (`z21`, 1–4) odpowiada której zwrotnicy na pulpicie. Kluczem jest symbol zwrotnicy
+na pulpicie:
+
+```json
+{
+  "turnouts": {
+    "2": { "z21": 4 },
+    "3": { "z21": 2, "throwsOnClick": false, "default": "diverging" }
+  }
+}
+```
+
+- `z21` to kolejne wyjście dekodera LS100 (patrz [Adresy zwrotnic](#adresy-zwrotnic)). Symbol na pulpicie nie musi być
+  taki sam jak ten numer. Jeśli zamienisz kable dwóch napędów na dekoderze, zamień też ich numery.
+- Zwrotnica, której nie ma w pliku, działa tylko na pulpicie.
+- Przy `"throwsOnClick": false` czarny przycisk zmienia tylko światełko na pulpicie. Napęd dla tak oznaczonych zwrotnic rusza dopiero, gdy zamknie
+  się przebieg wpisany w `turnout-routes.json`. Bez tego ustawienia napęd rusza po każdym kliknięciu.
+- `"default"` to domyślne położenie, `"straight"` (na wprost) lub `"diverging"` (na skos): pulpit pokazuje je po
+  otwarciu, a przycisk **Set default turnouts** je ustawia do stanu domyślnego. Bez tego ustawienia, i dla zwrotnicy spoza pliku, jest to
+  `straight`.
+
+### Plik turnout-routes.json
+
+Mówi, jak zamknięty przebieg ustawia zwrotnice, które na nim leżą. UWAGA! Nazwa przebiegu musi być dokładnie taka jak w
+projektancie:
+
+```json
+{
+  "routes": {
+    "<F -> E -> C -> A>": { "3": "straight", "4": "diverging" }
+  }
+}
+```
+
+### Przycisk Set default turnouts
+
+- Ustawia wszystkie zwrotnice pulpitu w położeniach domyślnych i wysyła je do każdej zwrotnicy z `turnout.json`. Samo
+  otwarcie pulpitu niczego nie wysyła.
+- Jest nieaktywny, gdy jakiś przebieg jest zamknięty, jakiś semafor nie pokazuje „stój” albo nie ma połączenia z serwerem.
+- Napędy przestawiają się po kolei, więc przed podaniem przebiegu odczekaj ok. 5 sekund.
+- Pulpit nie wie o przebiegach zamkniętych w innej karcie przeglądarki ani sprzed odświeżenia strony.
+
+### Komunikacja z serwerem
 
 - Pulpit czyta przy otwarciu `GET /api/turnouts`, `GET /api/turnout-routes` i `GET /api/config` (numery zwrotnic znane
   serwerowi). Serwer czyta pliki przy każdym żądaniu, więc po zmianie wystarczy odświeżyć stronę.
 - Polecenia idą przez WebSocket `/ws` jako `{ "type": "set", "number": 4, "position": "A" }` (`A` - na wprost, `B` - na
   skos) i trafiają do kolejki opisanej w [Sterowanie zwrotnicami](#sterowanie-zwrotnicami).
-- Bez połączenia polecenia przepadają; pulpit łączy się ponownie co 1,5 s.
+- Bez połączenia polecenia przepadają; pulpit łączy się ponownie co 1,5 s. Przebieg zamknięty w tym czasie trzeba
+  rozwiązać i podać ponownie. Semafory na makiecie nie czekają na napędy.
 - Przerwanie sieci bez zamknięcia połączenia TCP (np. zanik Wi-Fi) nie jest wykrywane i polecenie może dojść z
   opóźnieniem. Dotyczy tylko pulpitu otwartego z innego urządzenia; serwer deweloperski pulpitu nasłuchuje domyślnie
   tylko na tym komputerze.
@@ -158,6 +210,96 @@ Pierwsze polecenie przestawia zwrotnicę 1 z A (na wprost) na B (na skos), drugi
 - Po połączeniu i po każdej zmianie serwer wysyła stan wszystkich zwrotnic (zdarzenie `message`):
   `{ "type": "state", "localState": { "1": "B", … }, "z21State": { "1": "B", … } }`. Wartości to `A`, `B` lub
   `unknown`; co znaczą oba stany, opisuje [Sterowanie zwrotnicami](#sterowanie-zwrotnicami).
+
+## Semafory (SemafoR)
+
+Pulpit wysyła sygnały do programu [SemafoR](https://github.com/Class66/SemafoR), który może działać na innym komputerze w
+tej samej sieci. Wystarczy jego serwer; strona do ręcznego ustawiania semaforów nie jest potrzebna. Szczegóły:
+[.claude/reference/semafor.md](.claude/reference/semafor.md).
+
+### Połączenie
+
+1. W `apps/server/.env` wpisz adres komputera z programem SemafoR, np. `SEMAFOR_IP=192.168.100.21`.
+2. Na komputerze z programem SemafoR zezwól w Zaporze systemu Windows na połączenia przychodzące na port TCP `4000`.
+   Najlepiej ustaw mu stały adres IP (w routerze).
+3. Sprawdź połączenie: na komputerze z PulpiT otwórz w przeglądarce `http://192.168.100.21:4000/Sm1/S2` - semafor `Sm1`
+   powinien pokazać sygnał.
+
+### Plik semafor.json
+
+W `apps/server/data/semafor.json` przypisz każdemu semaforowi z pulpitu semafor z programu SemafoR i jego sygnały. Plik w
+repozytorium opisuje makietę autora.
+
+```json
+{
+  "signals": {
+    "D": {
+      "semaphore": "Sm2",
+      "aspects": { "stop": "S1", "proceed": "S2", "shunting": "MS2", "substitute": "SZ" }
+    }
+  }
+}
+```
+
+- `D` to nazwa semafora na pulpicie: symbol zielonego przycisku obok semafora albo symbol tarczy manewrowej.
+- `Sm2` to nazwa semafora w programie SemafoR.
+- `stop` (stój), `proceed` (jazda), `shunting` (jazda manewrowa) i `substitute` (sygnał zastępczy) to sygnały pulpitu, a
+  `S1`, `S2`, `SZ`, `MS1`… to kody programu SemafoR. Sygnał bez kodu nie jest wysyłany.
+- Sygnał manewrowy „jazda dozwolona” (`Ms2`, białe światło) to `"shunting": "MS2"`, także na semaforze głównym (np.
+  `Sm1`), jeśli ma białą komorę.
+
+### Inny sygnał w wybranym przebiegu
+
+Dopisz go w `routes` pod nazwą przebiegu z projektanta. Wpisujesz tylko to, co się różni; reszta zostaje z `aspects`:
+
+```json
+"F": {
+  "semaphore": "Sm1",
+  "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+  "routes": {
+    "<F -> E -> C -> A>": { "proceed": "S2" },
+    "<F -> D -> B -> A>": { "proceed": "S10" }
+  }
+}
+```
+
+Semafor `F` pokaże `S2` w przebiegu `<F -> E -> C -> A>`, `S10` w przebiegu `<F -> D -> B -> A>`, a w każdym innym (np.
+`<F -> D -> B)`) `S13`.
+
+- Reguły dopisujesz ręcznie, osobno dla każdego przebiegu. Projektant ich nie tworzy.
+- Nazwa przebiegu musi być identyczna jak w projektancie, razem z nawiasami, strzałkami i spacjami. Nazwy znajdziesz w
+  projektancie (**All routes**) albo w `desk-layout.json`. Przebieg o nazwie, która się nie zgadza, dostaje sygnały z
+  `aspects`. Po zmianie nazwy w projektancie popraw ją też tutaj.
+- W przebiegu z kilkoma semaforami podaj sygnały wszystkim w ciągu 1 s albo od końca (najpierw `C`, potem `F`). Jeśli
+  podasz sygnał na `F` więcej niż 1 s przed `C`, zamknie się krótszy przebieg (`<F -> E -> C)`) i `F` pokaże sygnał
+  domyślny (`S13`) zamiast sygnału przebiegu (`S2`).
+
+### Semafory powtarzające
+
+Semafor powtarzający (typ `Sp` w programie SemafoR, np. `Sp1`) pokazuje sygnał zależny od kodu semafora głównego. Dopisz go
+w `repeaters` tego semafora głównego, pod nazwą z programu SemafoR:
+
+```json
+"F": {
+  "semaphore": "Sm1",
+  "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
+  "repeaters": {
+    "Sp1": { "default": "SP1", "codes": { "S2": "SP2", "S13": "SP3" } }
+  }
+}
+```
+
+- `codes` podaje dla kodu semafora głównego (zapisanego dokładnie tak jak w `aspects` i `routes`) kod semafora
+  powtarzającego. Tu `Sp1` pokazuje `SP2`, gdy `Sm1` pokazuje `S2`, i `SP3`, gdy pokazuje `S13`.
+- `default` pokazuje, gdy semafor główny pokazuje `S1` albo kod, którego nie ma w `codes` (tu np. `SZ`).
+- Jeden semafor główny może mieć kilka semaforów powtarzających.
+
+### Kiedy zmienia się prawdziwy semafor
+
+- Po otwarciu pulpitu wszystkie przypisane semafory dostają sygnał „stój”.
+- Sygnał jazdy lub manewrowy prawdziwy semafor dostaje dopiero, gdy przebieg się zamknie. Wtedy wszystkie semafory tego
+  przebiegu zmieniają się razem. Na pulpicie sygnał zapala się 1 s po naciśnięciu przycisku.
+- „Stój” i sygnał zastępczy prawdziwy semafor dostaje razem z pulpitem, 1 s po naciśnięciu przycisku.
 
 ## Adresy zwrotnic
 

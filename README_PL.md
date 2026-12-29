@@ -6,330 +6,166 @@
 
 <a href="https://github.com/Class66/PulpiT/blob/main/README.md"><code>English version **HERE**</code></a><br>
 
-PulpiT to program, który symuluje prawdziwy pulpit nastawczy. Pozwala zatwierdzać i utwierdzać przebiegi,
-przestawiać zwrotnice i podawać sygnały na semaforach w sposób, który wcześniej skonfigurujesz. Sygnały
-na semaforach wyświetla osobny program SemafoR.
+PulpiT to pulpit nastawczy makiety kolejowej w przeglądarce. Rysujesz pulpit swojej stacji, a potem przestawiasz nim
+zwrotnice, podajesz sygnały na semaforach i zamykasz przebiegi, tak jak na prawdziwej nastawni.
 
-> Żeby semafory pokazywały sygnały, program SemafoR musi być uruchomiony wcześniej. Wystarczy jego serwer,
-> strona do ręcznego ustawiania semaforów nie jest potrzebna.
+Zobacz na filmach, jak to działa (projektant i pulpit):
+
+[![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
+[![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw)
 
 ## Menu
 
-- [Wymagania sprzętowe](#wymagania-sprzętowe)
-- [Wymagane oprogramowanie](#wymagane-oprogramowanie)
-- [Jak zainstalować tę aplikację](#jak-zainstalować-tę-aplikację)
-- [Jak skonfigurować tę aplikację](#jak-skonfigurować-tę-aplikację)
-- [Jak uruchomić tę aplikację](#jak-uruchomić-tę-aplikację)
-- [Numery zwrotnic](#numery-zwrotnic)
-- [Jak zaprojektować pulpit](#jak-zaprojektować-pulpit)
+- [Co jest potrzebne](#co-jest-potrzebne)
+- [Instalacja](#instalacja)
+- [Pierwsze uruchomienie](#pierwsze-uruchomienie)
+- [Twój własny pulpit](#twój-własny-pulpit)
+- [Podłączenie makiety](#podłączenie-makiety)
+- [Obsługa pulpitu](#obsługa-pulpitu)
 - [Gdy coś nie działa](#gdy-coś-nie-działa)
 - [Dla zaawansowanych](#dla-zaawansowanych)
-- [Licencja i prawa autorskie](#licencja-i-prawa-autorskie)
+- [Licencja](#licencja)
 
-## Wymagania sprzętowe
+## Co jest potrzebne
 
-- Centrala Roco z21
-- Dekoder zwrotnic Lenz LS100 (jeden dekoder obsługuje cztery zwrotnice)
-- Napędy zwrotnic Tillig 86112, do każdego adapter Lenz LA010
-- Komputer z systemem operacyjnym Windows/Mac/Linux
-- Router, do którego podłączona jest z21, a komputer łączy się z nim kablem albo przez Wi-Fi
-  > Sieć Wi-Fi dla gości zwykle nie zadziała, bo oddziela od siebie urządzenia.
+Żeby wypróbować program, wystarczy komputer z systemem Windows, Mac lub Linux. Do sterowania makietą potrzebujesz też:
 
-## Wymagane oprogramowanie
+- centrali Roco z21 podłączonej do routera; komputer musi być w tej samej sieci (nie w sieci Wi-Fi dla gości),
+- dekodera zwrotnic Lenz LS100 (obsługuje cztery zwrotnice),
+- napędów Tillig 86112, do każdego adapter Lenz LA010,
+- programu [SemafoR](https://github.com/Class66/SemafoR), jeśli chcesz sterować semaforami.
 
-- NodeJS w wersji 24.12 lub nowszej - do zainstalowania na Twoim komputerze (https://nodejs.org/)
-  (Należy pobrać wersję oznaczoną jako `LTS`)
-- Program SemafoR, jeśli chcesz sterować semaforami (https://github.com/Class66/SemafoR)
+## Instalacja
 
-## Jak zainstalować tę aplikację
-
-1. Zainstaluj NodeJS (https://nodejs.org/)
-
-2. Pobierz tę aplikację: na stronie [Releases](https://github.com/Class66/PulpiT/releases) kliknij najnowszą
-   wersję i pobierz plik **Source code (zip)**
-
-3. Rozpakuj aplikację do wybranego folderu
-
-4. Otwórz folder aplikacji, kliknij pasek adresu u góry okna, wpisz `cmd` i naciśnij Enter.
-   Otworzy się okno konsoli. Wpisz w nim polecenie:
-
-```
-npm install
-```
-
-> Instalacja trwa kilka minut. Wykonujesz ją tylko raz (oraz po pobraniu nowej wersji).
-
-## Jak skonfigurować tę aplikację
-
-Ustawienia zapisuje się w pliku `.env` (jednorazowo na każdym komputerze):
-
-1. W folderze `apps\server` skopiuj plik `.env.example` i nadaj kopii nazwę `.env`
-
-2. Otwórz `.env` w Notatniku
-
-3. W wierszu `Z21_IP=` wpisz adres swojej centrali z21 (znajdziesz go w aplikacji Z21 lub w ustawieniach
-   routera), np.:
+1. Zainstaluj NodeJS ze strony https://nodejs.org/ (wersja oznaczona `LTS`, co najmniej 24.12).
+2. Na stronie [Releases](https://github.com/Class66/PulpiT/releases) kliknij najnowszą wersję i pobierz plik
+   **Source code (zip)**.
+3. Rozpakuj go do wybranego folderu.
+4. Otwórz ten folder, kliknij pasek adresu u góry okna, wpisz `cmd` i naciśnij Enter. Otworzy się okno konsoli.
+5. Wpisz w nim polecenie i poczekaj kilka minut:
 
    ```
-   Z21_IP=192.168.0.111
+   npm install
    ```
 
-4. Zapisz plik. Po każdej zmianie `.env` uruchom aplikację ponownie.
+> Instalujesz nową wersję? Skopiuj do niej ze starej plik `apps\server\.env` i folder `apps\server\data`. Są w nich Twoje
+> ustawienia i pulpit.
 
-> Jeśli napęd nie dochodzi do końca, zwiększ wartość `PULSE_MS` (np. z `1000` na `1500`). Jeśli napęd się
-> grzeje, zmniejsz ją. To czas w milisekundach, przez który napęd dostaje prąd po kliknięciu.
+## Pierwsze uruchomienie
 
-### Semafory (program SemafoR na drugim komputerze)
+W programie jest gotowy przykładowy pulpit. Wypróbuj go **przy wyłączonej centrali z21**, bo jest ustawiony pod makietę
+autora.
 
-Pulpit wysyła sygnały semaforów do programu SemafoR, także gdy działa on na innym komputerze w tej samej sieci.
-
-1. W pliku `.env` wpisz adres komputera z programem SemafoR, np.:
+1. W oknie konsoli wpisz:
 
    ```
-   SEMAFOR_IP=192.168.100.21
+   npm start
    ```
 
-2. W pliku `apps\server\data\semafor.json` przypisz każdemu semaforowi z pulpitu semafor z programu SemafoR i jego
-   sygnały, np.:
+2. Otwórz tak samo drugie okno konsoli i wpisz:
 
-   ```json
-   "D": {
-     "semaphore": "Sm2",
-     "aspects": { "stop": "S1", "proceed": "S2", "shunting": "MS2", "substitute": "SZ" }
-   }
+   ```
+   npm run dev
    ```
 
-   - `D` to nazwa semafora na pulpicie (symbol zielonego przycisku obok semafora albo symbol tarczy manewrowej),
-   - `Sm2` to nazwa semafora w programie SemafoR,
-   - `stop` (stój), `proceed` (jazda), `shunting` (jazda manewrowa), `substitute` (sygnał zastępczy) to sygnały
-     pulpitu, a `S1`, `S2`, `SZ`, `MS1`… to kody sygnałów programu SemafoR. Sygnał bez kodu nie jest wysyłany.
-   - Sygnał manewrowy „jazda dozwolona" (`Ms2`, białe światło) to `"shunting": "MS2"` - także na semaforze głównym
-     (np. `Sm1`), jeśli ma białą komorę.
+3. Otwórz w przeglądarce adres http://localhost:5173. Zobaczysz pulpit.
+4. Naciśnij zielony przycisk `A`. Po chwili semafor pokaże zielone światło, a tor przebiegu zaświeci się na biało.
+5. Naciśnij `A` jeszcze raz, poczekaj na czerwone światło i naciśnij `Za`. Przebieg się rozwiąże.
 
-   Jeśli w danym przebiegu semafor ma pokazywać inny sygnał, dopisz go w `routes` pod nazwą przebiegu z projektanta.
-   Wpisujesz tylko to, co się różni; reszta zostaje z `aspects`:
+Oba okna konsoli muszą być otwarte przez cały czas pracy. Żeby zakończyć, naciśnij w każdym z nich **Ctrl+C**.
 
-   ```json
-   "F": {
-     "semaphore": "Sm1",
-     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
-     "routes": {
-       "<F -> E -> C -> A>": { "proceed": "S2" },
-       "<F -> D -> B -> A>": { "proceed": "S10" }
-     }
-   }
+## Twój własny pulpit
+
+Pulpit rysujesz w projektancie, z kostek.
+
+1. W oknie konsoli wpisz polecenie, a potem otwórz w przeglądarce adres http://localhost:5174:
+
+   ```
+   npm run dev:designer
    ```
 
-   Semafor `F` pokaże `S2` w przebiegu `<F -> E -> C -> A>`, `S10` w przebiegu `<F -> D -> B -> A>`, a w każdym innym
-   (np. `<F -> D -> B)`) `S13`.
+2. Kliknij **New desk** i podaj rozmiar pulpitu (do 75 × 25 kostek). Później powiększysz go przyciskami **+** na jego
+   brzegach, a kolumnę lub wiersz usuniesz, klikając nagłówek.
+3. Przeciągaj kostki z panelu po prawej na pulpit. Żeby usunąć kostkę, przeciągnij ją poza pulpit.
+4. Kliknij kostkę z semaforem, zwrotnicą lub przyciskiem i wpisz jej nazwę w polu **Symbol**. Przykład dla semafora `A` i
+   tarczy manewrowej `Tm1`:
 
-   > **Uwaga:** reguły sygnałów dla przebiegów dopisujesz ręcznie w `semafor.json`, osobno dla każdego przebiegu, w
-   > którym semafor ma pokazywać inny sygnał. Projektant ich nie tworzy. Nazwa przebiegu musi być identyczna jak w
-   > projektancie (razem z nawiasami, strzałkami i spacjami, np. `<F -> E -> C -> A>`); nazwy znajdziesz w edytorze
-   > przebiegów albo w pliku `desk-layout.json`. Przebieg o nazwie, która się nie zgadza, dostaje sygnały domyślne z
-   > `aspects`. Po zmianie nazwy przebiegu w projektancie popraw ją też w `semafor.json`.
+   | Kostka                           | Symbol       |
+   | -------------------------------- | ------------ |
+   | semafor i zielony przycisk obok  | `A`          |
+   | biały przycisk (jazda manewrowa) | `Am`         |
+   | przycisk sygnału zastępczego     | `SzA`        |
+   | powtarzacz                       | `SpA`        |
+   | tarcza manewrowa                 | `Tm1`        |
+   | przycisk rozwiązania przebiegu   | `Za`, `Ztm1` |
+   | zwrotnica                        | np. `1`      |
 
-   > **Ważne:** w przebiegu z kilkoma semaforami (np. `<F -> E -> C -> A>`) podaj sygnały wszystkim semaforom
-   > w ciągu 1 s albo od końca (najpierw `C`, potem `F`). Jeśli podasz sygnał na `F` więcej niż 1 s przed `C`,
-   > utwierdzi się krótszy przebieg (`<F -> E -> C)`) i semafor `F` pokaże sygnał domyślny (`S13`) zamiast sygnału
-   > przebiegu (`S2`).
+5. Nagraj przebiegi. Bez nich semafory nie przyjmą sygnału jazdy.
+   1. Kliknij **Add route** (przebieg pociągowy) albo **Add shunting route** (manewrowy).
+   2. Klikaj po kolei kostki toru, zaczynając od semafora, przy którym przebieg się zaczyna. Zwrotnicę ustaw czarnym
+      przyciskiem, zanim klikniesz jej kostkę.
+   3. Kliknij **Stop recording**, wpisz nazwę i kliknij **Save**.
+6. Wybierz **Options → Save desk**. Jeśli czegoś brakuje, program pokaże listę błędów.
+7. Skopiuj zapisany plik `desk-layout.json` do folderu `apps\server\data` (zastąp przykładowy) i odśwież stronę pulpitu.
 
-   Prawdziwy semafor powtarzający (typ `Sp` w programie SemafoR, np. `Sp1`) pokazuje sygnał zależny od kodu semafora
-   głównego. Dopisz go w `repeaters` tego semafora głównego, pod nazwą semafora powtarzającego z programu SemafoR:
+> Semafor można ustawić tylko na torze poziomym lub pionowym, nie na skośnym.
 
-   ```json
-   "F": {
-     "semaphore": "Sm1",
-     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
-     "repeaters": {
-       "Sp1": { "default": "SP1", "codes": { "S2": "SP2", "S13": "SP3" } }
-     }
-   }
-   ```
+## Podłączenie makiety
 
-   - `default` (sygnał domyślny) semafor powtarzający pokazuje, gdy semafor główny pokazuje `S1` albo kod, którego nie
-     wpisano w `codes` (tu np. `SZ`),
-   - `codes` podaje dla kodu semafora głównego (zapisanego dokładnie tak jak w `aspects` i `routes`) kod semafora
-     powtarzającego. Tu `Sp1` pokazuje `SP2`, gdy `Sm1` pokazuje `S2`, i `SP3`, gdy pokazuje `S13`.
-   - Jeden semafor główny może mieć kilka semaforów powtarzających.
+**Centrala z21**
 
-3. Na komputerze z programem SemafoR zezwól w Zaporze systemu Windows na połączenia przychodzące na port TCP `4000`.
-   Najlepiej ustaw temu komputerowi stały adres IP (w routerze).
+1. W folderze `apps\server` skopiuj plik `.env.example` i nazwij kopię `.env`.
+2. Otwórz `.env` w Notatniku i w wierszu `Z21_IP=` wpisz adres swojej centrali. Znajdziesz go w aplikacji Z21 lub w
+   ustawieniach routera.
+3. Zapisz plik i uruchom program ponownie. Rób tak po każdej zmianie w `.env`.
 
-4. Sprawdź połączenie: na komputerze z PulpiT otwórz w przeglądarce `http://192.168.100.21:4000/Sm1/S2` - semafor
-   `Sm1` powinien pokazać sygnał.
+**Zwrotnice.** W plikach `turnout.json` i `turnout-routes.json` w folderze `apps\server\data` wpisz, która zwrotnica na
+pulpicie to która na makiecie. [Zobacz, jak to zrobić](README_tech.md#zwrotnice-z-pulpitu).
 
-Po otwarciu pulpitu wszystkie przypisane semafory dostają sygnał „stój". Sygnał jazdy lub manewrowy prawdziwy semafor
-dostaje dopiero wtedy, gdy SRK utwierdzi (zamknie) przebieg - wtedy wszystkie semafory tego przebiegu zmieniają się
-razem. Na pulpicie kostkowym sygnał zapala się wcześniej, 1 s po naciśnięciu przycisku. „Stój" i sygnał zastępczy
-prawdziwy semafor dostaje tak jak pulpit, 1 s po naciśnięciu przycisku.
+**Semafory.** W pliku `.env` w wierszu `SEMAFOR_IP=` wpisz adres komputera z programem SemafoR, a w pliku
+`apps\server\data\semafor.json` nazwy semaforów i ich sygnały. [Zobacz, jak to zrobić](README_tech.md#semafory-semafor).
 
-## Jak uruchomić tę aplikację
+> **Ważne:** te trzy pliki w folderze `data` opisują makietę autora. Zmień je, zanim włączysz centralę.
 
-1. Włącz centralę z21 i (jeśli używasz semaforów) program SemafoR
+## Obsługa pulpitu
 
-2. Otwórz okno konsoli w folderze aplikacji (jak w punkcie 4 instalacji) i wpisz polecenie, które uruchamia serwer:
+Najpierw włącz centralę z21 i program SemafoR, potem uruchom PulpiT.
 
-```
-npm start
-```
+1. **Na początku** naciśnij **Set default turnouts** i odczekaj ok. 5 sekund. Program nie widzi, jak naprawdę leżą
+   zwrotnice, więc ustawia wszystkie od nowa. Na zwrotnicach nie może wtedy stać pociąg.
+2. **Zwrotnicę** przestawia czarny przycisk.
+3. **Sygnał** podaje przycisk semafora: zielony - jazda, biały - manewry, `Sz` - sygnał zastępczy. Drugie naciśnięcie
+   ustawia „stój”.
+4. **Przebieg** zamyka się sam po 1 s, gdy jego zwrotnice i sygnały są ustawione, i świeci na biało. Jego zwrotnic nie
+   można wtedy przestawić.
+5. **Przebieg z kilkoma semaforami** ustawiaj od końca: najpierw ostatni semafor, na końcu pierwszy.
+6. **Żeby rozwiązać przebieg**, ustaw jego semafory na „stój” i naciśnij przycisk rozwiązania (np. `Za`).
 
-3. Otwórz tak samo drugie okno konsoli i wpisz polecenie, które uruchamia pulpit:
-
-```
-npm run dev
-```
-
-4. Otwórz przeglądarkę i wejdź na adres http://localhost:5173. Zobaczysz pulpit (patrz
-   [Jak obsługiwać pulpit](#jak-obsługiwać-pulpit)).
-
-5. Żeby zakończyć, naciśnij **Ctrl+C** w obu oknach konsoli. Serwer najpierw bezpiecznie wyłączy napęd, potem się
-   zamknie.
-
-> Oba okna konsoli muszą być otwarte przez cały czas pracy z pulpitem.
-
-## Jak obsługiwać pulpit
-
-Pulpit (aplikacja `desk`) pokazuje pulpit zapisany w projektancie i obsługuje go jak prawdziwa nastawnia. Przestawia też
-zwrotnice na makiecie przez z21 (patrz [Zwrotnice na makiecie](#zwrotnice-na-makiecie)).
-
-1. Skopiuj plik `desk-layout.json` zapisany w projektancie do `apps/server/data/desk-layout.json`.
-
-2. Uruchom aplikację i otwórz pulpit w przeglądarce (patrz [Jak uruchomić tę aplikację](#jak-uruchomić-tę-aplikację)).
-
-3. Przycisk zwrotnicy przestawia ją w 1 s. Przycisk semafora (zielony `A`, biały `Am`, semafor manewrowy, zastępczy
-   `SzA`) daje sygnał i zostaje wciśnięty; kolejne naciśnięcie ustawia „stój". Semafor zmienia się 1 s po
-   naciśnięciu, razem z nim powtarzacz. Sygnał jazdy lub manewrowy jest przyjmowany tylko wtedy, gdy przy obecnym
-   ustawieniu zwrotnic istnieje przebieg, który można zamknąć; w przeciwnym razie semafor zostaje na „stój", lampka
-   przycisku rozwiązania się nie zapala, a górny pasek pokazuje `No route for signal A`.
-
-4. Przebieg nagrany w projektancie zamyka się 1 s po tym, jak jego semafory mają sygnały, a zwrotnice leżą tak, jak
-   przebieg wymaga; jego kostki stają się `locked`. Zamkniętego przebiegu nie można zmienić: jego zwrotnice nie
-   przestawiają się, a inne semafory na nim są odrzucane.
-
-5. Żeby rozwiązać przebieg, ustaw jego semafory na „stój" i naciśnij przycisk rozwiązania semafora początkowego (`Za` dla
-   semafora `A`). Jeśli któryś semafor jeszcze nie pokazuje „stój", górny pasek podaje który.
-
-> Odrzucone naciśnięcie nic nie zmienia i pokazuje krótką informację na górnym pasku. Jeśli plik pulpitu ma błędy,
-> pulpit wypisze je po wczytaniu i pominie przyciski, których dotyczą.
-
-### Zwrotnice na makiecie
-
-To, które zwrotnice przestawia pulpit, ustawiasz w dwóch plikach w folderze `apps\server\data`. Pulpit czyta je przy
-otwarciu, więc po zmianie odśwież stronę.
-
-**`turnout.json`** mówi, która zwrotnica na makiecie (`z21`, 1–4) odpowiada której zwrotnicy na pulpicie. Kluczem jest
-symbol zwrotnicy na pulpicie:
-
-```json
-{
-  "turnouts": {
-    "2": { "z21": 4 },
-    "3": { "z21": 2, "throwsOnClick": false, "default": "diverging" }
-  }
-}
-```
-
-- Zwrotnica, której nie ma w pliku, działa tylko na pulpicie.
-- Przy `"throwsOnClick": false` czarny przycisk zmienia tylko światełko na pulpicie. Napęd rusza dopiero, gdy zamknie
-  się przebieg wpisany w `turnout-routes.json`. Bez tego ustawienia napęd rusza po każdym kliknięciu.
-- `"default"` to domyślne położenie zwrotnicy, `"straight"` lub `"diverging"`: pulpit pokazuje je po otwarciu, a
-  przycisk opisany niżej je ustawia. Bez tego ustawienia, i dla zwrotnicy spoza pliku, jest to `straight`.
-
-**`turnout-routes.json`** mówi, jak zamknięty przebieg ustawia zwrotnice, które na nim leżą: `straight` (na wprost) lub
-`diverging` (na skos). Nazwa przebiegu musi być dokładnie taka jak w projektancie:
-
-```json
-{
-  "routes": {
-    "<F -> E -> C -> A>": { "3": "straight", "4": "diverging" }
-  }
-}
-```
-
-Przycisk **Set default turnouts** na górze pulpitu:
-
-- Program nie widzi, w jakim położeniu są iglice. Naciśnij go po uruchomieniu lub odświeżeniu pulpitu: ustawia wszystkie
-  zwrotnice pulpitu w położeniach domyślnych i wysyła je do każdej zmapowanej zwrotnicy na makiecie. Samo otwarcie
-  pulpitu niczego nie wysyła.
-- Jest nieaktywny, gdy jakiś przebieg jest zamknięty albo jakiś semafor nie pokazuje „stój”.
-- Napędy przestawiają się po kolei, więc przed podaniem przebiegu odczekaj ok. 5 sekund.
-- Naciskaj go tylko wtedy, gdy na zwrotnicach nie stoi pociąg: pulpit nie wie o przebiegach zamkniętych w innej karcie
-  przeglądarki ani sprzed odświeżenia strony.
-
-> **Ważne:** gdy na górnym pasku widać `No connection to the server: real turnouts are not thrown`, napędy się nie
-> ruszają, a kliknięcia z tego czasu nie są wysyłane później. Jeśli w tym czasie zamknął się przebieg, rozwiąż go i
-> podaj ponownie. Semafory na makiecie nie czekają na napędy.
-
-[![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
-[![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw8)
-
-## Numery zwrotnic
-
-Numery `z21` (1–4) w `turnout.json` to kolejne wyjścia dekodera LS100 (dekoder musi mieć ustawione adresy 1–4). Jeśli
-zamienisz kable dwóch napędów na dekoderze, zamień też ich numery w `turnout.json`. Symbole zwrotnic na pulpicie nie
-muszą zgadzać się z tymi numerami: łączy je `turnout.json`. Jeśli napęd przestawia się w złą stronę, zamień jego dwa
-przewody na dekoderze.
-
-## Jak zaprojektować pulpit
-
-Projektant służy do narysowania pulpitu nastawczego z kostek, tak jak wygląda na prawdziwej nastawni.
-
-1. Otwórz okno konsoli w folderze aplikacji i wpisz polecenie:
-
-```
-npm run dev:designer
-```
-
-2. Wejdź w przeglądarce na http://localhost:5174
-
-3. Utwórz nowy pulpit (do 75 × 25 kostek) albo wczytaj zapisany
-
-4. Przeciągaj kostki z panelu po prawej na siatkę. Kostkę przeciągniętą poza siatkę usuwasz, a klawisz Esc
-   przerywa przeciąganie. Przy krawędzi siatki pulpit sam się przewija.
-
-5. **+** za ostatnią kolumną i pod ostatnim wierszem dodaje kolumnę lub wiersz. Kliknięcie nagłówka kolumny
-   lub wiersza pozwala go usunąć.
-
-6. Pulpit jest pamiętany w przeglądarce. **Options → Save desk** zapisuje go do pliku `desk-layout.json`. Jeśli układ łamie reguły (np. semafor bez przycisku przebiegu obok, brak licznika dla przycisku `Sz`), program pokaże listę błędów i zapyta, czy zapisać mimo to.
-
-7. Każdy semafor musi mieć symbol (kliknij kostkę i wpisz go w polu **Symbol**). Symbol semafora widać tylko w
-   projektancie; pulpit (aplikacja `desk`) go nie pokazuje.
-
-> **Uwaga:** obecnie semafory można ustawiać tylko na przebiegu poziomym lub pionowym. Aplikacja nie pozwala
-> zdefiniować semafora na przebiegu skośnym.
-
-> Wszystkie dostępne kostki są w panelu po prawej (przycisk **Tiles**). Najedź kursorem na kostkę, a zobaczysz jej nazwę.
+Gdy program odrzuci naciśnięcie, nic się nie zmienia, a powód widać na górnym pasku.
 
 ## Gdy coś nie działa
 
-| Problem                                  | Co zrobić                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Zwrotnice nie reagują                    | Sprawdź, czy z21 jest włączona, a w pliku `.env` jest jej właściwy adres.                               |
-| Pulpit nie rusza napędem                 | Sprawdź `turnout.json`, błędy wypisane po otwarciu pulpitu i czy działa `npm start`.                    |
-| Makieta nie zgadza się z pulpitem        | Naciśnij **Set default turnouts**.                                                                      |
-| Komputer nie łączy się z z21             | Połącz komputer z tą samą siecią co z21 (nie z siecią dla gości).                                       |
-| z21 Start zgłasza blokadę sterowania LAN | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                           |
-| Napęd tylko drgnie albo nie dochodzi     | Zwiększ `PULSE_MS` w pliku `.env`.                                                                      |
-| Napęd się grzeje                         | Zmniejsz `PULSE_MS` w pliku `.env`.                                                                     |
-| Semafory nie zmieniają sygnałów          | Uruchom program SemafoR przed PulpiT. Sprawdź `SEMAFOR_IP` w `.env`, plik `semafor.json` i zaporę.      |
-| Po wpisaniu `npm` pojawia się błąd       | Zainstaluj NodeJS (patrz [Wymagane oprogramowanie](#wymagane-oprogramowanie)) i otwórz konsolę na nowo. |
-
-Kliknięcie przycisku drugi raz, zanim zwrotnica skończy się przestawiać, nic nie zmienia. Zwrotnice
-przestawiają się po kolei, jedna po drugiej.
-
-Pulpit pokazuje położenie, w którym sam ustawił zwrotnicę. Nie widzi, w jakim położeniu naprawdę jest zwrotnica na
-makiecie.
-
-Polaryzację krzyżownicy podłącz przez styki napędu Tillig według instrukcji napędu.
+| Problem                                       | Co zrobić                                                                                             |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Po wpisaniu `npm` pojawia się błąd            | Zainstaluj NodeJS i otwórz konsolę na nowo.                                                           |
+| Pasek pokazuje `No route for signal A`        | Ustaw zwrotnice, rozwiąż przebieg, który przeszkadza, albo nagraj brakujący w projektancie.           |
+| Pasek pokazuje `No connection to the server…` | Sprawdź, czy działa `npm start`. Przebieg zamknięty w tym czasie rozwiąż i podaj ponownie.            |
+| Żadna zwrotnica nie reaguje                   | Sprawdź, czy z21 jest włączona, w tej samej sieci co komputer i czy jej adres w `.env` jest właściwy. |
+| Jedna zwrotnica nie reaguje                   | Sprawdź `turnout.json` i błędy wypisane po otwarciu pulpitu.                                          |
+| Zwrotnica przestawia się w złą stronę         | Zamień dwa przewody jej napędu na dekoderze.                                                          |
+| Makieta nie zgadza się z pulpitem             | Naciśnij **Set default turnouts**.                                                                    |
+| Napęd tylko drgnie albo nie dochodzi do końca | Zwiększ `PULSE_MS` w `.env` (np. z `1000` na `1500`). To czas zasilania napędu w milisekundach.       |
+| Napęd się grzeje                              | Zmniejsz `PULSE_MS` w `.env`.                                                                         |
+| Semafory nie zmieniają sygnałów               | Uruchom SemafoR przed PulpiT. Sprawdź `SEMAFOR_IP` w `.env`, `semafor.json` i zaporę.                 |
+| z21 Start zgłasza blokadę sterowania LAN      | Odblokuj ją programem Z21 Maintenance według instrukcji Roco.                                         |
 
 ## Dla zaawansowanych
 
-Budowę projektu, wszystkie ustawienia, tworzenie nowych kostek, wydawanie wersji i szczegóły komunikacji
-z z21 opisuje [README_tech.md](README_tech.md).
+Wszystkie ustawienia, budowę projektu, tworzenie nowych kostek i komunikację z z21 opisuje
+[README_tech.md](README_tech.md).
 
-## Licencja i prawa autorskie
+## Licencja
 
 Copyright (c) Marcin Gierczak
 
-Aplikacji tej możesz używać w pełni bezpłatnie na zasadach licencji MIT: https://github.com/Class66/PulpiT/blob/main/LICENSE
+Programu możesz używać bezpłatnie na zasadach licencji MIT: https://github.com/Class66/PulpiT/blob/main/LICENSE
