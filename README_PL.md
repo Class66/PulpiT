@@ -42,14 +42,15 @@ Zobacz na filmach, jak to działa (projektant i pulpit):
    **Source code (zip)**.
 3. Rozpakuj go do wybranego folderu.
 4. Otwórz ten folder, kliknij pasek adresu u góry okna, wpisz `cmd` i naciśnij Enter. Otworzy się okno konsoli.
-5. Wpisz w nim polecenie i poczekaj kilka minut:
+5. Wpisz w nim kolejno dwa polecenia i poczekaj kilka minut:
 
    ```
    npm install
+   npm run build
    ```
 
 > Instalujesz nową wersję? Skopiuj do niej ze starej plik `apps\server\.env` i folder `apps\server\data`. Są w nich Twoje
-> ustawienia i pulpit.
+> ustawienia i pulpit. Potem jeszcze raz uruchom `npm install` i `npm run build`.
 
 ## Pierwsze uruchomienie
 
@@ -62,27 +63,22 @@ autora.
    npm start
    ```
 
-2. Otwórz tak samo drugie okno konsoli i wpisz:
+2. Otwórz w przeglądarce adres http://localhost:3000. Zobaczysz pulpit.
 
-   ```
-   npm run dev
-   ```
+   Z innego komputera lub tabletu w tej samej sieci użyj adresu `http://<adres IP tego komputera>:3000`. Jeśli Windows
+   zapyta o zaporę, zezwól tylko na sieci prywatne. Makietą może wtedy sterować każdy w tej sieci. Steruj makietą z jednego
+   otwartego pulpitu naraz: dwa pulpity nie widzą nawzajem zamkniętych przebiegów.
 
-3. Otwórz w przeglądarce adres http://localhost:5173. Zobaczysz pulpit.
-4. Naciśnij zielony przycisk `A`. Po chwili semafor pokaże zielone światło, a tor przebiegu zaświeci się na biało.
-5. Naciśnij `A` jeszcze raz, poczekaj na czerwone światło i naciśnij `Za`. Przebieg się rozwiąże.
+3. Naciśnij zielony przycisk `A`. Po chwili semafor pokaże zielone światło, a tor przebiegu zaświeci się na biało.
+4. Naciśnij `A` jeszcze raz, poczekaj na czerwone światło i naciśnij `Za`. Przebieg się rozwiąże.
 
-Oba okna konsoli muszą być otwarte przez cały czas pracy. Żeby zakończyć, naciśnij w każdym z nich **Ctrl+C**.
+Okno konsoli musi być otwarte przez cały czas pracy. Żeby zakończyć, naciśnij w nim **Ctrl+C**.
 
 ## Twój własny pulpit
 
 Pulpit rysujesz w projektancie, z kostek.
 
-1. W oknie konsoli wpisz polecenie, a potem otwórz w przeglądarce adres http://localhost:5174:
-
-   ```
-   npm run dev:designer
-   ```
+1. Przy działającym `npm start` otwórz w przeglądarce adres http://localhost:3000/designer/.
 
 2. Kliknij **New desk** i podaj rozmiar pulpitu (do 75 × 25 kostek). Później powiększysz go przyciskami **+** na jego
    brzegach, a kolumnę lub wiersz usuniesz, klikając nagłówek.
@@ -148,6 +144,7 @@ Gdy program odrzuci naciśnięcie, nic się nie zmienia, a powód widać na gór
 | Problem                                       | Co zrobić                                                                                             |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Po wpisaniu `npm` pojawia się błąd            | Zainstaluj NodeJS i otwórz konsolę na nowo.                                                           |
+| Strona pokazuje `Cannot GET /`                | Uruchom `npm run build`, potem jeszcze raz `npm start`.                                               |
 | Pasek pokazuje `No route for signal A`        | Ustaw zwrotnice, rozwiąż przebieg, który przeszkadza, albo nagraj brakujący w projektancie.           |
 | Pasek pokazuje `No connection to the server…` | Sprawdź, czy działa `npm start`. Przebieg zamknięty w tym czasie rozwiąż i podaj ponownie.            |
 | Żadna zwrotnica nie reaguje                   | Sprawdź, czy z21 jest włączona, w tej samej sieci co komputer i czy jej adres w `.env` jest właściwy. |

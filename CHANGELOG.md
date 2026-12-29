@@ -5,6 +5,11 @@ under the new version number, and they become the description of the GitHub rele
 
 ## Unreleased
 
+- Server: serves the built desk app and the designer (`/designer/`), so `npm run build` and `npm start` are enough
+  to use them (also from other computers on the network).
+- Desk designer: the browser keeps the desk being edited separately for each address. To move it to
+  `/designer/`, use **Save desk** at the old address (`npm run dev:designer`), then **Load desk** at the new one.
+- The desk dev server is started with `npm run dev:desk` (was `npm run dev`).
 - Desk app: throws the real turnouts through the z21. `apps/server/data/turnout.json` maps the desk turnouts to the
   z21 addresses, says which of them move on a click of their button and sets their default positions.
 - Desk app: a locked route throws the turnouts listed for it in `apps/server/data/turnout-routes.json`.
@@ -12,8 +17,8 @@ under the new version number, and they become the description of the GitHub rele
   disabled while a route is locked, a signal is not at stop or the server is not reachable. The desk opens with the
   default positions and sends nothing on load.
 - Server: `GET /api/turnouts` and `GET /api/turnout-routes`; new variables `TURNOUT_FILE` and `TURNOUT_ROUTES_FILE`.
-- Server: the old turnout panel at http://localhost:3000 is gone; use the desk app (`npm start` and `npm run dev`,
-  http://localhost:5173). `README_tech.md` shows how to throw a turnout from a short JavaScript file.
+- Server: the old turnout panel at http://localhost:3000 is gone; use the desk app (`npm run build` and `npm start`,
+  http://localhost:3000). `README_tech.md` shows how to throw a turnout from a short JavaScript file.
 - Desk designer: hovering a tile in the drawer shows its name in a tooltip.
 - Desk designer: the Tile gallery is gone; the tile drawer lists every tile.
 - Both apps: buttons, menus and desk headers look pushed in while they are pressed.

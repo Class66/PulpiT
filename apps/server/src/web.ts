@@ -13,6 +13,10 @@ export type WebServerOptions = {
   turnoutRoutesFile: string
   // SemafoR's address and the file mapping desk signals to it; absent = /api/semafor answers 404.
   semafor?: { url: string; file: string }
+  // Built desk app (vite build) served at /; absent or not built = API only.
+  deskDir?: string
+  // Built designer served at /designer/.
+  designerDir?: string
 }
 
 // Shape is not guaranteed: every field comes from the network and must be checked.
@@ -30,7 +34,9 @@ export function createWebServer({
   layoutFile,
   turnoutFile,
   turnoutRoutesFile,
-  semafor
+  semafor,
+  deskDir,
+  designerDir
 }: WebServerOptions): http.Server {
   const app = express()
   const server = http.createServer(app)
@@ -48,6 +54,13 @@ export function createWebServer({
       }
     }
   })
+
+  if (deskDir) {
+    app.use(express.static(deskDir))
+  }
+  if (designerDir) {
+    app.use('/designer', express.static(designerDir))
+  }
 
   app.get('/api/config', (_req, res) => res.json(config))
 
