@@ -19,6 +19,13 @@ export const LAYOUT_FILE = path.resolve(
   process.env.LAYOUT_FILE || 'data/desk-layout.json'
 )
 
+// The built apps (npm run build), served by the server.
+export const DESK_DIR = path.resolve(import.meta.dirname, '../../desk/dist')
+export const DESIGNER_DIR = path.resolve(
+  import.meta.dirname,
+  '../../designer/dist'
+)
+
 // Which z21 turnout each desk turnout is; relative paths are resolved against apps/server.
 export const TURNOUT_FILE = path.resolve(
   import.meta.dirname,

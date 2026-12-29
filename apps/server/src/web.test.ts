@@ -1,5 +1,5 @@
 import { EventEmitter, once } from 'node:events'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import os from 'node:os'
@@ -34,6 +34,8 @@ describe('createWebServer', () => {
   let turnouts: ReturnType<typeof createFakeTurnouts>
   let server: Server
   let dir: string
+  let deskDir: string
+  let designerDir: string
   let layoutFile: string
   let semaforFile: string
   let turnoutFile: string
@@ -43,6 +45,8 @@ describe('createWebServer', () => {
 
   beforeEach(async () => {
     dir = await mkdtemp(path.join(os.tmpdir(), 'pulpit-'))
+    deskDir = path.join(dir, 'desk')
+    designerDir = path.join(dir, 'built-designer')
     layoutFile = path.join(dir, 'layout.json')
     turnouts = createFakeTurnouts()
     sockets = []
@@ -55,6 +59,8 @@ describe('createWebServer', () => {
       layoutFile,
       turnoutFile,
       turnoutRoutesFile,
+      deskDir,
+      designerDir,
       semafor: { url: SEMAFOR_URL, file: semaforFile }
     })
     server.listen(0, '127.0.0.1')
@@ -88,10 +94,33 @@ describe('createWebServer', () => {
       expect(await res.json()).toEqual(CONFIG)
     })
 
-    it('serves no page of its own', async () => {
+    it('serves the built desk app next to the API', async () => {
+      await mkdir(deskDir)
+      await writeFile(path.join(deskDir, 'index.html'), '<title>Desk</title>')
+
+      const page = await get('/')
+      const api = await get('/api/config')
+
+      expect(page.status).toBe(200)
+      expect(await page.text()).toBe('<title>Desk</title>')
+      expect(await api.json()).toEqual(CONFIG)
+    })
+
+    it('answers 404 for the page when the desk app is not built', async () => {
       const res = await get('/')
 
       expect(res.status).toBe(404)
+    })
+
+    it('serves the built designer under /designer/', async () => {
+      await mkdir(designerDir)
+      await writeFile(path.join(designerDir, 'index.html'), 'Designer')
+
+      // /designer is redirected to /designer/
+      const page = await get('/designer')
+
+      expect(page.url).toMatch(/\/designer\/$/)
+      expect(await page.text()).toBe('Designer')
     })
 
     it('reads the layout file on every request', async () => {

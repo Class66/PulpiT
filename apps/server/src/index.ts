@@ -1,4 +1,8 @@
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import {
+  DESIGNER_DIR,
+  DESK_DIR,
   GAP_MS,
   HTTP_PORT,
   LAYOUT_FILE,
@@ -31,6 +35,8 @@ const server = createWebServer({
   layoutFile: LAYOUT_FILE,
   turnoutFile: TURNOUT_FILE,
   turnoutRoutesFile: TURNOUT_ROUTES_FILE,
+  deskDir: DESK_DIR,
+  designerDir: DESIGNER_DIR,
   semafor: {
     url: `http://${SEMAFOR_IP}:${SEMAFOR_PORT}`,
     file: SEMAFOR_FILE
@@ -43,6 +49,12 @@ z21.start()
 
 server.listen(HTTP_PORT, () => {
   console.log(`Server: http://localhost:${HTTP_PORT}`)
+  const isBuilt = [DESK_DIR, DESIGNER_DIR].every(dir =>
+    existsSync(path.join(dir, 'index.html'))
+  )
+  if (!isBuilt) {
+    console.log('Apps not built: run "npm run build"')
+  }
   console.log(`z21: ${Z21_IP}:${Z21_PORT}`)
   console.log(`SemafoR: http://${SEMAFOR_IP}:${SEMAFOR_PORT}`)
 })

@@ -17,12 +17,30 @@ Projekt to monorepo npm (workspaces) z trzema aplikacjami i jednym wspólnym pak
 | Polecenie              | Co robi                                              |
 | ---------------------- | ---------------------------------------------------- |
 | `npm install`          | instaluje zależności i hooki Git                     |
-| `npm start`            | serwer (API i WebSocket) pod http://localhost:3000   |
-| `npm run dev`          | pulpit pod http://localhost:5173, wymaga `npm start` |
+| `npm run build`        | buduje pulpit i projektanta (`apps/*/dist`)          |
+| `npm start`            | serwer, pulpit i projektant (`/designer/`), port 3000 |
+| `npm run dev:desk`     | pulpit pod http://localhost:5173, wymaga `npm start` |
 | `npm run dev:designer` | projektant pod http://localhost:5174                 |
 | `npm run typecheck`    | sprawdzenie typów                                    |
 | `npm test`             | testy                                                |
 | `npm run format`       | formatowanie kodu                                    |
+
+Serwer podaje pliki z `apps/desk/dist` i `apps/designer/dist`. Po zmianie w aplikacjach lub aktualizacji programu uruchom ponownie
+`npm run build`, inaczej serwer poda starą wersję. Przy pracy nad pulpitem używaj `npm run dev:desk`.
+
+Zbudowany projektant leży pod `/designer/`, więc [apps/designer/vite.config.js](apps/designer/vite.config.js) ustawia
+przedrostek adresów plików (`base`) zależnie od tego, jak uruchomiono Vite. `isPreview` to informacja od samego Vite:
+`true` oznacza `vite preview`, czyli podgląd zbudowanej aplikacji. Samo `command` nie wystarcza, bo podgląd i tryb
+deweloperski mają `command === 'serve'`.
+
+| Polecenie                  | `command` | `isPreview` | `base`       |
+| -------------------------- | --------- | ----------- | ------------ |
+| `vite` (`dev:designer`)    | `serve`   | `false`     | `/`          |
+| `vite build`               | `build`   | `false`     | `/designer/` |
+| `vite preview`             | `serve`   | `true`      | `/designer/` |
+
+Podgląd projektanta (`npm run preview -w @pulpit/designer`) jest więc pod http://localhost:4173/designer/. Przy
+`npm start` serwer tylko podaje gotowe pliki i Vite nie działa.
 
 Kod serwera jest w `apps/server/src/` (punkt startowy: `apps/server/src/index.ts`).
 
@@ -74,7 +92,7 @@ Ustawienia podaje się w zmiennych środowiskowych. Najprościej skopiować plik
 | --------------------- | -------------------------------------------- | ------------------------ |
 | `Z21_IP`              | adres IP centrali z21                        | 192.168.0.111            |
 | `Z21_PORT`            | port UDP z21 LAN                             | 21105                    |
-| `PORT`                | port HTTP serwera (pulpit oczekuje 3000)     | 3000                     |
+| `PORT`                | port HTTP (`dev:desk` oczekuje 3000)         | 3000                     |
 | `PULSE_MS`            | czas zasilania napędu po kliknięciu [ms]     | 1000                     |
 | `GAP_MS`              | przerwa między kolejnymi zwrotnicami [ms]    | 250                      |
 | `LAYOUT_FILE`         | plik układu pulpitu (względem `apps/server`) | data/desk-layout.json    |
@@ -173,8 +191,8 @@ projektancie:
 - Bez połączenia polecenia przepadają; pulpit łączy się ponownie co 1,5 s. Przebieg zamknięty w tym czasie trzeba
   rozwiązać i podać ponownie. Semafory na makiecie nie czekają na napędy.
 - Przerwanie sieci bez zamknięcia połączenia TCP (np. zanik Wi-Fi) nie jest wykrywane i polecenie może dojść z
-  opóźnieniem. Dotyczy tylko pulpitu otwartego z innego urządzenia; serwer deweloperski pulpitu nasłuchuje domyślnie
-  tylko na tym komputerze.
+  opóźnieniem. Dotyczy tylko pulpitu otwartego z innego urządzenia (port 3000 jest dostępny w całej sieci; serwer
+  deweloperski z `npm run dev:desk` nasłuchuje domyślnie tylko na tym komputerze).
 
 ### Przykład: przestawienie zwrotnicy z JavaScriptu
 

@@ -24,7 +24,8 @@ Routes (route editor, `.claude/reference/route-editor.md`) travel in the same fi
 `desk-layout.json` as an optional `routes` list and Load desk reads them back, so the server serves them with the layout
 at `GET /api/layout`. The desk app reads them into the SRK module, which locks and releases them (`.claude/reference/srk.md`). Format: `packages/layout/src/desk-routes`.
 
-The desk dev server (`npm run dev`) proxies to the server, so run `npm start` too.
+`npm start` also serves the built apps (`npm run build`) on port 3000: the desk at `/`, the designer at `/designer/`. The desk dev server
+(`npm run dev:desk`) proxies to the server, so run `npm start` too.
 
 ## Invariants - do not break
 

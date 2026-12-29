@@ -42,14 +42,15 @@ To try the program, a computer with Windows, Mac or Linux is enough. To control 
    **Source code (zip)**.
 3. Unzip it to a folder of your choice.
 4. Open that folder, click the address bar at the top of the window, type `cmd` and press Enter. A console window opens.
-5. Type this command in it and wait a few minutes:
+5. Type these commands in it, one after the other, and wait a few minutes:
 
    ```
    npm install
+   npm run build
    ```
 
 > Installing a new version? Copy the `apps\server\.env` file and the `apps\server\data` folder to it from the old one.
-> They hold your settings and your desk.
+> They hold your settings and your desk. Then run `npm install` and `npm run build` again.
 
 ## First run
 
@@ -61,27 +62,22 @@ The program comes with a sample desk. Try it **with the z21 switched off**, beca
    npm start
    ```
 
-2. Open a second console window the same way and type:
+2. Open http://localhost:3000 in your browser. You will see the desk.
 
-   ```
-   npm run dev
-   ```
+   From another computer or a tablet on the same network use `http://<IP address of this computer>:3000`. If Windows
+   asks about the firewall, allow access on private networks only. Anyone on the network can then operate your layout. Operate the layout from one open
+   desk at a time: two desks do not see each other’s locked routes.
 
-3. Open http://localhost:5173 in your browser. You will see the desk.
-4. Press the green button `A`. After a moment the signal turns green and the track of the route lights up white.
-5. Press `A` again, wait for the red light and press `Za`. The route is released.
+3. Press the green button `A`. After a moment the signal turns green and the track of the route lights up white.
+4. Press `A` again, wait for the red light and press `Za`. The route is released.
 
-Both console windows must stay open while you work. To finish, press **Ctrl+C** in each of them.
+The console window must stay open while you work. To finish, press **Ctrl+C** in it.
 
 ## Your own desk
 
 You draw the desk in the designer, from tiles.
 
-1. In a console window type this command, then open http://localhost:5174 in your browser:
-
-   ```
-   npm run dev:designer
-   ```
+1. With `npm start` running, open http://localhost:3000/designer/ in your browser.
 
 2. Click **New desk** and enter the size of the desk (up to 75 × 25 tiles). You can enlarge it later with the **+**
    buttons at its edges, and delete a column or row by clicking its header.
@@ -149,6 +145,7 @@ When the program refuses a press, nothing changes and the top bar says why.
 | Problem                                         | What to do                                                                                                |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Typing `npm` gives an error                     | Install NodeJS and open a new console.                                                                    |
+| The page shows `Cannot GET /`                   | Run `npm run build`, then `npm start` again.                                                              |
 | The bar shows `No route for signal A`           | Set the turnouts, release the route that is in the way, or record the missing one in the designer.        |
 | The bar shows `No connection to the server…`    | Check that `npm start` is running. Release a route that locked meanwhile and set it again.                |
 | No turnout responds                             | Check that the z21 is on, on the same network as the computer, and that its address in `.env` is right.   |
