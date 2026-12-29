@@ -81,6 +81,9 @@ You draw the desk in the designer, from tiles.
 
 2. Click **New desk** and enter the size of the desk (up to 75 × 25 tiles). You can enlarge it later with the **+**
    buttons at its edges, and delete a column or row by clicking its header.
+
+   If you already have a desk file, click **Load from file** instead (later: **Options → Load desk**). It loads the tiles
+   and the recorded routes. To start with, you can open the sample `apps\server\data\desk-layout.json`.
 3. Drag tiles from the panel on the right onto the desk. To remove a tile, drag it off the desk.
 4. Click a tile with a signal, a turnout or a button and type its name in the **Symbol** field. An example for the main
    signal `A` and the shunting signal `Tm1`:
