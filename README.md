@@ -6,322 +6,166 @@
 
 <a href="https://github.com/Class66/PulpiT/blob/main/README_PL.md"><code>Polska wersja **TUTAJ**</code></a><br>
 
-PulpiT is a program that simulates a real railway control desk. It lets you set and lock routes, throw
-turnouts and show aspects on signals in a way you configure beforehand. The signals are driven by a separate
-program, SemafoR.
+PulpiT is a control desk for a model railway, in your web browser. You draw the desk of your station, then use it to
+throw turnouts, set signals and lock routes, as in a real signal box.
 
-> For the signals to show aspects, the SemafoR program must be started first. Its server is enough; the page
-> for setting signals by hand is not needed.
+Watch how it works (the designer and the desk):
+
+[![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
+[![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw)
 
 ## Contents
 
-- [Hardware requirements](#hardware-requirements)
-- [Software requirements](#software-requirements)
-- [How to install the application](#how-to-install-the-application)
-- [How to configure the application](#how-to-configure-the-application)
-- [How to run the application](#how-to-run-the-application)
-- [Turnout numbers](#turnout-numbers)
-- [How to design the desk](#how-to-design-the-desk)
+- [What you need](#what-you-need)
+- [Installation](#installation)
+- [First run](#first-run)
+- [Your own desk](#your-own-desk)
+- [Connecting the layout](#connecting-the-layout)
+- [Operating the desk](#operating-the-desk)
 - [When something does not work](#when-something-does-not-work)
 - [For advanced users](#for-advanced-users)
-- [License and copyrights](#license-and-copyrights)
+- [License](#license)
 
-## Hardware requirements
+## What you need
 
-- Roco z21 command station
-- Lenz LS100 turnout decoder (one decoder handles four turnouts)
-- Tillig 86112 turnout motors, each with a Lenz LA010 adapter
-- A computer with Windows/Mac/Linux
-- A router the z21 is connected to; the computer connects to it with a cable or over Wi-Fi
-  > A guest Wi-Fi network usually will not work, because it keeps devices apart.
+To try the program, a computer with Windows, Mac or Linux is enough. To control a layout you also need:
 
-## Software requirements
+- a Roco z21 command station connected to a router; the computer must be on the same network (not a guest Wi-Fi),
+- a Lenz LS100 turnout decoder (it handles four turnouts),
+- Tillig 86112 turnout motors, each with a Lenz LA010 adapter,
+- the [SemafoR](https://github.com/Class66/SemafoR) program, if you want to control signals.
 
-- NodeJS 24.12 or newer - to be installed on your computer (https://nodejs.org/)
-  (Download the version marked `LTS`)
-- The SemafoR program, if you want to control signals (https://github.com/Class66/SemafoR)
+## Installation
 
-## How to install the application
-
-1. Install NodeJS (https://nodejs.org/)
-
-2. Download this application: on the [Releases](https://github.com/Class66/PulpiT/releases) page click the
-   latest version and download **Source code (zip)**
-
-3. Unzip the application to some folder
-
-4. Open the application folder, click the address bar at the top of the window, type `cmd` and press Enter.
-   A console window opens. Run the command:
-
-```
-npm install
-```
-
-> The installation takes a few minutes. You do it only once (and again after downloading a new version).
-
-## How to configure the application
-
-Settings are kept in the `.env` file (one-time setup on each computer):
-
-1. In the `apps\server` folder copy the `.env.example` file and name the copy `.env`
-
-2. Open `.env` in Notepad
-
-3. On the `Z21_IP=` line enter the address of your z21 (you will find it in the Z21 app or in your router's
-   settings), e.g.:
+1. Install NodeJS from https://nodejs.org/ (the version marked `LTS`, at least 24.12).
+2. On the [Releases](https://github.com/Class66/PulpiT/releases) page click the latest version and download
+   **Source code (zip)**.
+3. Unzip it to a folder of your choice.
+4. Open that folder, click the address bar at the top of the window, type `cmd` and press Enter. A console window opens.
+5. Type this command in it and wait a few minutes:
 
    ```
-   Z21_IP=192.168.0.111
+   npm install
    ```
 
-4. Save the file. Restart the application after every change of `.env`.
+> Installing a new version? Copy the `apps\server\.env` file and the `apps\server\data` folder to it from the old one.
+> They hold your settings and your desk.
 
-> If a motor does not reach its end position, increase `PULSE_MS` (e.g. from `1000` to `1500`). If a motor
-> gets hot, decrease it. It is the time in milliseconds for which the motor gets power after a click.
+## First run
 
-### Signals (the SemafoR program on a second computer)
+The program comes with a sample desk. Try it **with the z21 switched off**, because it is set up for the author's layout.
 
-The desk sends signal aspects to the SemafoR program, also when it runs on another computer on the same network.
-
-1. In `.env` enter the address of the computer running SemafoR, e.g.:
+1. In the console window type:
 
    ```
-   SEMAFOR_IP=192.168.100.21
+   npm start
    ```
 
-2. In `apps\server\data\semafor.json` assign each desk signal a SemafoR signal and its codes, e.g.:
+2. Open a second console window the same way and type:
 
-   ```json
-   "D": {
-     "semaphore": "Sm2",
-     "aspects": { "stop": "S1", "proceed": "S2", "shunting": "MS2", "substitute": "SZ" }
-   }
+   ```
+   npm run dev
    ```
 
-   - `D` is the signal's name on the desk (the symbol of the green button beside a main signal, or the symbol of a
-     shunting signal),
-   - `Sm2` is the signal's name in SemafoR,
-   - `stop`, `proceed`, `shunting` and `substitute` are the desk aspects; `S1`, `S2`, `SZ`, `MS1`… are SemafoR's
-     codes. An aspect without a code is not sent.
-   - The shunting aspect "shunting allowed" (`Ms2`, white light) is `"shunting": "MS2"` - also on a main signal (e.g.
-     `Sm1`) that has a white lamp.
+3. Open http://localhost:5173 in your browser. You will see the desk.
+4. Press the green button `A`. After a moment the signal turns green and the track of the route lights up white.
+5. Press `A` again, wait for the red light and press `Za`. The route is released.
 
-   If a signal must show a different code on a particular route, add it under `routes` with the route's name from the
-   designer. List only what differs; the rest comes from `aspects`:
+Both console windows must stay open while you work. To finish, press **Ctrl+C** in each of them.
 
-   ```json
-   "F": {
-     "semaphore": "Sm1",
-     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
-     "routes": {
-       "<F -> E -> C -> A>": { "proceed": "S2" },
-       "<F -> D -> B -> A>": { "proceed": "S10" }
-     }
-   }
+## Your own desk
+
+You draw the desk in the designer, from tiles.
+
+1. In a console window type this command, then open http://localhost:5174 in your browser:
+
+   ```
+   npm run dev:designer
    ```
 
-   Signal `F` shows `S2` on route `<F -> E -> C -> A>`, `S10` on `<F -> D -> B -> A>`, and `S13` on any other (e.g.
-   `<F -> D -> B)`).
+2. Click **New desk** and enter the size of the desk (up to 75 × 25 tiles). You can enlarge it later with the **+**
+   buttons at its edges, and delete a column or row by clicking its header.
+3. Drag tiles from the panel on the right onto the desk. To remove a tile, drag it off the desk.
+4. Click a tile with a signal, a turnout or a button and type its name in the **Symbol** field. An example for the main
+   signal `A` and the shunting signal `Tm1`:
 
-   > **Note:** you add the route rules to `semafor.json` by hand, separately for every route on which a signal must
-   > show a different code. The designer does not create them. The route name must be exactly as in the designer
-   > (brackets, arrows and spaces included, e.g. `<F -> E -> C -> A>`); you will find the names in the route editor or
-   > in `desk-layout.json`. A route whose name does not match gets the defaults from `aspects`. After renaming a route
-   > in the designer, rename it in `semafor.json` too.
+   | Tile                                   | Symbol       |
+   | -------------------------------------- | ------------ |
+   | main signal and the green button by it | `A`          |
+   | white button (shunting)                | `Am`         |
+   | substitute signal button               | `SzA`        |
+   | repeater signal                        | `SpA`        |
+   | shunting signal                        | `Tm1`        |
+   | route release button                   | `Za`, `Ztm1` |
+   | turnout                                | e.g. `1`     |
 
-   > **Important:** on a route with several signals (e.g. `<F -> E -> C -> A>`) give all its signals their aspects
-   > within 1 s or from the end (first `C`, then `F`). If you set `F` more than 1 s before `C`, the shorter route
-   > (`<F -> E -> C)`) locks and signal `F` shows the default code (`S13`) instead of the route's (`S2`).
+5. Record the routes. Without them signals refuse to show proceed.
+   1. Click **Add route** (for trains) or **Add shunting route**.
+   2. Click the track tiles one after another, starting with the signal at which the route begins. Set a turnout with its
+      black button before you click its tile.
+   3. Click **Stop recording**, type a name and click **Save**.
+6. Choose **Options → Save desk**. If something is missing, the program lists the errors.
+7. Copy the saved `desk-layout.json` file to the `apps\server\data` folder (replace the sample one) and reload the desk page.
 
-   A real repeater signal (SemafoR type `Sp`, e.g. `Sp1`) follows the code of a main signal. Add it under `repeaters`
-   of that main signal, with the repeater's name in SemafoR:
+> A main signal can stand on a horizontal or vertical track only, not on a diagonal one.
 
-   ```json
-   "F": {
-     "semaphore": "Sm1",
-     "aspects": { "stop": "S1", "proceed": "S13", "shunting": "MS2", "substitute": "SZ" },
-     "repeaters": {
-       "Sp1": { "default": "SP1", "codes": { "S2": "SP2", "S13": "SP3" } }
-     }
-   }
-   ```
+## Connecting the layout
 
-   - `default` is shown when the main signal shows `S1` or a code not listed in `codes` (here e.g. `SZ`),
-   - `codes` gives, by the main signal's code (written exactly as in `aspects` and `routes`), the repeater's code.
-     Here `Sp1` shows `SP2` while `Sm1` shows `S2`, and `SP3` while it shows `S13`.
-   - One main signal may have several repeaters.
+**The z21 command station**
 
-3. On the computer running SemafoR allow incoming connections on TCP port `4000` in Windows Firewall. Preferably
-   give that computer a fixed IP address (in the router).
+1. In the `apps\server` folder copy the `.env.example` file and name the copy `.env`.
+2. Open `.env` in Notepad and enter the address of your z21 on the `Z21_IP=` line. You will find it in the Z21 app or in
+   your router's settings.
+3. Save the file and restart the program. Do so after every change in `.env`.
 
-4. Check the connection: on the PulpiT computer open `http://192.168.100.21:4000/Sm1/S2` in a browser - signal `Sm1`
-   should change.
+**Turnouts.** In the `turnout.json` and `turnout-routes.json` files in the `apps\server\data` folder enter which turnout
+on the desk is which on the layout. [See how to do it](README_tech.md#zwrotnice-z-pulpitu) (in Polish).
 
-When the desk opens, every mapped signal is set to stop. A real signal gets proceed or shunting only once the SRK
-module locks its route - then all signals of that route change together. On the desk the aspect lights up earlier,
-1 s after the button press. Stop and the substitute aspect reach the real signal as on the desk, 1 s after the press.
+**Signals.** On the `SEMAFOR_IP=` line of `.env` enter the address of the computer running SemafoR, and in
+`apps\server\data\semafor.json` the names of the signals and their aspects.
+[See how to do it](README_tech.md#semafory-semafor) (in Polish).
 
-## How to run the application
+> **Important:** these three files in the `data` folder describe the author's layout. Change them before you switch the
+> z21 on.
 
-1. Switch on the z21 and (if you use signals) the SemafoR program
+## Operating the desk
 
-2. Open a console window in the application folder (as in step 4 of the installation) and start the server:
+Switch on the z21 and the SemafoR program first, then start PulpiT.
 
-```
-npm start
-```
+1. **At the start** press **Set default turnouts** and wait about 5 seconds. The program cannot see how the turnouts
+   really lie, so it sets them all again. No train may stand on the turnouts then.
+2. **A turnout** is thrown with its black button.
+3. **A signal** is set with its button: green - proceed, white - shunting, `Sz` - substitute signal. A second press sets
+   it to stop.
+4. **A route** locks by itself after 1 s, once its turnouts and signals are set, and lights up white. Its turnouts cannot
+   be thrown then.
+5. **A route with several signals** is set from the end: the last signal first, the first one last.
+6. **To release a route**, set its signals to stop and press the release button (e.g. `Za`).
 
-3. Open a second console window the same way and start the desk:
-
-```
-npm run dev
-```
-
-4. Open a web browser and go to http://localhost:5173. You will see the desk (see
-   [How to operate the desk](#how-to-operate-the-desk)).
-
-5. To finish, press **Ctrl+C** in both console windows. The server first switches the motor off safely, then closes.
-
-> Both console windows must stay open the whole time you use the desk.
-
-## How to operate the desk
-
-The desk app shows the desk saved by the designer and operates it like a real signal box. It also throws the
-turnouts on the layout through the z21 (see [Real turnouts](#real-turnouts)).
-
-1. Copy the `desk-layout.json` saved by the designer to `apps/server/data/desk-layout.json`.
-
-2. Start the application and open the desk in a browser (see [How to run the application](#how-to-run-the-application)).
-
-3. A turnout button throws the points in 1 s. A button of a signal (green `A`, white `Am`, a shunting signal,
-   substitute `SzA`) gives the aspect and stays pressed; press it again to set stop. A signal changes 1 s after
-   the press, and a repeater signal with it.
-
-4. A route recorded in the designer locks 1 s after its signals have their aspects and its turnouts lie as the route
-   needs; its tiles turn `locked`. A locked route cannot be changed: its turnouts are not thrown and other signals on it
-   are refused.
-
-5. To release a route, set its signals to stop and press the release button of its start signal (`Za` for signal `A`).
-   If a signal does not show stop yet, the top bar says which one.
-
-> A press that is refused changes nothing and shows a short notice in the top bar. If the desk file has errors the
-> desk lists them after loading and leaves out the buttons concerned.
-
-### Real turnouts
-
-Two files in `apps\server\data` say which turnouts the desk drives. The desk reads them when it opens, so reload the
-page after a change.
-
-**`turnout.json`** says which turnout on the layout (`z21`, 1–4) each desk turnout is. The key is the symbol of the
-turnout on the desk:
-
-```json
-{
-  "turnouts": {
-    "2": { "z21": 4 },
-    "3": { "z21": 2, "throwsOnClick": false, "default": "diverging" }
-  }
-}
-```
-
-- A turnout that is not listed exists on the desk only.
-- With `"throwsOnClick": false` the black button changes only the lamp on the desk. The motor moves when a route
-  listed in `turnout-routes.json` locks. Without the setting the motor moves on every click.
-- `"default"` is the turnout's usual position, `"straight"` or `"diverging"`: the desk shows it when it opens, and
-  the button below sets it. Without the setting, and for a turnout that is not listed, it is `straight`.
-
-**`turnout-routes.json`** says how a locked route sets the turnouts that lie on it, `straight` or `diverging`. The
-route name must be exactly as in the designer:
-
-```json
-{
-  "routes": {
-    "<F -> E -> C -> A>": { "3": "straight", "4": "diverging" }
-  }
-}
-```
-
-The button **Set default turnouts** at the top of the desk:
-
-- The program cannot see where the points lie. Press it after you start or reload the desk: it sets every turnout on
-  the desk to its default position and sends that to every mapped turnout on the layout. Opening the desk alone sends
-  nothing.
-- It is disabled while a route is locked or a signal does not show stop.
-- The motors move one after another, so wait about 5 seconds before you set a route.
-- Press it only when no train stands on the turnouts: the desk does not know about routes locked in another browser
-  tab, or locked before the page was reloaded.
-
-> **Important:** when the top bar shows `No connection to the server: real turnouts are not thrown`, the motors do not
-> move, and clicks made then are not sent later. If a route locked meanwhile, release it and set it again. The signals
-> on the layout do not wait for the motors.
-
-[![PulpiT Designer - creating locked shunting route](/images/designer.png)](https://www.youtube.com/watch?v=HVeBNKbdSB8)
-[![PulpiT Desk - locking routes](/images/desk.png)](https://www.youtube.com/watch?v=ylIK0TLurSw8)
-
-## Turnout numbers
-
-The `z21` numbers (1–4) in `turnout.json` are the consecutive outputs of the LS100 decoder (the decoder must be set to
-addresses 1–4). If you swap the cables of two motors on the decoder, swap their numbers in `turnout.json` too. The
-symbols of the turnouts on the desk need not match these numbers: `turnout.json` connects them. If a motor goes to the
-wrong side, swap its two wires on the decoder.
-
-## How to design the desk
-
-The designer is for drawing the control desk from tiles, the way it looks in a real signal box.
-
-1. Open a console window in the application folder and run:
-
-```
-npm run dev:designer
-```
-
-2. Go to http://localhost:5174 in your browser
-
-3. Create a new desk (up to 75 × 25 tiles) or load a saved one
-
-4. Drag tiles from the panel on the right onto the grid. Drag a tile off the grid to remove it; Esc cancels
-   a drag. Near the edge of the grid the desk scrolls by itself.
-
-5. **+** after the last column and below the last row adds a column or row. Clicking a column or row header
-   lets you delete it.
-
-6. The desk is remembered in the browser. **Options → Save desk** saves it to a `desk-layout.json` file. If the layout breaks the rules (e.g. a main signal with no route button next to it, a missing counter for an `Sz` button), the designer lists the errors and asks whether to save anyway.
-
-7. Every main signal needs a symbol (click the tile and type it in the **Symbol** field). The symbol of a main
-   signal is shown in the designer only; the desk app does not show it.
-
-> **Note:** main signals can currently be placed on a horizontal or vertical route only. The application does not
-> let you define a main signal on a diagonal route.
-
-> All available tiles are in the panel on the right (**Tiles** button). Hover over a tile to see its name.
+When the program refuses a press, nothing changes and the top bar says why.
 
 ## When something does not work
 
-| Problem                                         | What to do                                                                                   |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Turnouts do not respond                         | Check that the z21 is on and that `.env` holds its correct address.                          |
-| The desk does not move a motor                  | Check `turnout.json`, the errors listed when the desk opens, and that `npm start` runs.      |
-| The layout does not match the desk              | Press **Set default turnouts**.                                                              |
-| The computer cannot reach the z21               | Connect the computer to the same network as the z21 (not a guest network).                   |
-| z21 Start reports that LAN control is blocked   | Unlock it with the Z21 Maintenance tool according to Roco's instructions.                    |
-| A motor only twitches or does not reach the end | Increase `PULSE_MS` in `.env`.                                                               |
-| A motor gets hot                                | Decrease `PULSE_MS` in `.env`.                                                               |
-| Signals do not change                           | Start SemafoR before PulpiT. Check `SEMAFOR_IP` in `.env`, `semafor.json` and the firewall.  |
-| Typing `npm` gives an error                     | Install NodeJS (see [Software requirements](#software-requirements)) and open a new console. |
-
-Clicking a button again before the turnout has finished moving changes nothing. Turnouts are thrown one
-after another.
-
-The desk shows the position it set a turnout to. It cannot see where the turnout on the layout really is.
-
-Wire the frog polarity through the Tillig motor's contacts according to the motor's manual.
+| Problem                                         | What to do                                                                                                |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Typing `npm` gives an error                     | Install NodeJS and open a new console.                                                                    |
+| The bar shows `No route for signal A`           | Set the turnouts, release the route that is in the way, or record the missing one in the designer.        |
+| The bar shows `No connection to the server…`    | Check that `npm start` is running. Release a route that locked meanwhile and set it again.                |
+| No turnout responds                             | Check that the z21 is on, on the same network as the computer, and that its address in `.env` is right.   |
+| One turnout does not respond                    | Check `turnout.json` and the errors listed when the desk opens.                                           |
+| A turnout goes to the wrong side                | Swap the two wires of its motor on the decoder.                                                           |
+| The layout does not match the desk              | Press **Set default turnouts**.                                                                           |
+| A motor only twitches or does not reach the end | Increase `PULSE_MS` in `.env` (e.g. from `1000` to `1500`). It is the motor's power time in milliseconds. |
+| A motor gets hot                                | Decrease `PULSE_MS` in `.env`.                                                                            |
+| Signals do not change                           | Start SemafoR before PulpiT. Check `SEMAFOR_IP` in `.env`, `semafor.json` and the firewall.               |
+| z21 Start reports that LAN control is blocked   | Unlock it with the Z21 Maintenance tool according to Roco's instructions.                                 |
 
 ## For advanced users
 
-The project structure, all settings, making new tiles, releasing versions and the details of talking to the
-z21 are described in [README_tech.md](README_tech.md) (in Polish).
+All the settings, the project structure, making new tiles and talking to the z21 are described in
+[README_tech.md](README_tech.md) (in Polish).
 
-## License and copyrights
+## License
 
 Copyright (c) Marcin Gierczak
 

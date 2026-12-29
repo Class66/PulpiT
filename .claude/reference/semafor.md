@@ -60,7 +60,7 @@ desk app: SRK aspect or route changes --fetch--> http://SEMAFOR_IP:SEMAFOR_PORT/
   of. With no locked route the defaults apply.
 - A route's override applies only if that route locks. On a multi-signal route the operator gives all its signals
   their aspects within `ROUTE_LOCK_DELAY_MS` or from the end; a start signal set earlier locks the shorter route (e.g.
-  `<F -> E -> C)` instead of `<F -> E -> C -> A>`) and gets the defaults. Documented for the operator in the READMEs.
+  `<F -> E -> C)` instead of `<F -> E -> C -> A>`) and gets the defaults. Documented for the operator in `README_tech.md`.
 - The file is written by hand and not validated beyond the JSON syntax and the shape checks above (user's decision).
 
 ## Repeaters
